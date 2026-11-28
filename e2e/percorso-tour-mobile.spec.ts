@@ -44,7 +44,7 @@ test.beforeAll(async () => {
 })
 
 test.afterAll(async () => {
-  if (impostazioniPrima) await dbLocale().from('onboarding_impostazioni').update(impostazioniPrima).eq('id', true)
+  if (impostazioniPrima) await dbLocale().from('onboarding_impostazioni').update(impostazioniPrima as never).eq('id', true)
   await pulisciClientiPercorso(PREFISSO)
 })
 
