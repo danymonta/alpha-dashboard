@@ -25,7 +25,7 @@ export default async function LayoutCliente({ children }: { children: ReactNode 
 
   return (
     <div lang="it" className="flex min-h-dvh flex-col">
-      <header className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-4 pt-3">
+      <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 pt-3">
         <div className="palco-logo palco-logo-piccolo">
           <LogoFuoco dimensione="mini" decorativo />
         </div>
@@ -42,11 +42,11 @@ export default async function LayoutCliente({ children }: { children: ReactNode 
           ) : null}
         </div>
       </header>
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-12">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-12">
         {cliente.stato === 'sospeso' ? (
           <section
             aria-labelledby="titolo-sospeso"
-            className="vetro mt-12 space-y-5 rounded-[20px] p-6 text-center sm:p-10"
+            className="vetro mx-auto mt-12 max-w-xl space-y-5 rounded-[20px] p-6 text-center sm:p-10"
             data-testid="accesso-sospeso"
           >
             <PauseCircle className="mx-auto size-10 text-muted-foreground" aria-hidden="true" />

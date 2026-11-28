@@ -86,6 +86,33 @@ export const ETICHETTA_PUBBLICO: Record<Pubblico, string> = {
 /** Newest first. A new deploy goes on top. */
 export const VERSIONI: readonly Versione[] = [
   {
+    versione: '1.89.0',
+    data: '2026-11-28',
+    titolo: 'Il menu a gruppi si riduce, e l’Aula è più ordinata',
+    riassunto:
+      'Ogni gruppo del menu laterale si chiude con un tocco sul suo titolo, così in base al reparto tieni aperto solo quello che ti serve; e le card dell’Aula sono tutte uguali.',
+    intestazionePer: ['admin'],
+    novita: [
+      {
+        per: ['tutti'],
+        testo:
+          'Nel menu laterale del computer ogni gruppo (Vendite, Team, Marketing, Progetti…) si riduce toccando il suo titolo, e si riapre allo stesso modo. Un gruppo chiuso mostra sul titolo il numero di promemoria che contiene e lascia sempre visibile la pagina in cui sei. La scelta resta su ogni dispositivo.',
+      },
+    ],
+    correzioni: [
+      {
+        per: ['admin'],
+        testo:
+          'Nell’anteprima dell’Aula in Impostazioni le card avevano larghezze e altezze diverse: ora sono tutte uguali, anche con descrizioni di lunghezza diversa.',
+      },
+      {
+        per: ['admin'],
+        testo:
+          'Sul computer il campo base del cliente è più largo: la Home mostra le tre card affiancate senza testo spezzettato e l’Aula ha tre colonne; i testi di lettura restano centrati e stretti. L’avatar del coach è più piccolo e il nome non va più su tre righe.',
+      },
+    ],
+  },
+  {
     versione: '1.88.0',
     data: '2026-11-25',
     titolo: 'Il questionario e i contenuti si cambiano da Impostazioni',

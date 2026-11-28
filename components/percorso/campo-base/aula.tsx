@@ -128,7 +128,7 @@ export function GrigliaAula({ aula }: { aula: readonly ModuloAula[] }) {
     )
   }
   return (
-    <ul className="grid gap-4 sm:grid-cols-2" data-testid="aula-moduli">
+    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="aula-moduli">
       {aula.map((m, i) => {
         const perche = chiusoPerche(m)
         const contenuto = (
@@ -145,7 +145,7 @@ export function GrigliaAula({ aula }: { aula: readonly ModuloAula[] }) {
             <div className="flex flex-1 flex-col gap-3 p-4">
               <div className="space-y-1">
                 <h3 className="font-heading text-lg leading-snug font-semibold tracking-tight">{m.titolo}</h3>
-                {m.descrizione ? <p className="line-clamp-2 text-sm text-muted-foreground">{m.descrizione}</p> : null}
+                <p className="line-clamp-2 min-h-10 text-sm text-muted-foreground">{m.descrizione}</p>
               </div>
               <BarraModulo modulo={m} className="mt-auto" />
             </div>
@@ -161,7 +161,7 @@ export function GrigliaAula({ aula }: { aula: readonly ModuloAula[] }) {
           >
             {perche ? (
               <div
-                className="vetro flex h-full flex-col overflow-hidden rounded-2xl opacity-80"
+                className="vetro flex h-full w-full flex-col overflow-hidden rounded-2xl opacity-80"
                 aria-label={T.moduloChiuso(m.titolo, etichettaChiuso(perche))}
                 role="group"
               >
@@ -171,7 +171,7 @@ export function GrigliaAula({ aula }: { aula: readonly ModuloAula[] }) {
               <VaiA
                 a={{ scheda: 'aula', modulo: m.id }}
                 etichetta={T.apriModulo(m.titolo)}
-                className="vetro group flex h-full flex-col overflow-hidden rounded-2xl text-left transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-lg focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                className="vetro group flex h-full w-full flex-col overflow-hidden rounded-2xl text-left transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-lg focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
               >
                 {contenuto}
               </VaiA>
