@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronLeft } from 'lucide-react'
+import { ChevronDown, ChevronLeft } from 'lucide-react'
 import { usePathname } from 'next/navigation'
 import { useEffect, useId, useRef } from 'react'
 
@@ -14,7 +14,16 @@ import { MenuProfilo } from '@/components/shell/menu-profilo'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import type { AppRole } from '@/lib/auth/roles'
 import { SHELL } from '@/lib/i18n/testi/shell'
-import { etichettaVoce, isAttiva, nomeConPromemoria, promemoriaDellaVoce, titoloGruppo, vociNav } from '@/lib/nav'
+import {
+  etichettaVoce,
+  NESSUN_PROMEMORIA,
+  isAttiva,
+  nomeConPromemoria,
+  promemoriaDellaVoce,
+  promemoriaDiAltro,
+  titoloGruppo,
+  vociNav,
+} from '@/lib/nav'
 import { cn } from '@/lib/utils'
 
 type Props = {
@@ -28,7 +37,7 @@ type Props = {
 export function Sidebar({ ruolo, nome, foto, onboarding = false }: Props) {
   const pathname = usePathname()
   // shrunk to a column of icons (the choice lives in a cookie, per device)
-  const { ridotta, inverti } = useSidebar()
+  const { ridotta, inverti, gruppiChiusi, alternaGruppo } = useSidebar()
   // the person's own calls to record and days to decide (zero where the role has none)
   const promemoria = usePromemoria()
   const { gruppi } = vociNav(ruolo, { onboarding })
@@ -82,6 +91,12 @@ export function Sidebar({ ruolo, nome, foto, onboarding = false }: Props) {
       >
         {gruppi.map(({ titolo, voci }, i) => {
           const idTitolo = `${idBase}-gruppo-${i}`
+          const idElenco = `${idBase}-elenco-${i}`
+          // a folded group (the groups are the person's to fold, per device) keeps the lit page in view;
+          // shrunk to icons nothing folds: the column is already short
+          const chiuso = !ridotta && titolo !== null && gruppiChiusi.includes(titolo)
+          const vociVisibili = chiuso ? voci.filter((voce) => isAttiva(pathname, voce)) : voci
+          const sulTitolo = promemoriaDiAltro(voci, promemoria)
           return (
             // a real group with its title (1.38.0); the first group has none: its item stands on top.
             // Shrunk, the title stays for screen readers and a thin line separates the groups.
@@ -91,18 +106,36 @@ export function Sidebar({ ruolo, nome, foto, onboarding = false }: Props) {
               aria-labelledby={titolo ? idTitolo : undefined}
               className={cn(ridotta && i > 0 && 'border-t border-border pt-3')}
             >
-              {titolo ? (
-                <p
-                  id={idTitolo}
-                  className={cn(
-                    ridotta ? 'sr-only' : 'px-3 pb-1 text-xs font-medium tracking-wide text-muted-foreground uppercase',
-                  )}
-                >
+              {titolo && ridotta ? (
+                <p id={idTitolo} className="sr-only">
                   {titoloGruppo(titolo, lingua)}
                 </p>
               ) : null}
-              <ul className="space-y-0.5">
-                {voci.map((voce) => {
+              {titolo && !ridotta ? (
+                <button
+                  type="button"
+                  id={idTitolo}
+                  onClick={() => alternaGruppo(titolo)}
+                  aria-expanded={!chiuso}
+                  aria-controls={idElenco}
+                  aria-label={nomeConPromemoria(
+                    chiuso ? t.espandiGruppo(titoloGruppo(titolo, lingua)) : t.riduciGruppo(titoloGruppo(titolo, lingua)),
+                    chiuso ? sulTitolo : NESSUN_PROMEMORIA,
+                    lingua,
+                  )}
+                  data-testid={`gruppo-${titolo}`}
+                  className="group/titolo flex min-h-9 w-full items-center gap-2 rounded-lg px-3 pb-1 text-left text-xs font-medium tracking-wide text-muted-foreground uppercase transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                >
+                  <span className="min-w-0 flex-1 truncate">{titoloGruppo(titolo, lingua)}</span>
+                  {chiuso ? <ConteggioPromemoria promemoria={sulTitolo} /> : null}
+                  <ChevronDown
+                    className={cn('size-3.5 shrink-0 transition-transform duration-150', chiuso && '-rotate-90')}
+                    aria-hidden="true"
+                  />
+                </button>
+              ) : null}
+              <ul id={idElenco} className="space-y-0.5">
+                {vociVisibili.map((voce) => {
                   const attiva = isAttiva(pathname, voce)
                   const suoi = promemoriaDellaVoce(voce, promemoria)
                   const etichetta = etichettaVoce(voce, lingua)

@@ -32,6 +32,8 @@ type Props = {
   notificheNonLette: number
   /** The sidebar's width as this device left it (cookie, read by the layout): no flash on the first paint. */
   sidebarIniziale: StatoSidebar
+  /** The groups of the sidebar this device folded (cookie, read by the layout). */
+  gruppiChiusiIniziali?: readonly string[]
   /** An incarico on a registered client (release B2): the item «Onboarding» for a person who is not the admin. */
   onboarding?: boolean
   children: ReactNode
@@ -53,6 +55,7 @@ export function AppShell({
   promemoriaLetti,
   notificheNonLette,
   sidebarIniziale,
+  gruppiChiusiIniziali = [],
   onboarding = false,
   children,
 }: Props) {
@@ -63,7 +66,7 @@ export function AppShell({
       <TutorialProvider ruolo={ruolo} primoAccesso={primoAccesso}>
       <EsitiDaRegistrareProvider iniziale={promemoria} versione={promemoriaLetti} profiloId={profiloId} ruolo={ruolo}>
       <NotificheProvider iniziale={notificheNonLette} versione={promemoriaLetti}>
-      <ContenitoreShell iniziale={sidebarIniziale}>
+      <ContenitoreShell iniziale={sidebarIniziale} gruppiChiusiIniziali={gruppiChiusiIniziali}>
         <Sidebar ruolo={ruolo} nome={nome} foto={foto} onboarding={onboarding} />
         <TopBar ruolo={ruolo} nome={nome} foto={foto} />
         {/* with the sidebar shrunk the content really widens: max-w-5xl would eat the gain, so it grows to the

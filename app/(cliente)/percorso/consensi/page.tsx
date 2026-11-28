@@ -14,5 +14,9 @@ export const metadata: Metadata = { title: T.consensiTitolo }
 export default async function ConsensiPage() {
   const esito = await leggiPercorsoCliente(await createClient())
   if (!esito.ok) throw new Error(esito.motivo === 'accesso' ? T.accessoNonValido : T.errore)
-  return <ConsensiCliente consensi={esito.percorso.consensi} emailTitolare={EMAIL_TITOLARE} />
+  return (
+    <div className="mx-auto w-full max-w-3xl">
+      <ConsensiCliente consensi={esito.percorso.consensi} emailTitolare={EMAIL_TITOLARE} />
+    </div>
+  )
 }

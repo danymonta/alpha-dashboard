@@ -610,7 +610,7 @@ export function Questionario({
 
       <div key={`${pos}-${chiaveForm}`} className={cn('flex-1 py-8 sm:py-14', classeSchermata)} data-testid="schermata-questionario">
         {pos === INTRO ? (
-          <section className="max-w-xl space-y-6" data-testid="intro-questionario">
+          <section className="mx-auto max-w-xl space-y-6" data-testid="intro-questionario">
             <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">{TESTI_PERCORSO.marchio}</p>
             <h1
               id="titolo-passo"
@@ -636,7 +636,7 @@ export function Questionario({
             </button>
           </section>
         ) : domanda ? (
-          <section className="max-w-xl space-y-6" aria-label={T.domandaDi(pos + 1, N)}>
+          <section className="mx-auto max-w-xl space-y-6" aria-label={T.domandaDi(pos + 1, N)}>
             <p className="num text-sm font-medium tracking-wide text-muted-foreground uppercase" data-testid="intestazione-domanda">
               <span data-testid="sezione">{SCHERMATE.find((s) => s.numero === domanda.schermata)?.titolo}</span>
               <span aria-hidden="true"> · </span>
@@ -687,7 +687,7 @@ export function Questionario({
             })()}
           </section>
         ) : (
-          <section className="max-w-xl space-y-6" data-testid="recap-questionario" aria-labelledby="titolo-passo">
+          <section className="mx-auto max-w-xl space-y-6" data-testid="recap-questionario" aria-labelledby="titolo-passo">
             <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">{T.fine.etichetta}</p>
             <h1
               id="titolo-passo"
@@ -735,7 +735,7 @@ export function Questionario({
 
       {pos !== INTRO ? (
         <div className="sticky bottom-0 z-10 -mx-4 border-t border-border/70 bg-background/92 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm">
-          <div className="flex max-w-xl items-center gap-3">
+          <div className="mx-auto flex max-w-xl items-center gap-3">
             {pos > 0 ? (
               <button
                 type="button"

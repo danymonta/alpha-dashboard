@@ -8,8 +8,9 @@ import { haAreaDisponibile, soloRecap } from '@/lib/auth/roles'
 import { requireProfilo, type Profilo } from '@/lib/auth/session'
 import { oggiRoma } from '@/lib/date'
 import { NESSUN_PROMEMORIA, type Promemoria } from '@/lib/nav'
-import { COOKIE_SIDEBAR, statoSidebar } from '@/lib/shell/sidebar-stato'
+import { COOKIE_GRUPPI, COOKIE_SIDEBAR, gruppiChiusi, statoSidebar } from '@/lib/shell/sidebar-stato'
 import { contaCommentiMancanti } from '@/lib/setting/commenti-mancanti'
+import { vociNav } from '@/lib/nav'
 import { contaIncarichi } from '@/lib/onboarding/team'
 import { createClient } from '@/lib/supabase/server'
 
@@ -120,7 +121,13 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   ])
 
   // the sidebar's width, per device: read here so the first paint is already right
-  const sidebarIniziale = statoSidebar((await cookies()).get(COOKIE_SIDEBAR)?.value)
+  const archivioCookie = await cookies()
+  const sidebarIniziale = statoSidebar(archivioCookie.get(COOKIE_SIDEBAR)?.value)
+  // the groups this device folded (a title that does not exist for the role is ignored)
+  const gruppiChiusiIniziali = gruppiChiusi(
+    archivioCookie.get(COOKIE_GRUPPI)?.value,
+    vociNav(profilo.ruolo, { onboarding }).gruppi.flatMap((g) => (g.titolo ? [g.titolo] : [])),
+  )
 
   return (
     <AppShell
@@ -134,6 +141,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       promemoriaLetti={letto}
       notificheNonLette={notificheNonLette}
       sidebarIniziale={sidebarIniziale}
+      gruppiChiusiIniziali={gruppiChiusiIniziali}
       onboarding={onboarding}
     >
       {children}

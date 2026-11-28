@@ -6,7 +6,7 @@ export default function Loading() {
     <div className="space-y-6 pt-2" aria-busy="true">
       <Skeleton className="h-4 w-36" />
       <Skeleton className="h-1.5 w-full rounded-full" />
-      <div className="max-w-xl space-y-6 py-8 sm:py-14">
+      <div className="mx-auto max-w-xl space-y-6 py-8 sm:py-14">
         <Skeleton className="h-3 w-40" />
         <div className="space-y-2.5">
           <Skeleton className="h-8 w-full" />

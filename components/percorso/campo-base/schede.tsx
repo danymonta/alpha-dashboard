@@ -92,7 +92,7 @@ export function SchedaHome({ campo }: { campo: CampoBase }) {
           <Scheda testId="home-coach">
             <h3 className="font-heading text-lg font-semibold tracking-tight">{T.coachRiferimento}</h3>
             <div className="flex items-center gap-4">
-              <Avatar className="size-20 ring-2 ring-primary/40 sm:size-24">
+              <Avatar className="size-14 ring-2 ring-primary/40 sm:size-16">
                 {campo.coach.fotoUrl ? <AvatarImage src={campo.coach.fotoUrl} alt="" referrerPolicy="no-referrer" /> : null}
                 <AvatarFallback className="text-lg font-semibold">{iniziali(campo.coach.nome)}</AvatarFallback>
               </Avatar>

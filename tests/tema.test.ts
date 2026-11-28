@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { classeTema, cookieTema, ePaginaChiara, eTema, temaDaCookie, TEMA_PREDEFINITO, TEMI } from '@/lib/tema/tema'
-import { COOKIE_SIDEBAR, cookieSidebar, statoSidebar } from '@/lib/shell/sidebar-stato'
+import { COOKIE_GRUPPI, COOKIE_SIDEBAR, cookieGruppi, cookieSidebar, gruppiChiusi, statoSidebar } from '@/lib/shell/sidebar-stato'
 
 describe('tema', () => {
   it('ammette solo chiaro, scuro e sistema', () => {
@@ -55,5 +55,22 @@ describe('sidebar ridotta', () => {
   it('il cookie ricorda la scelta per un anno', () => {
     expect(COOKIE_SIDEBAR).toBe('alpha_sidebar')
     expect(cookieSidebar('ridotta')).toBe('alpha_sidebar=ridotta; path=/; max-age=31536000; samesite=lax')
+  })
+})
+
+describe('gruppi della sidebar chiusi', () => {
+  const NOTI = ['Vendite', 'Team', 'Marketing', 'Progetti'] as const
+
+  it('legge solo i titoli che esistono, nell\u2019ordine del menu', () => {
+    expect(gruppiChiusi('Marketing|Team', NOTI)).toEqual(['Team', 'Marketing'])
+    expect(gruppiChiusi('Inventato|Team', NOTI)).toEqual(['Team'])
+    expect(gruppiChiusi('', NOTI)).toEqual([])
+    expect(gruppiChiusi(undefined, NOTI)).toEqual([])
+  })
+
+  it('il cookie ricorda i gruppi chiusi per un anno', () => {
+    expect(COOKIE_GRUPPI).toBe('alpha_gruppi')
+    expect(cookieGruppi(['Team', 'Marketing'])).toBe('alpha_gruppi=Team%7CMarketing; path=/; max-age=31536000; samesite=lax')
+    expect(gruppiChiusi(decodeURIComponent('Team%7CMarketing'), NOTI)).toEqual(['Team', 'Marketing'])
   })
 })

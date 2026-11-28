@@ -113,9 +113,11 @@ function Corpo({
       </nav>
 
       {scheda === 'percorso' && percorso ? (
-        <VistaPercorso percorso={percorso} />
+        <div className="mx-auto w-full max-w-3xl">
+          <VistaPercorso percorso={percorso} />
+        </div>
       ) : (
-        <div className="space-y-5" key={scheda}>
+        <div className={cn('space-y-5', (scheda === 'call' || scheda === 'regole' || scheda === 'community') && 'mx-auto w-full max-w-3xl')} key={scheda}>
           {scheda !== 'percorso' && !modulo ? (
             <header className="space-y-1.5">
               <h1 ref={titolo} tabIndex={-1} className="font-heading text-2xl font-semibold tracking-tight outline-none sm:text-3xl">
