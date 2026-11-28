@@ -176,14 +176,8 @@ test('ogni passo del percorso e la casa del cliente, da telefono', async ({ brow
   await expect(page).toHaveURL(/\/percorso$/, { timeout: 30_000 })
   await controlla(page, '10-benvenuto-timeline')
 
-  // the rules: the compulsory video seen, then the page of the rules with the consent
-  const { data: blocchi } = await db.from('contenuti_blocchi').select('id, passo').eq('tipo', 'video').eq('obbligatorio', true)
   const adesso = new Date().toISOString()
-  for (const b of blocchi ?? []) {
-    if (b.passo === 'benvenuto') {
-      await db.from('onboarding_video_visti').insert({ client_id: clientId, blocco_id: b.id, durata: 10, visti: '1111111111', visto_il: adesso })
-    }
-  }
+  // the rules: the page of the rules with the consent
   await portaA(clientId, 'regole', ['benvenuto'])
   await page.reload()
   await expect(page.getByTestId('pannello-passo')).toHaveAttribute('data-vista', 'passo:regole')
