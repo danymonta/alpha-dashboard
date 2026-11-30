@@ -59,6 +59,11 @@ test('the client moves between the tabs and completes a lesson', async ({ page }
 
   await page.getByTestId('tab-aula').click()
   await expect(page.getByTestId('aula-moduli')).toBeVisible()
+  // the search finds a lesson by its title, without accents or case, and opens it
+  await page.getByTestId('cerca-lezione').fill('DOVE trovi TUTTO')
+  await expect(page.getByTestId('risultati-lezione').getByRole('link')).toHaveCount(1)
+  await page.getByTestId('risultati-lezione').getByRole('link').click()
+  await expect(page.getByTestId('lezione')).toBeVisible()
   await page.goto(`/percorso?scheda=aula&modulo=ca000000-0000-4000-8000-000000000001&lezione=${LEZIONE_TESTO}`)
   await expect(page.getByTestId('lezione')).toBeVisible()
   await page.getByTestId('segna-completata').click()

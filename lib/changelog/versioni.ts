@@ -86,6 +86,37 @@ export const ETICHETTA_PUBBLICO: Record<Pubblico, string> = {
 /** Newest first. A new deploy goes on top. */
 export const VERSIONI: readonly Versione[] = [
   {
+    versione: '1.90.0',
+    data: '2026-11-30',
+    titolo: 'Aula più specifica: nuovi moduli da riempire e ricerca delle lezioni',
+    riassunto:
+      'Nell’Aula quattro moduli nuovi sulle esigenze reali dei clienti (esercizi, alimentazione, allenamenti, costanza) pronti da riempire dalle impostazioni, e una ricerca per trovare subito una lezione.',
+    intestazionePer: ['admin'],
+    novita: [
+      {
+        per: ['admin'],
+        testo:
+          'In Impostazioni › Onboarding › Aula ci sono quattro moduli nuovi, in bozza: «Come eseguire gli esercizi» (le regole di ogni ripetizione, piegamenti, trazioni, dip, gambe, core, gli errori più comuni), «Alimentazione», «Come gestire gli allenamenti» e «Costanza: come non mollare». Ogni modulo ha le sue lezioni già con il titolo, con il testo «[Da scrivere]» e un video di esempio: le riempi tu e pubblichi quando sono pronte. Il cliente non vede niente finché non pubblichi.',
+      },
+      {
+        per: ['admin'],
+        testo:
+          'Il «Modulo Mindset» generico, rimasto vuoto, è stato tolto: la parte sulla costanza è ora un modulo più concreto.',
+      },
+      {
+        per: ['admin'],
+        testo:
+          'Nell’elenco dei moduli e delle lezioni in Impostazioni compare «Da completare» su quello che ha ancora il testo di esempio o il video di esempio, così vedi subito cosa manca.',
+      },
+      {
+        per: ['tutti'],
+        testo:
+          'Nell’Aula del cliente c’è una ricerca: scrivi una parola, per esempio «piegamenti», e trovi le lezioni dei moduli aperti, senza badare a maiuscole e accenti.',
+      },
+    ],
+    correzioni: [],
+  },
+  {
     versione: '1.89.0',
     data: '2026-11-28',
     titolo: 'Il menu a gruppi si riduce, e l’Aula è più ordinata',

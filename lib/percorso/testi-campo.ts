@@ -48,6 +48,11 @@ export const TESTI_CAMPO = {
   bloccato: 'Corso privato',
   dopoLancio: 'Si apre dopo il lancio',
   apriModulo: (titolo: string) => `Apri il modulo ${titolo}`,
+  cercaLezione: 'Cerca una lezione, per esempio «piegamenti»',
+  togliRicerca: 'Svuota la ricerca',
+  risultatiRicerca: (n: number) =>
+    n === 0 ? 'Nessuna lezione trovata: prova con un’altra parola.' : n === 1 ? '1 lezione trovata' : `${n} lezioni trovate`,
+  apriLezione: (lezione: string, modulo: string) => `Apri la lezione ${lezione}, del modulo ${modulo}`,
   moduloChiuso: (titolo: string, perche: string) => `${titolo}: ${perche}`,
   tornaAula: 'Torna all’Aula',
   lezioni: 'Le lezioni',

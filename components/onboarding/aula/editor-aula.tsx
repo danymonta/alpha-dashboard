@@ -20,6 +20,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { CAMPO_TEAM } from '@/lib/i18n/testi/campo-base'
+import { YOUTUBE_SEGNAPOSTO } from '@/lib/percorso/blocchi'
 import { ICONE_MODULO, type ModuloAula } from '@/lib/percorso/campo-base'
 import { cn } from '@/lib/utils'
 import { STATI_MODULO, TIPI_LEZIONE } from '@/lib/validation/aula'
@@ -51,6 +52,11 @@ export type RigaModulo = {
 
 const CLASSE_SELECT =
   'h-11 w-full rounded-md border border-input bg-transparent px-3 text-sm focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none'
+
+/** A lesson still to fill in: the placeholder text or the example video. */
+function daCompletare(l: RigaLezione): boolean {
+  return (l.corpo ?? '').includes('[Da scrivere') || l.youtube_id === YOUTUBE_SEGNAPOSTO
+}
 
 /** How the client would see the Aula with these modules: never a draft, every published module open. */
 function comeModuli(moduli: readonly RigaModulo[]): ModuloAula[] {
@@ -131,6 +137,7 @@ export function EditorAula({ moduli }: { moduli: RigaModulo[] }) {
                     </span>
                     <span className="shrink-0 text-xs text-muted-foreground">
                       {m.stato === 'bozza' ? t.bozza : CAMPO_TEAM[lingua].stati[m.stato]} · {m.lezioni.length}
+                      {m.lezioni.some(daCompletare) ? ` · ${t.daCompletareN(m.lezioni.filter(daCompletare).length)}` : ''}
                     </span>
                   </button>
                 </li>
@@ -353,7 +360,10 @@ function Lezioni({ modulo }: { modulo: RigaModulo }) {
                 <span lang="it" className="min-w-0 break-words">
                   {l.titolo}
                 </span>
-                <span className="shrink-0 text-xs text-muted-foreground">{t.tipi[l.tipo]}</span>
+                <span className="shrink-0 text-xs text-muted-foreground">
+                  {daCompletare(l) ? `${t.daCompletare} · ` : ''}
+                  {t.tipi[l.tipo]}
+                </span>
               </summary>
               <div className="p-3 pt-0">
                 <FormLezione moduloId={modulo.id} lezione={l} ordine={l.ordine} />

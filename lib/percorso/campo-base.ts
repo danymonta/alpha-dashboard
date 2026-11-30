@@ -382,3 +382,28 @@ export function nodiDaPassi(
     completatoIl: g.completato ? g.completatoIl : null,
   }))
 }
+
+/** Lower case, no accents, no punctuation: «gli errori più comuni» finds «ERRORI piu comuni». */
+export function normalizza(testo: string): string {
+  return testo
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+}
+
+/** The lessons of the open modules whose title (or module) has every word searched (1.90.0). */
+export function cercaLezioni(aula: readonly ModuloAula[], ricerca: string): { modulo: ModuloAula; lezione: LezioneAula }[] {
+  const parole = normalizza(ricerca).split(' ').filter(Boolean)
+  if (parole.length === 0) return []
+  const trovate: { modulo: ModuloAula; lezione: LezioneAula }[] = []
+  for (const modulo of aula) {
+    if (!modulo.aperto) continue
+    for (const lezione of modulo.lezioni) {
+      const titolo = normalizza(`${lezione.titolo} ${modulo.titolo}`)
+      if (parole.every((p) => titolo.includes(p))) trovate.push({ modulo, lezione })
+    }
+  }
+  return trovate
+}
