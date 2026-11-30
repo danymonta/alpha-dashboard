@@ -16,12 +16,14 @@ import {
   Lock,
   Map,
   PlayCircle,
+  Search,
   ShoppingCart,
   Smartphone,
   Sparkles,
   Star,
   Utensils,
   Video,
+  X,
   type LucideIcon,
 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -33,10 +35,13 @@ import { VaiA, usePosizione } from '@/components/percorso/campo-base/navigazione
 import { MarkdownCliente } from '@/components/percorso/markdown-cliente'
 import { PlayerYoutube } from '@/components/percorso/player-youtube'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { oggiRoma } from '@/lib/date'
 import { formatData } from '@/lib/format'
 import {
+  cercaLezioni,
   chiusoPerche,
+  normalizza,
   percentualeModulo,
   prossimaLezione,
   type IconaModulo,
@@ -118,6 +123,68 @@ function etichettaChiuso(perche: ReturnType<typeof chiusoPerche>): string {
   return perche === 'prossimamente' ? T.prossimamente : perche === 'bloccato' ? T.bloccato : T.dopoLancio
 }
 
+/** A search over the lessons of the Aula: a field, and the lessons found, each open on its own page. */
+function RicercaAula({ aula }: { aula: readonly ModuloAula[] }) {
+  const [ricerca, setRicerca] = useState('')
+  const lezioni = aula.reduce((n, m) => n + (m.aperto ? m.lezioni.length : 0), 0)
+  if (lezioni < 4) return null
+  const attiva = normalizza(ricerca).length > 0
+  const risultati = cercaLezioni(aula, ricerca)
+  return (
+    <div className="space-y-3">
+      <div className="relative">
+        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+        <Input
+          type="search"
+          value={ricerca}
+          onChange={(e) => setRicerca(e.target.value)}
+          placeholder={T.cercaLezione}
+          aria-label={T.cercaLezione}
+          className="h-11 pr-11 pl-9"
+          data-testid="cerca-lezione"
+        />
+        {ricerca ? (
+          <button
+            type="button"
+            onClick={() => setRicerca('')}
+            aria-label={T.togliRicerca}
+            className="absolute top-0 right-0 flex size-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+          >
+            <X className="size-4" aria-hidden="true" />
+          </button>
+        ) : null}
+      </div>
+      {attiva ? (
+        <div className="space-y-2" aria-live="polite">
+          <p className="text-sm text-muted-foreground">{T.risultatiRicerca(risultati.length)}</p>
+          {risultati.length > 0 ? (
+            <ul className="space-y-2" data-testid="risultati-lezione">
+              {risultati.map(({ modulo, lezione }) => {
+                const Icona = ICONA_LEZIONE[lezione.tipo]
+                return (
+                  <li key={lezione.id}>
+                    <VaiA
+                      a={{ scheda: 'aula', modulo: modulo.id, lezione: lezione.id }}
+                      etichetta={T.apriLezione(lezione.titolo, modulo.titolo)}
+                      className="vetro flex min-h-14 w-full items-center gap-3 rounded-xl px-4 py-2 text-left focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                    >
+                      <Icona className="size-5 shrink-0 text-primary" aria-hidden="true" />
+                      <span className="min-w-0">
+                        <span className="block font-medium break-words">{lezione.titolo}</span>
+                        <span className="block text-sm text-muted-foreground">{modulo.titolo}</span>
+                      </span>
+                    </VaiA>
+                  </li>
+                )
+              })}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
 /** The grid of the modules, as the Aula of Skool: cover, title, two lines, the progress bar. */
 export function GrigliaAula({ aula }: { aula: readonly ModuloAula[] }) {
   if (aula.length === 0) {
@@ -128,7 +195,9 @@ export function GrigliaAula({ aula }: { aula: readonly ModuloAula[] }) {
     )
   }
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="aula-moduli">
+    <div className="space-y-5">
+      <RicercaAula aula={aula} />
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="aula-moduli">
       {aula.map((m, i) => {
         const perche = chiusoPerche(m)
         const contenuto = (
@@ -179,7 +248,8 @@ export function GrigliaAula({ aula }: { aula: readonly ModuloAula[] }) {
           </li>
         )
       })}
-    </ul>
+      </ul>
+    </div>
   )
 }
 

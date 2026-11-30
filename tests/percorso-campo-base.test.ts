@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  cercaLezioni,
   chiusoPerche,
   compitiDaTesto,
   leggiCampoBase,
@@ -52,6 +53,35 @@ describe('Aula', () => {
     expect(prossimaLezione({ lezioni: [lezione(1, true), lezione(2, false)] })?.titolo).toBe('L2')
     expect(prossimaLezione({ lezioni: [lezione(1, true)] })?.titolo).toBe('L1')
     expect(prossimaLezione({ lezioni: [] })).toBeNull()
+  })
+
+  it('searches the lessons of the open modules, without accents or case', () => {
+    const lezione = (id: number, titolo: string) => ({
+      id: ID(id),
+      titolo,
+      tipo: 'video' as const,
+      obbligatoria: false,
+      completataIl: null,
+      percentuale: 0,
+      corpo: null,
+      youtubeId: null,
+      url: null,
+    })
+    const modulo = (id: number, titolo: string, aperto: boolean, lezioni: ReturnType<typeof lezione>[]) =>
+      ({ id: ID(id), titolo, aperto, lezioni }) as unknown as Parameters<typeof cercaLezioni>[0][number]
+    const aula = [
+      modulo(1, 'Come eseguire gli esercizi', true, [lezione(11, 'Piegamenti'), lezione(12, 'Gli errori più comuni')]),
+      modulo(2, 'Alimentazione', true, [lezione(21, 'Mangiare fuori')]),
+      modulo(3, 'Corso privato', false, [lezione(31, 'Piegamenti avanzati')]),
+    ]
+    expect(cercaLezioni(aula, 'piegamenti').map((r) => r.lezione.titolo)).toEqual(['Piegamenti'])
+    expect(cercaLezioni(aula, '  ERRORI piu comuni ').map((r) => r.lezione.id)).toEqual([ID(12)])
+    // the module's title counts too, every word must be there
+    expect(cercaLezioni(aula, 'alimentazione fuori')).toHaveLength(1)
+    expect(cercaLezioni(aula, 'alimentazione piegamenti')).toHaveLength(0)
+    // a closed module never shows its lessons, an empty search finds nothing
+    expect(cercaLezioni(aula, 'avanzati')).toHaveLength(0)
+    expect(cercaLezioni(aula, '   ')).toEqual([])
   })
 })
 
