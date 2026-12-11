@@ -3,9 +3,22 @@ import 'server-only'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { after } from 'next/server'
 
-import { aggiungiRiga, leggiColonna, scriviIntervalli, svuotaIntervalli, type Foglio } from '@/lib/google/fogli'
+import { aggiungiRiga, leggiColonna, leggiIntestazioni, scriviIntervalli, svuotaIntervalli, type Foglio } from '@/lib/google/fogli'
 import { ErroreGoogle, leggiChiave, tokenServizio, type Basi } from '@/lib/google/service-account'
-import { cellaExtra, COLONNA_RIF, colonneExtra, INTESTAZIONE_RIF, rigaFoglio, type ColonnaExtra } from '@/lib/onboarding/foglio'
+import {
+  cellaExtra,
+  celleFoglio,
+  celleMappate,
+  colonneDellApp,
+  colonneExtra,
+  intervalliRiga,
+  lettera,
+  mappaColonne,
+  rigaNuova,
+  scrittureRiga,
+  type ColonnaExtra,
+  type MappaColonne,
+} from '@/lib/onboarding/foglio'
 import { DOMANDE, domandeDaRighe, type RigaDomanda } from '@/lib/percorso/questionario'
 import { FRASI_FOGLIO } from '@/lib/percorso/frasi-foglio'
 import { createAdminClient } from '@/lib/supabase/admin'
@@ -14,8 +27,9 @@ import { risposteForma } from '@/lib/validation/questionario'
 /**
  * The queue of the onboarding sheet at work (1.82.0, CLAUDE.md section 34, release C), with
  * the service role: the Google key from Vault, the jobs due from onboarding_foglio_prendi, one
- * read of column AH to find the rows already written (the reference of each client), then a
- * new row, a rewrite of the same row (never the team's columns AD-AG) or a clear. Every outcome
+ * read of row 1 to find every column from its heading (1.92.0: never from its position), one read
+ * of the column of the reference to find the rows already written, then a new row, a rewrite of
+ * the same row or a clear, only in the columns the app writes (never the team's). Every outcome
  * goes back with onboarding_foglio_esito; an error retries later. Never throws, never logs an
  * answer, a name or the key: only counts and the kind of error. Called after a sending, after
  * a revocation, by the evening cron and by «Scrivi ora» of the settings.
@@ -98,7 +112,6 @@ export async function lavoraFoglio(
     const tutte = (righeDomande ?? []) as RigaDomanda[]
     const domande = tutte.length > 0 ? domandeDaRighe(tutte.map((r) => ({ ...r, attiva: true }))) : [...DOMANDE]
     const extra: ColonnaExtra[] = colonneExtra(tutte)
-    const ultima = extra.at(-1)
 
     const esiti = async (l: Lavoro, riga: number | null, errore: string | null) => {
       await admin.rpc('onboarding_foglio_esito', {
@@ -110,10 +123,12 @@ export async function lavoraFoglio(
       })
     }
 
-    // the references already on the sheet: row number = index + 1
+    // the columns from the headings of row 1, then the references already on the sheet: row number = index + 1
+    let mappa: MappaColonne
     let colonna: string[]
     try {
-      colonna = await leggiColonna(foglio, COLONNA_RIF)
+      mappa = mappaColonne(await leggiIntestazioni(foglio), extra)
+      colonna = await leggiColonna(foglio, lettera(mappa.rif))
     } catch (e) {
       console.error('[foglio] lettura', tipo(e))
       for (const l of lavori) await esiti(l, null, frase(e))
@@ -121,51 +136,43 @@ export async function lavoraFoglio(
     }
     const righe = new Map<string, number>()
     colonna.forEach((v, i) => {
-      if (v) righe.set(v.trim(), i + 1)
+      if (i > 0 && v) righe.set(v.trim(), i + 1)
     })
 
-    let intestata = (colonna[0] ?? '').trim() !== ''
+    // the headings the app writes (the reference, the questions given a column of their own): once per run
+    let intestata = mappa.intestazioni.length === 0
     for (const l of lavori) {
       const riga = righe.get(l.rif) ?? null
       try {
         if (l.azione === 'scrivi') {
           if (!risposteForma(l.risposte) || !l.inviato_il) throw new ErroreGoogle('risposta')
-          const celle = rigaFoglio(l.risposte, l.inviato_il, l.data_inizio, domande)
           const risposte = l.risposte
-          const celleExtra = extra.map((c) => ({ c, valore: cellaExtra(c, risposte) }))
+          const celle = celleMappate(
+            mappa,
+            celleFoglio(risposte, l.inviato_il, l.data_inizio, domande),
+            extra.map((c) => ({ chiave: c.chiave, valore: cellaExtra(c, risposte) })),
+            l.rif,
+          )
           let scritta = riga
           if (riga) {
-            await scriviIntervalli(foglio, [
-              { celle: `A${riga}:AC${riga}`, valori: celle },
-              { celle: `${COLONNA_RIF}${riga}`, valori: [l.rif] },
-              ...celleExtra.map(({ c, valore }) => ({ celle: `${c.lettera}${riga}`, valori: [valore] })),
-            ])
+            await scriviIntervalli(foglio, scrittureRiga(celle, riga))
           } else {
-            // A to AH: the team's columns AD-AG empty on a new row; then the columns of the questions added
-            const fino = ultima ? ultima.colonna : 33
-            const valori: (string | number)[] = [...celle, '', '', '', '', l.rif]
-            for (let i = 34; i <= fino; i++) valori.push(celleExtra.find(({ c }) => c.colonna === i)?.valore ?? '')
-            scritta = await aggiungiRiga(foglio, `A:${ultima ? ultima.lettera : COLONNA_RIF}`, valori)
+            // a new row: empty where the app does not write (the team's columns)
+            const valori = rigaNuova(celle)
+            scritta = await aggiungiRiga(foglio, `A:${lettera(valori.length - 1)}`, valori)
             if (scritta) righe.set(l.rif, scritta)
           }
-          if (!intestata || extra.length > 0) {
-            // the heading of AH once; the headings of the columns added follow the words of their questions
-            await scriviIntervalli(foglio, [
-              { celle: `${COLONNA_RIF}1`, valori: [INTESTAZIONE_RIF] },
-              ...extra.map((c) => ({ celle: `${c.lettera}1`, valori: [c.intestazione] })),
-            ])
+          if (!intestata) {
+            await scriviIntervalli(
+              foglio,
+              mappa.intestazioni.map((h) => ({ celle: `${lettera(h.colonna)}1`, valori: [h.valore] })),
+            )
             intestata = true
           }
           await esiti(l, scritta && scritta > 1 ? scritta : null, null)
           esito.scritte++
         } else {
-          if (riga && riga > 1) {
-            await svuotaIntervalli(foglio, [
-              `A${riga}:AC${riga}`,
-              `${COLONNA_RIF}${riga}`,
-              ...extra.map((c) => `${c.lettera}${riga}`),
-            ])
-          }
+          if (riga && riga > 1) await svuotaIntervalli(foglio, intervalliRiga(colonneDellApp(mappa), riga))
           await esiti(l, null, null)
           esito.svuotate++
         }

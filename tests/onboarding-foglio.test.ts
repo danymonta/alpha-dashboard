@@ -8,7 +8,18 @@ vi.mock('server-only', () => ({}))
 
 import { rigaDi } from '@/lib/google/fogli'
 import { asserzione, leggiChiave } from '@/lib/google/service-account'
-import { giornoFoglio, momentoFoglio, rigaFoglio, testoSicuro } from '@/lib/onboarding/foglio'
+import {
+  colonneDellApp,
+  giornoFoglio,
+  intervalliRiga,
+  lettera,
+  mappaColonne,
+  momentoFoglio,
+  normalizzaIntestazione,
+  rigaFoglio,
+  testoSicuro,
+  type ColonnaExtra,
+} from '@/lib/onboarding/foglio'
 import { lavoraFoglio } from '@/lib/percorso/foglio-lavoro'
 import { FRASI_FOGLIO } from '@/lib/percorso/frasi-foglio'
 import type { Risposte } from '@/lib/validation/questionario'
@@ -114,6 +125,7 @@ let server: Server
 let base = ''
 const chiamate: Chiamata[] = []
 let colonnaAH: string[] = []
+let intestazioni: string[] = []
 let rifiutaToken = false
 let permessoNegato = false
 
@@ -151,6 +163,10 @@ beforeAll(async () => {
     }
     if (url.includes(':append')) {
       res.end(JSON.stringify({ updates: { updatedRange: `'Risposte del modulo'!A${colonnaAH.length + 1}:AH${colonnaAH.length + 1}` } }))
+      return
+    }
+    if (req.method === 'GET' && url.includes('majorDimension=ROWS')) {
+      res.end(JSON.stringify(intestazioni.length > 0 ? { values: [intestazioni] } : {}))
       return
     }
     if (req.method === 'GET') {
@@ -198,10 +214,134 @@ function dbFinto(opz: { chiave?: string | null; lavori: Lavoro[]; domande?: Reco
 
 const basi = () => ({ token: `${base}/token`, fogli: `${base}/v4` })
 
+/** The value of one cell («AI3») among the ranges written («'Risposte del modulo'!AH3:AJ3»). */
+function indiceColonna(l: string): number {
+  return [...l].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0) - 1
+}
+function valoreCella(dati: { range: string; values: unknown[][] }[], cella: string): unknown {
+  const [, col, riga] = /^([A-Z]+)(\d+)$/.exec(cella)!
+  for (const d of dati) {
+    const m = /!([A-Z]+)(\d+)(?::([A-Z]+)\d+)?$/.exec(d.range)
+    if (!m || m[2] !== riga) continue
+    const da = indiceColonna(m[1])
+    const a = m[3] ? indiceColonna(m[3]) : da
+    const i = indiceColonna(col)
+    if (i >= da && i <= a) return d.values[0]?.[i - da]
+  }
+  return undefined
+}
+
+/** The headings of Dany's sheet (row 1 of «Risposte del modulo»), 34 columns A to AH. */
+const INTESTAZIONI_DANY = [
+  'Informazioni cronologiche',
+  'Indirizzo email',
+  'Numero di telefono (dove ti darò supporto 24/7) (Telegram)',
+  'Nome e Cognome',
+  'Altezza / Peso (a digiuno)',
+  'Data di nascita',
+  'Il tuo obiettivo N°1(Più specifico sei e meglio è)',
+  'Occupazione (che lavoro fai, studente etc..)',
+  'Da quanto tempo ti alleni (e in quali sport)',
+  'Quanti giorni a settimana puoi dedicare all\'allenamento?',
+  'Hai infortuni / problematiche fisiche particolari da indicare?',
+  'Cosa ti ha spinto a farti seguire da me?',
+  'Cosa ti piacerebbe ottenere nei prossimi 3-6 mesi? (obiettivi di forza specifici, risultati estetici specifici, etc)',
+  'Di quale attrezzatura disponi per fare esercizio? (mandami una foto anche su telegram)',
+  'Massimo numero di ripetizioni nei seguenti esercizi: piegamenti, trazioni, dip',
+  'Esercizi su cui hai maggiore difficoltà ed esercizi su cui invece hai minore difficoltà (se hai una vecchia scheda mandamela su telegram)',
+  'Ti senti pronto e motivato?',
+  'Quanto ore dormi al giorno circa?',
+  'Quanto reputi importante la tecnica nei tuoi allenamenti?',
+  'Sei seguito sul piano alimentare? (se sì mandami il piano su telegram)',
+  'Organizzi la tua giornata solitamente? (Se sì, come strutturi i tuoi impegni principali?)',
+  'Qual è il tuo livello attuale di attività fisica?',
+  'Hai idea di come si mangia bene?',
+  'Quali cattive abidutini hai (tra quelle elencate)',
+  'Cosa vorrebbe dire per te avere successo con questo programma di allenamento? (scrivilo come una frase)',
+  'Quanto tempo puoi dedicare all\'allenamento per ogni giorno che hai indicato?',
+  'Vuoi aggiungere qualcosa di rilevante (sulla tua situazione o motivazione)?',
+  'Su quale aspetto senti il bisogno di maggior assistenza e guida? Puoi scegliere piú di 1',
+  'Data Inizio Percorso',
+  'Cliente Attivo/Non attivo',
+  'Pagamento',
+  'Numero del rinnovo',
+  'Somma €',
+  'Note',
+]
+
+const DOMANDA_AB: ColonnaExtra = {
+  colonna: 34,
+  lettera: 'AI',
+  intestazione: 'Su quale aspetto senti il bisogno di maggior assistenza e guida?',
+  domanda: { chiave: 'assistenza_a1', schermata: 4, tipo: 'testo', testo: 'Su quale aspetto senti il bisogno di maggior assistenza e guida?' },
+  chiave: 'assistenza_a1',
+}
+
+describe('le colonne dalle intestazioni della riga 1 (1.92.0)', () => {
+  it('normalizza le intestazioni', () => {
+    expect(normalizzaIntestazione('  Quanto ore DORMI al giorno circa? ')).toBe('quanto ore dormi al giorno circa')
+    expect(normalizzaIntestazione('Qual è il tuo livello')).toBe('qual e il tuo livello')
+  })
+
+  it('sul foglio di Dany: le risposte A-AA, la data in AC, «Attivo» in AD, il codice in AI; mai AB e le colonne del team', () => {
+    const m = mappaColonne(INTESTAZIONI_DANY)
+    expect(m.storica).toBe(false)
+    expect(m.campi.momento).toBe(0)
+    expect(m.campi.email).toBe(1)
+    expect(m.campi.note).toBe(26)
+    expect(m.campi.ore_sonno).toBe(17)
+    expect(m.campi.cattive_abitudini).toBe(23)
+    expect(m.campi.successo).toBe(24)
+    expect(m.campi.data_inizio).toBe(28)
+    expect(m.campi.attivo).toBe(29)
+    expect(m.rif).toBe(34)
+    expect(m.intestazioni).toEqual([{ colonna: 34, valore: 'ID Alpha (non modificare)' }])
+    const app = colonneDellApp(m)
+    for (const team of [27, 30, 31, 32, 33]) expect(app).not.toContain(team)
+    expect(intervalliRiga(app, 5)).toEqual(['A5:AA5', 'AC5:AD5', 'AI5'])
+  })
+
+  it('una domanda aggiunta con il testo di AB va in AB, trovata per testo', () => {
+    const m = mappaColonne(INTESTAZIONI_DANY, [DOMANDA_AB])
+    expect(m.extra.get('assistenza_a1')).toBe(27)
+    expect(m.rif).toBe(34)
+    expect(m.intestazioni).toEqual([{ colonna: 34, valore: 'ID Alpha (non modificare)' }])
+  })
+
+  it('con le colonne in un altro ordine trova ogni campo, e il codice dove è già scritto', () => {
+    const mescolate = [...INTESTAZIONI_DANY].reverse()
+    mescolate.splice(3, 0, 'ID Alpha (non modificare)')
+    const m = mappaColonne(mescolate)
+    expect(mescolate[m.campi.email!]).toBe('Indirizzo email')
+    expect(mescolate[m.campi.data_inizio!]).toBe('Data Inizio Percorso')
+    expect(mescolate[m.campi.minuti_giorno!]).toMatch(/^Quanto tempo puoi dedicare/)
+    expect(m.rif).toBe(3)
+    expect(m.intestazioni).toEqual([])
+    expect(Object.keys(m.campi)).toHaveLength(29)
+  })
+
+  it('un campo senza la sua colonna non si scrive', () => {
+    const m = mappaColonne(['Informazioni cronologiche', 'Indirizzo email', 'Note'])
+    expect(m.campi).toEqual({ momento: 0, email: 1 })
+    expect(m.rif).toBe(3)
+  })
+
+  it('con la riga 1 vuota resta la disposizione di prima: A-AC e il codice in AH', () => {
+    const m = mappaColonne([])
+    expect(m.storica).toBe(true)
+    expect(m.campi.momento).toBe(0)
+    expect(m.campi.attivo).toBe(28)
+    expect(m.rif).toBe(33)
+    expect(lettera(m.rif)).toBe('AH')
+    expect(intervalliRiga(colonneDellApp(m), 2)).toEqual(['A2:AC2', 'AH2'])
+  })
+})
+
 describe('la coda del foglio', () => {
   it('una riga nuova: append A-AH con le colonne del team vuote e il codice in AH, e l’intestazione di AH', async () => {
     chiamate.length = 0
     colonnaAH = ['', '', '']
+    intestazioni = []
     rifiutaToken = false
     permessoNegato = false
     const { db, esiti } = dbFinto({
@@ -224,6 +364,7 @@ describe('la coda del foglio', () => {
   it('la stessa riga si riscrive, mai le colonne AD-AG del team', async () => {
     chiamate.length = 0
     colonnaAH = ['ID Alpha (non modificare)', '', 'rif-uno']
+    intestazioni = []
     const { db, esiti } = dbFinto({
       chiave: CHIAVE,
       lavori: [{ client_id: 'c1', rif: 'rif-uno', azione: 'scrivi', risposte: RISPOSTE, inviato_il: '2026-11-13T14:04:12Z', data_inizio: null }],
@@ -239,6 +380,7 @@ describe('la coda del foglio', () => {
   it('una domanda aggiunta da Impostazioni va nella sua colonna dopo AH, con la domanda come intestazione (1.88.0)', async () => {
     chiamate.length = 0
     colonnaAH = ['ID Alpha (non modificare)', '', 'rif-uno']
+    intestazioni = []
     const { db } = dbFinto({
       chiave: CHIAVE,
       domande: [
@@ -260,7 +402,7 @@ describe('la coda del foglio', () => {
     await lavoraFoglio(db, { basi: basi() })
     const scritture = chiamate.filter((c) => c.percorso.endsWith('values:batchUpdate'))
     const dati = scritture.flatMap((c) => (c.corpo as { data: { range: string; values: unknown[][] }[] }).data)
-    const cella = (r: string) => dati.find((d) => d.range === `'Risposte del modulo'!${r}`)?.values[0]?.[0]
+    const cella = (r: string) => valoreCella(dati, r)
     expect(cella('AI3')).toBe('Calcio, Nuoto')
     expect(cella('AJ3')).toBe(4.5)
     expect(cella('AI1')).toBe('Quali sport fai?')
@@ -268,9 +410,64 @@ describe('la coda del foglio', () => {
     expect(cella('AJ1')).toBe("'=Quanti chili?")
   })
 
+  it('sul foglio di Dany una riga nuova scrive A-AA, AC, AD e il codice in AI, vuote AB e le colonne del team', async () => {
+    chiamate.length = 0
+    intestazioni = INTESTAZIONI_DANY
+    colonnaAH = []
+    const { db, esiti } = dbFinto({
+      chiave: CHIAVE,
+      lavori: [{ client_id: 'c1', rif: 'rif-uno', azione: 'scrivi', risposte: RISPOSTE, inviato_il: '2026-11-13T14:04:12Z', data_inizio: '2026-11-20' }],
+    })
+    await lavoraFoglio(db, { basi: basi() })
+    // the column of the reference is read where the reference goes (AI), never AH, the team's notes
+    expect(chiamate.some((c) => c.metodo === 'GET' && c.percorso.includes("'Risposte del modulo'!AI:AI"))).toBe(true)
+    const append = chiamate.find((c) => c.percorso.includes(':append'))!
+    expect(append.percorso).toContain("'Risposte del modulo'!A:AI")
+    const valori = (append.corpo as { values: unknown[][] }).values[0]
+    expect(valori).toHaveLength(35)
+    expect(valori[0]).toBe('13/11/2026 15.04.12')
+    expect(valori[17]).toBe('7') // R, ore di sonno
+    expect(valori[27]).toBe('') // AB: nessuna domanda dell'app
+    expect(valori[28]).toBe('20/11/2026') // AC, Data Inizio Percorso
+    expect(valori[29]).toBe('Attivo') // AD
+    expect(valori.slice(30, 34)).toEqual(['', '', '', '']) // pagamento, rinnovo, somma, note
+    expect(valori[34]).toBe('rif-uno')
+    const intestazione = chiamate.filter((c) => c.percorso.endsWith('values:batchUpdate')).at(-1)!
+    expect((intestazione.corpo as { data: { range: string }[] }).data.map((d) => d.range)).toEqual(["'Risposte del modulo'!AI1"])
+    expect(esiti[0]).toMatchObject({ p_azione: 'scrivi', p_errore: null })
+  })
+
+  it('sul foglio di Dany la riscrittura e la revoca toccano solo le colonne dell’app', async () => {
+    chiamate.length = 0
+    intestazioni = [...INTESTAZIONI_DANY, 'ID Alpha (non modificare)']
+    colonnaAH = ['ID Alpha (non modificare)', '', '', 'rif-uno', 'rif-due']
+    const { db } = dbFinto({
+      chiave: CHIAVE,
+      lavori: [
+        { client_id: 'c1', rif: 'rif-uno', azione: 'scrivi', risposte: RISPOSTE, inviato_il: '2026-11-13T14:04:12Z', data_inizio: null },
+        { client_id: 'c2', rif: 'rif-due', azione: 'svuota', risposte: null, inviato_il: null, data_inizio: null },
+      ],
+    })
+    const esito = await lavoraFoglio(db, { basi: basi() })
+    expect(esito).toMatchObject({ scritte: 1, svuotate: 1, errori: 0 })
+    expect(chiamate.some((c) => c.percorso.includes(':append'))).toBe(false)
+    const scrittura = chiamate.find((c) => c.percorso.endsWith('values:batchUpdate'))!
+    const intervalli = (scrittura.corpo as { data: { range: string }[] }).data.map((d) => d.range)
+    expect(intervalli).toEqual(["'Risposte del modulo'!A4:AA4", "'Risposte del modulo'!AC4:AD4", "'Risposte del modulo'!AI4"])
+    const svuota = chiamate.find((c) => c.percorso.endsWith('values:batchClear'))!
+    expect((svuota.corpo as { ranges: string[] }).ranges).toEqual([
+      "'Risposte del modulo'!A5:AA5",
+      "'Risposte del modulo'!AC5:AD5",
+      "'Risposte del modulo'!AI5",
+    ])
+    // the heading of the reference is there already: never written again
+    expect(chiamate.filter((c) => c.percorso.endsWith('values:batchUpdate'))).toHaveLength(1)
+  })
+
   it('una revoca svuota A-AC e AH della sua riga', async () => {
     chiamate.length = 0
     colonnaAH = ['ID Alpha (non modificare)', 'rif-due']
+    intestazioni = []
     const { db, esiti } = dbFinto({
       chiave: CHIAVE,
       lavori: [{ client_id: 'c2', rif: 'rif-due', azione: 'svuota', risposte: null, inviato_il: null, data_inizio: null }],

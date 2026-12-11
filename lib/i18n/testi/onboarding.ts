@@ -402,6 +402,7 @@ export const ONBOARDING = bilingue(
         onboardingRiavviato: 'Onboarding riavviato',
         onboardingCompletato: 'Onboarding completato',
         telegramGruppo: 'Gruppo privato su Telegram creato',
+        importato: 'Importato: era già in percorso con il vecchio modulo',
         altro: 'Evento registrato',
       },
       /** The reasons the database writes by itself when it revokes a link. */
@@ -439,6 +440,56 @@ export const ONBOARDING = bilingue(
       titolo: 'Onboarding',
       descrizione: 'Il team proposto dal wizard, il link della community e quanto dura un link.',
       voce: 'Incarichi predefiniti, community e durata del link',
+      /** «Clienti già in percorso» (1.92.0): once, the clients of the old Google form. */
+      esistenti: {
+        titolo: 'Clienti già in percorso',
+        descrizione:
+          'Una volta sola: i clienti attivi entrati con il vecchio modulo Google entrano nell’area cliente come se avessero già fatto l’onboarding, con l’email che hanno scritto nel modulo e le loro risposte. Progetto, coach e tempo restano come sono.',
+        controlla: 'Controlla il foglio',
+        controllando: 'Leggo il foglio…',
+        importa: 'Importa',
+        importando: 'Importo i clienti…',
+        conferma: (n: number) =>
+          n === 1
+            ? 'Importare 1 cliente? Avrà il suo accesso con l’email del modulo e il percorso completato. Nessuna email parte.'
+            : `Importare ${n} clienti? Avranno il loro accesso con l’email del modulo e il percorso completato. Nessuna email parte.`,
+        confermaSi: 'Sì, importa',
+        abbinati: (n: number) => (n === 1 ? '1 cliente trovato nel foglio' : `${n} clienti trovati nel foglio`),
+        nessunAbbinato: 'Nessun cliente attivo trovato nel foglio.',
+        senzaRiga: (n: number) => (n === 1 ? '1 cliente attivo senza una riga nel foglio' : `${n} clienti attivi senza una riga nel foglio`),
+        nonAbbinate: (n: number) =>
+          n === 1 ? '1 riga del foglio non corrisponde a nessun cliente attivo.' : `${n} righe del foglio non corrispondono a nessun cliente attivo.`,
+        superate: (n: number) =>
+          n === 1 ? '1 riga più vecchia di un cliente con una riga più recente.' : `${n} righe più vecchie di clienti con una riga più recente.`,
+        giaDellApp: (n: number) => (n === 1 ? '1 riga scritta dall’app: non si importa.' : `${n} righe scritte dall’app: non si importano.`),
+        stati: {
+          pronto: 'Da importare',
+          importato: 'Già importato',
+          da_completare: 'Da completare',
+          saltato: 'Si salta',
+        },
+        emailDalFoglio: 'l’email arriva dal foglio',
+        emailDiversa: 'nella scheda c’è un’altra email: per l’accesso vale quella del modulo',
+        motivi: {
+          accesso: 'ha già un accesso al percorso',
+          onboarding: 'ha già un onboarding avviato',
+          vendita: 'non ha una vendita a un nuovo cliente',
+          email: 'nel modulo manca un’email valida',
+          emailTeam: 'l’email del modulo è di una persona del team',
+          emailCliente: 'l’email del modulo è già l’accesso di un altro cliente',
+          emailUtente: 'l’email del modulo è già usata da un altro accesso',
+          responsabile: 'nessun responsabile attivo per l’onboarding',
+          avvio: 'l’onboarding non è partito',
+          utente: 'l’accesso non è stato creato',
+          completa: 'l’accesso c’è, ma il percorso non è stato completato: rilancia «Importa»',
+        },
+        importati: (n: number) => (n === 1 ? '1 cliente importato' : `${n} clienti importati`),
+        giaImportati: (n: number) => (n === 1 ? '1 era già importato' : `${n} erano già importati`),
+        saltati: (n: number) => (n === 1 ? '1 saltato' : `${n} saltati`),
+        emailDiverse: 'Per l’accesso vale l’email del modulo, diversa da quella della scheda:',
+        dopo: 'Entrano da /entra con l’email del modulo e il codice che arriva per email.',
+        errore: 'Non riuscito. Riprova tra poco.',
+      },
       predefiniti: 'Incarichi predefiniti',
       predefinitiAiuto: 'Le persone che il wizard propone: si cambiano cliente per cliente.',
       linkCommunity: 'Link della community',
@@ -983,6 +1034,7 @@ export const ONBOARDING = bilingue(
         onboardingRiavviato: 'Onboarding restarted',
         onboardingCompletato: 'Onboarding completed',
         telegramGruppo: 'Private Telegram group created',
+        importato: 'Imported: already on the path with the old form',
         altro: 'Event recorded',
       },
       motivi: {
@@ -1018,6 +1070,55 @@ export const ONBOARDING = bilingue(
       titolo: 'Onboarding',
       descrizione: 'The team the wizard proposes, the community link and how long a link lasts.',
       voce: 'Default people, community and link duration',
+      esistenti: {
+        titolo: 'Clients already on the path',
+        descrizione:
+          'Once only: the active clients who joined with the old Google form enter the client area as if they had already done the onboarding, with the email they wrote in the form and their answers. Project, coach and time stay as they are.',
+        controlla: 'Check the sheet',
+        controllando: 'Reading the sheet…',
+        importa: 'Import',
+        importando: 'Importing the clients…',
+        conferma: (n: number) =>
+          n === 1
+            ? 'Import 1 client? They get their access with the email of the form and the path completed. No email is sent.'
+            : `Import ${n} clients? They get their access with the email of the form and the path completed. No email is sent.`,
+        confermaSi: 'Yes, import',
+        abbinati: (n: number) => (n === 1 ? '1 client found in the sheet' : `${n} clients found in the sheet`),
+        nessunAbbinato: 'No active client found in the sheet.',
+        senzaRiga: (n: number) => (n === 1 ? '1 active client without a row in the sheet' : `${n} active clients without a row in the sheet`),
+        nonAbbinate: (n: number) =>
+          n === 1 ? '1 row of the sheet matches no active client.' : `${n} rows of the sheet match no active client.`,
+        superate: (n: number) =>
+          n === 1 ? '1 older row of a client with a more recent one.' : `${n} older rows of clients with a more recent one.`,
+        giaDellApp: (n: number) => (n === 1 ? '1 row written by the app: not imported.' : `${n} rows written by the app: not imported.`),
+        stati: {
+          pronto: 'To import',
+          importato: 'Already imported',
+          da_completare: 'To complete',
+          saltato: 'Skipped',
+        },
+        emailDalFoglio: 'the email comes from the sheet',
+        emailDiversa: 'the card has another email: the access uses the one of the form',
+        motivi: {
+          accesso: 'already has an access to the path',
+          onboarding: 'already has an onboarding started',
+          vendita: 'has no sale to a new client',
+          email: 'the form has no valid email',
+          emailTeam: 'the email of the form belongs to a person of the team',
+          emailCliente: 'the email of the form is already another client’s access',
+          emailUtente: 'the email of the form is already used by another access',
+          responsabile: 'no active person in charge of the onboarding',
+          avvio: 'the onboarding did not start',
+          utente: 'the access was not created',
+          completa: 'the access is there, but the path was not completed: run «Import» again',
+        },
+        importati: (n: number) => (n === 1 ? '1 client imported' : `${n} clients imported`),
+        giaImportati: (n: number) => (n === 1 ? '1 was already imported' : `${n} were already imported`),
+        saltati: (n: number) => (n === 1 ? '1 skipped' : `${n} skipped`),
+        emailDiverse: 'The access uses the email of the form, different from the card’s:',
+        dopo: 'They sign in from /entra with the email of the form and the code that arrives by email.',
+        errore: 'Did not work. Try again shortly.',
+      },
       predefiniti: 'Default people',
       predefinitiAiuto: 'The people the wizard proposes: they change client by client.',
       linkCommunity: 'Community link',

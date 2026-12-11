@@ -2,6 +2,7 @@ import { BookOpen, ChevronRight, ClipboardList, LayoutList } from 'lucide-react'
 import Link from 'next/link'
 
 import { ImpostazioniOnboardingForm } from '@/app/(app)/settings/onboarding/impostazioni-form'
+import { ClientiEsistenti } from '@/components/onboarding/clienti-esistenti'
 import { AreaClienti } from '@/components/onboarding/team/area-clienti'
 import { IntestazionePagina } from '@/components/pagina/intestazione'
 import { requireRuolo } from '@/lib/auth/session'
@@ -18,7 +19,7 @@ export const dynamic = 'force-dynamic'
  * Impostazioni › Onboarding (1.77.0): the people the wizard proposes, the community's
  * link and the days a link lasts. Release B2 (1.81.0): the booking page, the email
  * «Tocca a te» and the switch «Area clienti», which opens and closes only through its two
- * functions (with their checks).
+ * functions (with their checks). 1.92.0: «Clienti già in percorso», once, the clients of the old form.
  */
 export default async function ImpostazioniOnboardingPage() {
   const profilo = await requireRuolo(['admin'])
@@ -75,6 +76,8 @@ export default async function ImpostazioniOnboardingPage() {
         <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       </Link>
       <AreaClienti aperto={impostazioni.aperto_ai_clienti} manca={manca} />
+      {/* once: the clients of the old Google form (1.92.0) */}
+      <ClientiEsistenti />
       <ImpostazioniOnboardingForm
         impostazioni={impostazioni}
         persone={persone.map(({ id, nome }) => ({ id, nome }))}
