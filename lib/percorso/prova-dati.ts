@@ -127,7 +127,7 @@ export async function leggiCampoProva(db: Db, coach: PersonaProva | null): Promi
     db
       .from('aula_moduli')
       .select(
-        'id, titolo, descrizione, copertina_url, icona, stato, durante_onboarding, ordine, lezioni:aula_lezioni(id, titolo, tipo, corpo, youtube_id, url, obbligatoria, pubblicata, ordine, created_at)',
+        'id, titolo, descrizione, introduzione, copertina_url, icona, stato, durante_onboarding, ordine, lezioni:aula_lezioni(id, titolo, tipo, corpo, youtube_id, url, obbligatoria, pubblicata, ordine, created_at)',
       )
       .neq('stato', 'bozza')
       .order('ordine')
@@ -162,6 +162,7 @@ export async function leggiCampoProva(db: Db, coach: PersonaProva | null): Promi
         id: m.id,
         titolo: m.titolo,
         descrizione: m.descrizione,
+        introduzione: m.introduzione,
         copertina_url: m.copertina_url,
         icona: m.icona,
         stato: m.stato as ModuloProva['stato'],

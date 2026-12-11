@@ -47,14 +47,14 @@ isOneToOne: false
                   ]
                 },"aula_moduli": {
                   Row: {
-                    "copertina_url": string | null,"created_at": string,"created_by": string | null,"descrizione": string | null,"durante_onboarding": boolean,"icona": string,"id": string,"ordine": number,"stato": string,"titolo": string,"updated_at": string
+                    "copertina_url": string | null,"created_at": string,"created_by": string | null,"descrizione": string | null,"durante_onboarding": boolean,"introduzione": string | null,"icona": string,"id": string,"ordine": number,"stato": string,"titolo": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "copertina_url"?: string | null,"created_at"?: string,"created_by"?: string | null,"descrizione"?: string | null,"durante_onboarding"?: boolean,"icona"?: string,"id"?: string,"ordine"?: number,"stato"?: string,"titolo": string,"updated_at"?: string
+                    "copertina_url"?: string | null,"created_at"?: string,"created_by"?: string | null,"descrizione"?: string | null,"durante_onboarding"?: boolean,"introduzione"?: string | null,"icona"?: string,"id"?: string,"ordine"?: number,"stato"?: string,"titolo": string,"updated_at"?: string
                   }
                   Update: {
-                    "copertina_url"?: string | null,"created_at"?: string,"created_by"?: string | null,"descrizione"?: string | null,"durante_onboarding"?: boolean,"icona"?: string,"id"?: string,"ordine"?: number,"stato"?: string,"titolo"?: string,"updated_at"?: string
+                    "copertina_url"?: string | null,"created_at"?: string,"created_by"?: string | null,"descrizione"?: string | null,"durante_onboarding"?: boolean,"introduzione"?: string | null,"icona"?: string,"id"?: string,"ordine"?: number,"stato"?: string,"titolo"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {

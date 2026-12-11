@@ -59,6 +59,9 @@ export const TESTI_CAMPO = {
   lezioneFatta: 'Completata',
   lezioneObbligatoria: 'Obbligatoria',
   nessunaLezione: 'Questo modulo non ha ancora lezioni.',
+  // 1.91.0: the introduction of a module, before its lessons
+  primaDiIniziare: 'Prima di iniziare',
+  primaDiIniziareSotto: 'Leggila prima delle lezioni: ti spiega come usare questo modulo.',
   segnaCompletata: 'Segna come completata',
   completataIl: (giorno: string) => `Completata il ${giorno}`,
   lezioneSuccessiva: 'Lezione successiva',

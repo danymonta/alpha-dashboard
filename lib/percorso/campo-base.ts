@@ -60,6 +60,8 @@ export type ModuloAula = {
   id: string
   titolo: string
   descrizione: string | null
+  /** 1.91.0: the Markdown text the client reads before the lessons. */
+  introduzione: string | null
   copertinaUrl: string | null
   icona: IconaModulo
   stato: StatoModulo
@@ -166,6 +168,7 @@ export function leggiModulo(m: Record<string, unknown>): ModuloAula | null {
     id,
     titolo,
     descrizione: testo(m.descrizione),
+    introduzione: testo(m.introduzione),
     copertinaUrl: https(m.copertina_url),
     icona: (ICONE_MODULO as readonly unknown[]).includes(m.icona) ? (m.icona as IconaModulo) : 'libro',
     stato: m.stato as StatoModulo,

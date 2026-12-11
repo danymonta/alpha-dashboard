@@ -20,7 +20,7 @@ export default async function AulaOnboardingPage() {
   const { data, error } = await supabase
     .from('aula_moduli')
     .select(
-      'id, titolo, descrizione, copertina_url, icona, ordine, stato, durante_onboarding, created_at, lezioni:aula_lezioni(id, modulo_id, titolo, ordine, tipo, corpo, youtube_id, url, obbligatoria, pubblicata, created_at)',
+      'id, titolo, descrizione, introduzione, copertina_url, icona, ordine, stato, durante_onboarding, created_at, lezioni:aula_lezioni(id, modulo_id, titolo, ordine, tipo, corpo, youtube_id, url, obbligatoria, pubblicata, created_at)',
     )
     .order('ordine')
     .order('created_at')

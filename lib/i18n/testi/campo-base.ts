@@ -87,6 +87,9 @@ export const CAMPO_TEAM = bilingue(
       modulo: 'Modulo',
       titoloModulo: 'Titolo',
       descrizioneModulo: 'Descrizione',
+      introduzioneModulo: 'Introduzione del modulo',
+      introduzioneAiuto:
+        'Il cliente la legge aprendo il modulo, prima delle lezioni: a cosa serve il modulo e come usarlo. In Markdown: ## per un titolo, **grassetto**, - per un elenco.',
       icona: 'Icona',
       copertina: 'Copertina',
       copertinaAiuto: 'Un’immagine JPG, PNG o WebP fino a 3 MB. Senza, l’icona sul fondo del brand.',
@@ -206,6 +209,9 @@ export const CAMPO_TEAM = bilingue(
       modulo: 'Module',
       titoloModulo: 'Title',
       descrizioneModulo: 'Description',
+      introduzioneModulo: 'Module introduction',
+      introduzioneAiuto:
+        'The client reads it when opening the module, before the lessons: what the module is for and how to use it. In Markdown: ## for a heading, **bold**, - for a list.',
       icona: 'Icon',
       copertina: 'Cover',
       copertinaAiuto: 'A JPG, PNG or WebP image up to 3 MB. Without it, the icon on the brand background.',

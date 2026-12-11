@@ -4,12 +4,14 @@ import {
   BookOpen,
   Brain,
   Camera,
+  ChevronDown,
   ChevronLeft,
   CircleCheck,
   Dumbbell,
   ExternalLink,
   FileText,
   Flame,
+  Info,
   KeyRound,
   Link2,
   LoaderCircle,
@@ -277,6 +279,25 @@ export function ModuloAperto({
         <ChevronLeft className="size-4" aria-hidden="true" />
         {T.tornaAula}
       </VaiA>
+
+      {modulo.introduzione ? (
+        // open until the first lesson is done: the client reads it before the videos (1.91.0)
+        <details
+          open={modulo.completate === 0}
+          className="vetro group rounded-2xl p-4"
+          data-testid="introduzione-modulo-cliente"
+        >
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-heading text-base font-semibold [&::-webkit-details-marker]:hidden">
+            <Info className="size-4 shrink-0 text-primary" aria-hidden="true" />
+            <span className="flex-1">{T.primaDiIniziare}</span>
+            <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
+          </summary>
+          <p className="mt-1 text-sm text-muted-foreground">{T.primaDiIniziareSotto}</p>
+          <div className="mt-3">
+            <MarkdownCliente testo={modulo.introduzione} nome={nome} />
+          </div>
+        </details>
+      ) : null}
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start">
         <section className="vetro space-y-4 rounded-2xl p-4" aria-labelledby="titolo-modulo">
