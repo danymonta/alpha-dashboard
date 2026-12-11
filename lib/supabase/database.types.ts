@@ -2245,14 +2245,14 @@ isOneToOne: true
                   ]
                 },"onboarding_registrazioni": {
                   Row: {
-                    "chiave_hash": string,"chiave_scade_il": string,"codice_hash": string | null,"codice_scade_il": string | null,"created_at": string,"email": string | null,"email_provate": (string)[],"errori": number,"invii": number,"invii_dal": string | null,"invito_id": string,"updated_at": string,"utente_id": string,"verificato_il": string | null
+                    "chiave_hash": string,"chiave_scade_il": string,"codice_hash": string | null,"codice_scade_il": string | null,"created_at": string,"email": string | null,"email_provate": (string)[],"errori": number,"importazione": boolean,"invii": number,"invii_dal": string | null,"invito_id": string,"updated_at": string,"utente_id": string,"verificato_il": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "chiave_hash": string,"chiave_scade_il": string,"codice_hash"?: string | null,"codice_scade_il"?: string | null,"created_at"?: string,"email"?: string | null,"email_provate"?: (string)[],"errori"?: number,"invii"?: number,"invii_dal"?: string | null,"invito_id": string,"updated_at"?: string,"utente_id"?: string,"verificato_il"?: string | null
+                    "chiave_hash": string,"chiave_scade_il": string,"codice_hash"?: string | null,"codice_scade_il"?: string | null,"created_at"?: string,"email"?: string | null,"email_provate"?: (string)[],"errori"?: number,"importazione"?: boolean,"invii"?: number,"invii_dal"?: string | null,"invito_id": string,"updated_at"?: string,"utente_id"?: string,"verificato_il"?: string | null
                   }
                   Update: {
-                    "chiave_hash"?: string,"chiave_scade_il"?: string,"codice_hash"?: string | null,"codice_scade_il"?: string | null,"created_at"?: string,"email"?: string | null,"email_provate"?: (string)[],"errori"?: number,"invii"?: number,"invii_dal"?: string | null,"invito_id"?: string,"updated_at"?: string,"utente_id"?: string,"verificato_il"?: string | null
+                    "chiave_hash"?: string,"chiave_scade_il"?: string,"codice_hash"?: string | null,"codice_scade_il"?: string | null,"created_at"?: string,"email"?: string | null,"email_provate"?: (string)[],"errori"?: number,"importazione"?: boolean,"invii"?: number,"invii_dal"?: string | null,"invito_id"?: string,"updated_at"?: string,"utente_id"?: string,"verificato_il"?: string | null
                   }
                   Relationships: [
                     {
@@ -4459,6 +4459,15 @@ isOneToOne: false
                            },
 "onboarding_guardia_team":
 { Args: { "p_client_id": string,"p_responsabile": boolean }; Returns: string
+                           },
+"onboarding_importa_completa":
+{ Args: { "p_client_id": string,"p_inviato_il": string,"p_risposte": Json }; Returns: Json
+                           },
+"onboarding_importa_email":
+{ Args: { "p_client_id": string,"p_email": string }; Returns: string
+                           },
+"onboarding_importa_prepara":
+{ Args: { "p_email": string,"p_invito": string }; Returns: string
                            },
 "onboarding_imposta_incarichi":
 { Args: { "p_client_id": string,"p_coach": string,"p_responsabile": string,"p_revisore": string }; Returns: Json

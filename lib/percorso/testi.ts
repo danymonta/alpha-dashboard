@@ -68,7 +68,6 @@ export const TESTI_ENTRA = {
   inviaDiNuovo: 'Invia di nuovo',
   attesa: (secondi: number) => `Invia di nuovo tra ${secondi} ${secondi === 1 ? 'secondo' : 'secondi'}`,
   connessione: 'Connessione assente. Riprova.',
-  team: 'Sei del team? Accedi da qui',
 } as const
 
 /**

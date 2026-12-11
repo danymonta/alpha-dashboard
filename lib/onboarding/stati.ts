@@ -268,6 +268,9 @@ export function eventoInParole(evento: EventoRegistro, lingua: Lingua = 'it'): s
       return t.onboardingCompletato
     case 'telegram_gruppo_creato':
       return t.telegramGruppo
+    // 1.92.0: a client of the old Google form, imported once
+    case 'importato':
+      return t.importato
     default:
       return t.altro
   }

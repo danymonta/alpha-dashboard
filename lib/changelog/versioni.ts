@@ -86,6 +86,42 @@ export const ETICHETTA_PUBBLICO: Record<Pubblico, string> = {
 /** Newest first. A new deploy goes on top. */
 export const VERSIONI: readonly Versione[] = [
   {
+    versione: '1.92.0',
+    data: '2026-12-11',
+    titolo: 'Clienti già in percorso nell’area cliente, e il foglio scritto nelle colonne giuste',
+    riassunto:
+      'Con un tocco, una volta sola, i clienti entrati con il vecchio modulo Google entrano nell’area cliente con l’email del modulo e le loro risposte, come se avessero già fatto l’onboarding. E la riga di ogni questionario va sul foglio nelle colonne con il titolo giusto, mai sopra le tue note.',
+    intestazionePer: ['admin'],
+    novita: [
+      {
+        per: ['admin'],
+        testo:
+          'In Impostazioni › Onboarding c’è «Clienti già in percorso»: «Controlla il foglio» legge le risposte del vecchio modulo e ti dice quali clienti attivi ci sono, chi si importa, chi si salta e perché, e quali clienti attivi non hanno una riga. Non scrive niente.',
+      },
+      {
+        per: ['admin'],
+        testo:
+          '«Importa» (ti chiede prima) dà a ognuno il suo accesso con l’email scritta nel modulo e il percorso già completato: entra da /entra con il codice via email e trova Home e Aula. Le sue risposte del vecchio modulo diventano il suo questionario; quelle che non si leggono finiscono nelle note. Progetto, coach, membri e tempo restano come sono; nessuna email parte. Si può rilanciare: chi è già importato resta com’è.',
+      },
+      {
+        per: ['admin'],
+        testo:
+          'Se nella scheda del cliente c’è un’altra email, per l’accesso vale quella del modulo e la scheda resta com’è: il resoconto ti dice i nomi. Se la scheda non ha un’email, prende quella del modulo.',
+      },
+    ],
+    correzioni: [
+      {
+        per: ['admin'],
+        testo:
+          'La riga di un questionario sul foglio «Risposte del modulo» trova ogni colonna dal suo titolo nella riga 1, non dalla posizione: la data di inizio va in «Data Inizio Percorso», «Attivo» in «Cliente Attivo/Non attivo», e il codice dell’app in una colonna sua dopo le tue. Pagamento, rinnovo, somma e note non si toccano mai, né scrivendo né svuotando.',
+      },
+      {
+        per: ['admin'],
+        testo: 'Le pagine di accesso del team e dei clienti non si linkano più: ognuno ha il suo indirizzo.',
+      },
+    ],
+  },
+  {
     versione: '1.91.0',
     data: '2026-12-11',
     titolo: 'Aula: un’introduzione prima delle lezioni di ogni modulo',

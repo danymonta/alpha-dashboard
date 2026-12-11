@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 
 import { AccessoCliente } from '@/components/percorso/accesso-cliente'
 import { CorniceAccesso } from '@/components/percorso/cornice-accesso'
@@ -13,18 +12,14 @@ export const metadata: Metadata = {
 /**
  * The return of a client already registered (release B1a): the email, then an 8 digit
  * code, as the team's AccessoCodice but with no link in the email. The proxy sends who is
- * already in to /percorso. Italian only.
+ * already in to /percorso. Italian only. No link to the team's /login (Dany, 30/11/2026: two
+ * separate doors, one link for the team and one for the clients).
  */
 export default async function EntraPage({ searchParams }: { searchParams: Promise<{ da?: string | string[] }> }) {
   const { da } = await searchParams
   return (
     <CorniceAccesso titolo={T.titolo} sotto={T.sotto}>
       <AccessoCliente modo="entra" da={typeof da === 'string' ? da : undefined} />
-      <p className="text-center text-sm">
-        <Link href="/login" className="inline-flex min-h-11 items-center text-muted-foreground underline underline-offset-4 hover:text-foreground">
-          {T.team}
-        </Link>
-      </p>
     </CorniceAccesso>
   )
 }
