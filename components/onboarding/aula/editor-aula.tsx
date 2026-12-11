@@ -42,6 +42,7 @@ export type RigaModulo = {
   id: string
   titolo: string
   descrizione: string | null
+  introduzione: string | null
   copertina_url: string | null
   icona: string
   ordine: number
@@ -68,6 +69,7 @@ function comeModuli(moduli: readonly RigaModulo[]): ModuloAula[] {
         id: m.id,
         titolo: m.titolo,
         descrizione: m.descrizione,
+        introduzione: m.introduzione,
         copertinaUrl: m.copertina_url,
         icona: (ICONE_MODULO as readonly string[]).includes(m.icona) ? (m.icona as ModuloAula['icona']) : 'libro',
         stato: m.stato as ModuloAula['stato'],
@@ -212,6 +214,7 @@ function FormModulo({ modulo, ordine, onSalvato }: { modulo?: RigaModulo; ordine
   const [v, setV] = useState({
     titolo: modulo?.titolo ?? '',
     descrizione: modulo?.descrizione ?? '',
+    introduzione: modulo?.introduzione ?? '',
     copertina_url: modulo?.copertina_url ?? '',
     icona: modulo?.icona ?? 'libro',
     ordine: modulo?.ordine ?? ordine,
@@ -249,6 +252,21 @@ function FormModulo({ modulo, ordine, onSalvato }: { modulo?: RigaModulo; ordine
         <div className="space-y-1.5 sm:col-span-2">
           <Label htmlFor={`${id}-descrizione`}>{t.descrizioneModulo}</Label>
           <Textarea id={`${id}-descrizione`} rows={2} maxLength={500} value={v.descrizione} onChange={(e) => setV({ ...v, descrizione: e.target.value })} />
+        </div>
+        <div className="space-y-1.5 sm:col-span-2">
+          <Label htmlFor={`${id}-introduzione`}>{t.introduzioneModulo}</Label>
+          <p id={`${id}-introduzione-aiuto`} className="text-xs text-muted-foreground">
+            {t.introduzioneAiuto}
+          </p>
+          <Textarea
+            id={`${id}-introduzione`}
+            rows={8}
+            maxLength={5000}
+            aria-describedby={`${id}-introduzione-aiuto`}
+            value={v.introduzione}
+            onChange={(e) => setV({ ...v, introduzione: e.target.value })}
+            data-testid="introduzione-modulo"
+          />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor={`${id}-stato`}>{t.stato}</Label>

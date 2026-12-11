@@ -10,6 +10,7 @@ import { idYoutube } from '@/lib/validation/percorso'
 export const ERRORI_AULA = {
   titolo: 'Scrivi un titolo di al massimo 120 caratteri.',
   descrizione: 'La descrizione è al massimo di 500 caratteri.',
+  introduzione: 'L’introduzione è al massimo di 5.000 caratteri.',
   corpo: 'Il testo è al massimo di 20.000 caratteri.',
   youtube: 'Incolla l’indirizzo del video di YouTube o il suo id di 11 caratteri.',
   url: 'Il link deve cominciare con https://',
@@ -36,6 +37,8 @@ export const moduloSchema = z.object({
   id: z.string().uuid().optional(),
   titolo: z.string().trim().min(1, ERRORI_AULA.titolo).max(120, ERRORI_AULA.titolo),
   descrizione: facoltativo(500, ERRORI_AULA.descrizione),
+  // 1.91.0: the text the client reads before the lessons (Markdown)
+  introduzione: facoltativo(5000, ERRORI_AULA.introduzione),
   copertina_url: facoltativo(500, ERRORI_AULA.url).refine((u) => u === null || u.startsWith('https://'), ERRORI_AULA.url),
   icona: z.enum(ICONE_MODULO as unknown as [string, ...string[]]),
   ordine: z.coerce.number().int(ERRORI_AULA.ordine).min(0, ERRORI_AULA.ordine).max(10000, ERRORI_AULA.ordine),

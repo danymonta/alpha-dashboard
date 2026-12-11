@@ -6,6 +6,7 @@ import {
   compitiDaTesto,
   leggiCampoBase,
   leggiCampoBaseTeam,
+  leggiModulo,
   nodiDaPassi,
   percentualeModulo,
   prossimaLezione,
@@ -172,5 +173,30 @@ describe('schemas', () => {
     expect(lezioneSchema.safeParse({ ...lezione, tipo: 'link', url: 'http://x.it' }).success).toBe(false)
     expect(lezioneSchema.safeParse({ ...lezione, tipo: 'testo', corpo: 'ciao' }).success).toBe(true)
     expect(moduloSchema.safeParse({ titolo: 'M', icona: 'libro', ordine: 1, stato: 'pubblicato' }).success).toBe(true)
+  })
+})
+
+describe('module introduction (1.91.0)', () => {
+  const riga = {
+    id: '00000000-0000-4000-8000-000000000091',
+    titolo: 'Come eseguire gli esercizi',
+    stato: 'pubblicato',
+    icona: 'manubrio',
+    aperto: true,
+    lezioni: [],
+  }
+
+  it('reads the introduction of a module, and none when empty', () => {
+    expect(leggiModulo({ ...riga, introduzione: '## Prima di guardare i video' })?.introduzione).toBe('## Prima di guardare i video')
+    expect(leggiModulo({ ...riga, introduzione: '' })?.introduzione).toBeNull()
+    expect(leggiModulo(riga)?.introduzione).toBeNull()
+  })
+
+  it('the module schema keeps an introduction up to 5000 characters and empties a blank one', () => {
+    const modulo = { titolo: 'Esercizi', icona: 'manubrio', ordine: 6, stato: 'bozza' }
+    expect(moduloSchema.safeParse({ ...modulo, introduzione: 'x'.repeat(5000) }).success).toBe(true)
+    expect(moduloSchema.safeParse({ ...modulo, introduzione: 'x'.repeat(5001) }).success).toBe(false)
+    const vuota = moduloSchema.safeParse({ ...modulo, introduzione: '   ' })
+    expect(vuota.success && vuota.data.introduzione).toBeNull()
   })
 })

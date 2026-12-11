@@ -86,6 +86,32 @@ export const ETICHETTA_PUBBLICO: Record<Pubblico, string> = {
 /** Newest first. A new deploy goes on top. */
 export const VERSIONI: readonly Versione[] = [
   {
+    versione: '1.91.0',
+    data: '2026-12-11',
+    titolo: 'Aula: un’introduzione prima delle lezioni di ogni modulo',
+    riassunto:
+      'Ogni modulo dell’Aula può avere un’introduzione che il cliente legge prima dei video. Quella del modulo sugli esercizi è già scritta: spiega la logica dietro ogni esercizio e che le indicazioni del coach vengono prima.',
+    intestazionePer: ['admin'],
+    novita: [
+      {
+        per: ['admin'],
+        testo:
+          'In Impostazioni › Onboarding › Aula, modificando un modulo, c’è il campo «Introduzione del modulo»: un testo in Markdown, fino a 5.000 caratteri, che il cliente legge aprendo il modulo, prima delle lezioni. Il testo di ogni video lo cambi come prima, dal campo «Testo» della lezione.',
+      },
+      {
+        per: ['admin'],
+        testo:
+          'Il modulo «Come eseguire gli esercizi» ha già la sua introduzione: in ogni video trovi movimento, muscoli da sentire, errori e varianti; il modo in cui esegui tu gli esercizi è un punto di riferimento e, salvo diverse indicazioni del coach, si segue il video. La puoi correggere quando vuoi. Anche la riga sotto il titolo del modulo ora parla della logica dietro ogni esercizio.',
+      },
+      {
+        per: ['admin'],
+        testo:
+          'Il cliente vede l’introduzione in cima al modulo, sotto «Prima di iniziare»: aperta finché non completa la prima lezione, poi chiusa e sempre rileggibile con un tocco.',
+      },
+    ],
+    correzioni: [],
+  },
+  {
     versione: '1.90.0',
     data: '2026-11-30',
     titolo: 'Aula più specifica: nuovi moduli da riempire e ricerca delle lezioni',

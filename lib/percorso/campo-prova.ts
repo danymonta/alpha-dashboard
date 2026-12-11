@@ -33,6 +33,7 @@ export type ModuloProva = {
   id: string
   titolo: string
   descrizione: string | null
+  introduzione: string | null
   copertina_url: string | null
   icona: string
   stato: 'pubblicato' | 'prossimamente' | 'bloccato'
@@ -112,6 +113,7 @@ export function campoDiProva(
         id: m.id,
         titolo: m.titolo,
         descrizione: m.descrizione,
+        introduzione: m.introduzione,
         copertina_url: m.copertina_url,
         icona: m.icona,
         stato: m.stato,
