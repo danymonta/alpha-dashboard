@@ -3886,6 +3886,9 @@ isOneToOne: false
 "classifica_cliente":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"classifica_nome_suo":
+{ Args: { "p_visualizzato": string,"p_nome": string,"p_cognome": string }; Returns: boolean
+                           },
 "classifica_aggiorna":
 { Args: { "p_mese": string,"p_righe": Json }; Returns: Json
                            },
