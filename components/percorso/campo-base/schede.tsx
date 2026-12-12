@@ -1,16 +1,16 @@
 'use client'
 
-import { CalendarDays, CircleCheck, ExternalLink, MessageCircle, PlayCircle, ScrollText, Users, Video } from 'lucide-react'
+import { CalendarDays, CircleCheck, ExternalLink, MessageCircle, PlayCircle, ScrollText, Trophy, Users, Video } from 'lucide-react'
 
 import { ListaBlocchi } from '@/components/percorso/blocchi'
 import { BarraModulo, CopertinaModulo } from '@/components/percorso/campo-base/aula'
 import { VaiA } from '@/components/percorso/campo-base/navigazione'
 import { MarkdownCliente } from '@/components/percorso/markdown-cliente'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { nomeGiorno } from '@/lib/date'
-import { formatData } from '@/lib/format'
+import { etichettaGiorno, formatOra, nomeGiorno, oggiRoma } from '@/lib/date'
+import { formatData, formatMese, formatNumero } from '@/lib/format'
 import type { BloccoPercorso } from '@/lib/percorso/blocchi'
-import { chiusoPerche, prossimaLezione, type CampoBase, type CheckupCliente } from '@/lib/percorso/campo-base'
+import { chiusoPerche, prossimaLezione, type CampoBase, type CheckupCliente, type ClassificaCliente } from '@/lib/percorso/campo-base'
 import { TESTI_CAMPO as T } from '@/lib/percorso/testi-campo'
 import { cn } from '@/lib/utils'
 
@@ -246,9 +246,85 @@ export function SchedaRegole({ campo }: { campo: CampoBase }) {
   )
 }
 
+function quandoAggiornata(iso: string): string {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  return `${etichettaGiorno(oggiRoma(d)).toLowerCase()} alle ${formatOra(d)}`
+}
+
+/** The students' leaderboard of the month (1.94.0): every student's position, name, counts and points. */
+function Classifica({ classifica }: { classifica: ClassificaCliente | null }) {
+  if (!classifica) {
+    return (
+      <Scheda testId="classifica">
+        <h3 className="flex items-center gap-2 font-heading text-lg font-semibold tracking-tight">
+          <Trophy className="size-5 text-muted-foreground" aria-hidden="true" />
+          {T.classificaTitolo(formatMese(`${oggiRoma().slice(0, 7)}-01`))}
+        </h3>
+        <p className="text-sm text-muted-foreground">{T.classificaVuota}</p>
+      </Scheda>
+    )
+  }
+  const mese = formatMese(`${classifica.mese}-01`)
+  return (
+    <Scheda testId="classifica">
+      <div className="space-y-1">
+        <h3 className="flex items-center gap-2 font-heading text-lg font-semibold tracking-tight">
+          <Trophy className="size-5 text-muted-foreground" aria-hidden="true" />
+          {T.classificaTitolo(mese)}
+        </h3>
+        {classifica.aggiornatoIl ? (
+          <p className="text-sm text-muted-foreground">{T.classificaAggiornata(quandoAggiornata(classifica.aggiornatoIl))}</p>
+        ) : null}
+      </div>
+      <ol className="divide-y divide-border/60" aria-label={T.classificaTitolo(mese)}>
+        {classifica.righe.map((r) => (
+          <li
+            key={`${r.posizione}-${r.nome}`}
+            className={cn(
+              'flex items-start gap-3 py-3',
+              r.mia && '-mx-3 rounded-xl border border-primary/40 bg-selezione px-3',
+            )}
+            aria-current={r.mia ? 'true' : undefined}
+          >
+            <span
+              className={cn(
+                'flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold tabular-nums',
+                r.posizione <= 3 ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground',
+              )}
+              aria-label={T.classificaPosizione(r.posizione)}
+            >
+              {r.posizione}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="flex flex-wrap items-center gap-x-2 font-medium">
+                <span className="truncate">{r.nome}</span>
+                {r.mia ? (
+                  <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">{T.classificaTu}</span>
+                ) : null}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {T.classificaDettaglio({
+                  allenamenti: r.allenamenti,
+                  tracciamenti: r.tracciamenti,
+                  questionari: r.questionari,
+                  settimane: r.settimaneComplete,
+                })}
+              </p>
+            </div>
+            <span className="shrink-0 text-right text-sm font-semibold tabular-nums">{T.classificaPunti(formatNumero(r.punti))}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="text-xs text-muted-foreground">{T.classificaRegole}</p>
+    </Scheda>
+  )
+}
+
 export function SchedaCommunity({ campo }: { campo: CampoBase }) {
   return (
     <div className="space-y-4" data-testid="scheda-community">
+      <Classifica classifica={campo.classifica} />
       {campo.community.length > 0 ? (
         <Scheda>
           <ListaBlocchi blocchi={campo.community} nome={campo.nome} modo="rileggi" />

@@ -142,6 +142,16 @@ export function campoDiProva(
         fathom_url: null,
       },
     ],
+    // an example leaderboard (1.94.0), with invented students: the client of the test is «Mario P.»
+    classifica: {
+      mese: opzioni.giornoCheckup.slice(0, 7),
+      aggiornato_il: null,
+      righe: [
+        { posizione: 1, nome: 'Luca R.', allenamenti: 12, tracciamenti: 24, questionari: 2, settimane_complete: 4, punti: 258, mia: false },
+        { posizione: 2, nome: `${(opzioni.nome || 'Mario').split(' ')[0]} P.`, allenamenti: 10, tracciamenti: 18, questionari: 1, settimane_complete: 3, punti: 201, mia: true },
+        { posizione: 3, nome: 'Andrea B.', allenamenti: 8, tracciamenti: 10, questionari: 1, settimane_complete: 2, punti: 145, mia: false },
+      ],
+    },
   }
   return leggiCampoBase(documento)!
 }

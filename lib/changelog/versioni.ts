@@ -86,6 +86,31 @@ export const ETICHETTA_PUBBLICO: Record<Pubblico, string> = {
 /** Newest first. A new deploy goes on top. */
 export const VERSIONI: readonly Versione[] = [
   {
+    versione: '1.94.0',
+    data: '2026-12-12',
+    titolo: 'La classifica nella Community degli allievi, aggiornata ogni lunedì',
+    riassunto:
+      'Gli allievi trovano la classifica del mese nella loro scheda Community: posizione, nome e iniziale, punti e il dettaglio di allenamenti, giorni tracciati, questionari e settimane complete, con la loro riga evidenziata. Ogni lunedì Claude la rifà da solo con i numeri di CoachPlus.',
+    intestazionePer: ['admin'],
+    novita: [
+      {
+        per: ['admin'],
+        testo:
+          'Nell’area cliente, scheda Community, c’è la classifica del mese: chi è in cima, quanti punti ha e perché. Ogni allievo vede la sua riga segnata con «Tu»; l’id di CoachPlus non arriva mai al suo telefono.',
+      },
+      {
+        per: ['admin'],
+        testo:
+          'I punti sono quelli che hai scelto: 10 per allenamento, 2 per giorno tracciato sul diario alimentare, 5 per questionario, 20 per settimana completa. Claude li calcola sempre allo stesso modo, a mano e nel giro automatico.',
+      },
+      {
+        per: ['admin'],
+        testo:
+          'Ogni lunedì mattina parte da solo l’aggiornamento: Claude legge CoachPlus, rifà la classifica del mese e, nella prima settimana del mese, chiude anche quella del mese prima.',
+      },
+    ],
+  },
+  {
     versione: '1.93.0',
     data: '2026-12-12',
     titolo: 'La classifica degli allievi, aggiornata da Claude con i numeri di CoachPlus',

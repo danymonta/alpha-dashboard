@@ -338,12 +338,15 @@ export async function leggiQuestionarioCliente(db: SupabaseClient<Database>): Pr
 export type EsitoCampoBase = { ok: true; campo: CampoBase } | { ok: false; motivo: 'accesso' | 'errore' }
 
 export async function leggiCampoBaseCliente(db: SupabaseClient<Database>): Promise<EsitoCampoBase> {
-  const { data, error } = await db.rpc('campo_base_cliente')
+  const [{ data, error }, classifica] = await Promise.all([db.rpc('campo_base_cliente'), db.rpc('classifica_cliente')])
   if (error) {
     if (error.code === '42501') return { ok: false, motivo: 'accesso' }
     console.error('[percorso] campo base non letto:', error.code)
     return { ok: false, motivo: 'errore' }
   }
-  const campo = leggiCampoBase(data)
+  // the leaderboard (1.94.0) never stops the page: without it the Community tab simply has none
+  if (classifica.error) console.error('[percorso] classifica non letta:', classifica.error.code)
+  const doc = data && typeof data === 'object' && !Array.isArray(data) ? { ...data, classifica: classifica.data ?? null } : data
+  const campo = leggiCampoBase(doc)
   return campo ? { ok: true, campo } : { ok: false, motivo: 'errore' }
 }

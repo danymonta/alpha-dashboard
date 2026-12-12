@@ -3883,6 +3883,9 @@ isOneToOne: false
               "campo": string,"n": number,"valore": string
             }[]
                            },
+"classifica_cliente":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "classifica_aggiorna":
 { Args: { "p_mese": string,"p_righe": Json }; Returns: Json
                            },

@@ -7,7 +7,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path to extensions, public;
 
-select plan(24);
+select plan(30);
 
 -- Fixtures (as postgres). Seed: admin 1111, setter 2222, closer 3333.
 insert into auth.oauth_clients (id, client_name, registration_type, client_type, redirect_uris,
@@ -160,6 +160,34 @@ select throws_ok(
   $$ update public.classifica_mensile set punti = 1 $$, '42501', null,
   'nessuno corregge una riga: il mese si riscrive'
 );
+
+-- ---------------------------------------------------------------------------
+-- The client (1.94.0): classifica_cliente(), his row marked, never the CoachPlus id
+-- ---------------------------------------------------------------------------
+reset role;
+set local request.jwt.claims to '{}';
+delete from public.classifica_mensile where mese = date_trunc('month', public.oggi())::date;
+insert into public.classifica_mensile (mese, coachplus_client_id, nome_visualizzato, allenamenti, punti)
+select date_trunc('month', public.oggi())::date, 121001,
+       split_part(btrim(c.nome), ' ', 1) || ' ' || left(btrim(c.cognome), 1) || '.', 5, 50
+from public.clients c where c.id = '0b0b0000-0000-4000-8000-000000000001';
+insert into public.classifica_mensile (mese, coachplus_client_id, nome_visualizzato, allenamenti, punti)
+values (date_trunc('month', public.oggi())::date, 121002, 'Altro A.', 9, 90);
+
+select pg_temp.web('0b0b0000-0000-4000-8000-000000000031');
+select is(public.classifica_cliente() ->> 'mese', to_char(public.oggi(), 'YYYY-MM'), 'il cliente legge la classifica del mese');
+select is(jsonb_array_length(public.classifica_cliente() -> 'righe'), 2, 'tutti gli allievi del mese');
+select is(
+  (select r ->> 'posizione' from jsonb_array_elements(public.classifica_cliente() -> 'righe') r where (r ->> 'mia')::boolean),
+  '2', 'la sua riga è segnata, al secondo posto');
+select ok(
+  not exists (select 1 from jsonb_array_elements(public.classifica_cliente() -> 'righe') r where r ? 'coachplus_client_id'),
+  'mai l''id di CoachPlus');
+select is((select count(*)::int from public.classifica_mensile), 0, 'il cliente non legge la tabella');
+
+reset role;
+select pg_temp.web('11111111-1111-4111-8111-111111111111');
+select throws_ok($$ select public.classifica_cliente() $$, '42501', null, 'chi ha un profilo non usa la funzione del cliente');
 
 select * from finish();
 rollback;

@@ -6,6 +6,7 @@ import {
   compitiDaTesto,
   leggiCampoBase,
   leggiCampoBaseTeam,
+  leggiClassifica,
   leggiModulo,
   nodiDaPassi,
   percentualeModulo,
@@ -198,5 +199,41 @@ describe('module introduction (1.91.0)', () => {
     expect(moduloSchema.safeParse({ ...modulo, introduzione: 'x'.repeat(5001) }).success).toBe(false)
     const vuota = moduloSchema.safeParse({ ...modulo, introduzione: '   ' })
     expect(vuota.success && vuota.data.introduzione).toBeNull()
+  })
+})
+
+describe('leaderboard (1.94.0)', () => {
+  it('reads classifica_cliente() as the Community tab shows it', () => {
+    const c = leggiClassifica({
+      mese: '2026-12',
+      aggiornato_il: '2026-12-14T06:40:00Z',
+      righe: [
+        { posizione: 1, nome: 'Luca R.', allenamenti: 12, tracciamenti: 24, questionari: 2, settimane_complete: 4, punti: '258.00', mia: false },
+        { posizione: 2, nome: 'Stefano T.', allenamenti: 10, tracciamenti: 18, questionari: 1, settimane_complete: 3, punti: 201, mia: true },
+        { posizione: 0, nome: 'Scartato', punti: 1 },
+        { posizione: 3, nome: '' },
+      ],
+    })
+    expect(c?.mese).toBe('2026-12')
+    expect(c?.righe.map((r) => [r.posizione, r.nome, r.punti, r.mia])).toEqual([
+      [1, 'Luca R.', 258, false],
+      [2, 'Stefano T.', 201, true],
+    ])
+    expect(c?.righe[1].settimaneComplete).toBe(3)
+  })
+
+  it('is null without a month or without rows, never raw data', () => {
+    expect(leggiClassifica({ mese: null, aggiornato_il: null, righe: [] })).toBeNull()
+    expect(leggiClassifica({ mese: '2026-12', righe: [] })).toBeNull()
+    expect(leggiClassifica({ mese: 'dicembre', righe: [{ posizione: 1, nome: 'A' }] })).toBeNull()
+    expect(leggiClassifica(null)).toBeNull()
+  })
+
+  it('the home base carries it, empty for the team', () => {
+    expect(leggiCampoBase({ nome: 'Mario' })?.classifica).toBeNull()
+    expect(
+      leggiCampoBase({ nome: 'Mario', classifica: { mese: '2026-12', righe: [{ posizione: 1, nome: 'Mario P.', punti: 10, mia: true }] } })
+        ?.classifica?.righe[0].mia,
+    ).toBe(true)
   })
 })
