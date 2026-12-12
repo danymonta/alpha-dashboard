@@ -99,6 +99,11 @@ values ('22222222-2222-4222-8222-222222222222', '2024-01-15', 12, 20)
 on conflict (setter_id, data) do nothing;
 insert into public.instagram_esclusi (username, motivo) values ('prova_test_66', 'Prova del test 66')
 on conflict (username) do nothing;
+-- the students' leaderboard (1.93.0)
+insert into public.classifica_mensile (mese, coachplus_client_id, nome_visualizzato, punti)
+values ('2024-01-01', 96601, 'Prova T.', 10) on conflict (mese, coachplus_client_id) do nothing;
+insert into public.classifica_esclusi (coachplus_client_id, nota) values (96602, 'Prova del test 66')
+on conflict (coachplus_client_id) do nothing;
 insert into public.promemoria_percorso (client_id, tipo, data_fine, esito)
 select c.id, 'rinnovo_1_mese', '2024-02-29', 'inviato' from public.clients c limit 1
 on conflict (client_id, tipo, data_fine) do nothing;
