@@ -103,6 +103,24 @@ export type RigaClassifica = {
 
 export type ClassificaCliente = { mese: string; aggiornatoIl: string | null; righe: RigaClassifica[] }
 
+export type Medaglia = 'oro' | 'argento' | 'bronzo'
+
+/** The medal of a position (1.96.0): gold, silver and bronze for the first three places, ties included. */
+export function medagliaDi(posizione: number): Medaglia | null {
+  return posizione === 1 ? 'oro' : posizione === 2 ? 'argento' : posizione === 3 ? 'bronzo' : null
+}
+
+/**
+ * The podium and the rest of the leaderboard (1.96.0). The podium is every row with a medal, in rank order;
+ * `classico` is true when it is exactly first, second and third, the only case drawn as 2-1-3.
+ */
+export function podioClassifica(righe: RigaClassifica[]): { podio: RigaClassifica[]; resto: RigaClassifica[]; classico: boolean } {
+  const podio = righe.filter((r) => medagliaDi(r.posizione) !== null)
+  const resto = righe.filter((r) => medagliaDi(r.posizione) === null)
+  const classico = podio.length === 3 && podio[0].posizione === 1 && podio[1].posizione === 2 && podio[2].posizione === 3
+  return { podio, resto, classico }
+}
+
 export type CampoBase = {
   nome: string
   lanciato: boolean

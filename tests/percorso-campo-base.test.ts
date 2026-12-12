@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  medagliaDi,
+  podioClassifica,
   cercaLezioni,
   chiusoPerche,
   compitiDaTesto,
@@ -235,5 +237,29 @@ describe('leaderboard (1.94.0)', () => {
       leggiCampoBase({ nome: 'Mario', classifica: { mese: '2026-12', righe: [{ posizione: 1, nome: 'Mario P.', punti: 10, mia: true }] } })
         ?.classifica?.righe[0].mia,
     ).toBe(true)
+  })
+})
+
+describe('leaderboard podium (1.96.0)', () => {
+  const riga = (posizione: number, nome: string) => ({
+    posizione, nome, allenamenti: 0, tracciamenti: 0, questionari: 0, settimaneComplete: 0, punti: 10, mia: false,
+  })
+
+  it('gold, silver and bronze for the first three places only', () => {
+    expect([1, 2, 3, 4, 0].map(medagliaDi)).toEqual(['oro', 'argento', 'bronzo', null, null])
+  })
+
+  it('splits the podium from the rest, drawn 2-1-3 only with exactly first, second and third', () => {
+    const p = podioClassifica([riga(1, 'A'), riga(2, 'B'), riga(3, 'C'), riga(4, 'D')])
+    expect(p.podio.map((r) => r.nome)).toEqual(['A', 'B', 'C'])
+    expect(p.resto.map((r) => r.nome)).toEqual(['D'])
+    expect(p.classico).toBe(true)
+  })
+
+  it('ties share the medal and are not drawn 2-1-3', () => {
+    const p = podioClassifica([riga(1, 'A'), riga(1, 'B'), riga(3, 'C'), riga(4, 'D')])
+    expect(p.podio.map((r) => r.posizione)).toEqual([1, 1, 3])
+    expect(p.classico).toBe(false)
+    expect(podioClassifica([riga(1, 'A')]).classico).toBe(false)
   })
 })
