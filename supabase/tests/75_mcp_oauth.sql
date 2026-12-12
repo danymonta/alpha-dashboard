@@ -346,6 +346,8 @@ select is(
      -- reports, 104_mcp_costi_provvigioni.sql)
      and t.tablename not in ('expenses', 'commission_rules', 'commission_payouts', 'obiettivi_mese', 'invites',
                              'setter_daily_reports')
+     -- and so has the students' leaderboard (20261213090000, 121_classifica_allievi.sql)
+     and t.tablename <> 'classifica_mensile'
      and not exists (
        select 1 from pg_policies p
        where p.schemaname = 'public' and p.tablename = t.tablename

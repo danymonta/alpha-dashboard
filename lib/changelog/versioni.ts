@@ -86,6 +86,31 @@ export const ETICHETTA_PUBBLICO: Record<Pubblico, string> = {
 /** Newest first. A new deploy goes on top. */
 export const VERSIONI: readonly Versione[] = [
   {
+    versione: '1.93.0',
+    data: '2026-12-12',
+    titolo: 'La classifica degli allievi, aggiornata da Claude con i numeri di CoachPlus',
+    riassunto:
+      'Claude legge su CoachPlus allenamenti, tracciamenti, questionari e settimane complete di ogni allievo del mese e li salva nel gestionale come classifica, con i punti. Solo questi numeri: mai peso, misure, foto, note o risposte.',
+    intestazionePer: ['admin'],
+    novita: [
+      {
+        per: ['admin'],
+        testo:
+          'Claude collegato ha due strumenti nuovi, solo per te: «Aggiorna la classifica degli allievi» sostituisce la classifica di un mese con la lista che gli dai (per ogni allievo l’id di CoachPlus, il nome da mostrare come «Stefano T.», allenamenti, tracciamenti, questionari, settimane complete e punti) e dice quante righe ha salvato; «Leggi la classifica degli allievi» te la rilegge dai punti più alti, per controllare.',
+      },
+      {
+        per: ['admin'],
+        testo:
+          'Qualsiasi altro campo viene rifiutato, da Claude e dal database: nella classifica non entrano mai peso, misure, foto, note o risposte ai questionari.',
+      },
+      {
+        per: ['admin'],
+        testo:
+          'C’è l’elenco degli esclusi (l’account di prova del coach, il team, chi chiede di non comparire): chi è lì non viene mai salvato, e aggiungerlo toglie subito le sue righe di ogni mese.',
+      },
+    ],
+  },
+  {
     versione: '1.92.0',
     data: '2026-12-11',
     titolo: 'Clienti già in percorso nell’area cliente, e il foglio scritto nelle colonne giuste',

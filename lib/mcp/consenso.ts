@@ -192,6 +192,9 @@ export const CONSENSO = {
       'leggere i numeri dell’azienda come la Panoramica (cash, margine operativo, previsione di cassa, obiettivi), i costi, le provvigioni e il team, registrare e correggere costi e pagamenti di provvigioni, creare, chiudere e correggere le regole provvigionali e impostare gli obiettivi del mese',
     setter: 'leggere le tue provvigioni maturate e pagate, mese per mese',
   },
+  // the students' leaderboard (1.93.0): the admin
+  azioneClassifica:
+    'aggiornare e leggere la classifica mensile degli allievi, solo con allenamenti, tracciamenti, questionari, settimane complete e punti',
   maiVistoInizio: 'Non vedrà mai',
   maiVisto:
     'soldi, clienti, lead, call, report del setter, messaggi diretti, il tempo degli altri né il resto del gestionale, e non eliminerà niente dei progetti.',
@@ -245,6 +248,7 @@ export function azioniConsenso(chi: ChiCollega): string[] {
     ...(call ? [call] : []),
     ...(vendite ? [vendite] : []),
     ...(numeri ? [numeri] : []),
+    ...(admin ? [CONSENSO.azioneClassifica] : []),
     ...(RUOLI_CALENDARIO.has(chi.ruolo) ? CONSENSO.azioni : []),
     ...(admin ? [CONSENSO.azioneAdmin] : []),
     ...CONSENSO.azioniProgetti,

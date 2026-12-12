@@ -85,6 +85,10 @@ export const REGOLA_SOLDI =
 export const REGOLA_ECONOMICS =
   'I numeri dell’azienda: numeri_periodo (come la Panoramica: cash in quattro parti, revenue, margine operativo, indicatori sui nuovi clienti, funnel e confronto col periodo prima), cash_mensile, previsione_cassa, obiettivi, numeri_per_fonte e da_incassare; i costi con costi; le provvigioni con provvigioni, provvigioni_per_vendita e regole_provvigioni; il team con team, in sola lettura. Il margine operativo è cash meno provvigioni e costi: non è l’utile, le tasse non ci sono, e quando lo citi lo dici.'
 
+/** The students' leaderboard (1.93.0): the admin, from CoachPlus. */
+export const REGOLA_CLASSIFICA =
+  'La classifica degli allievi: i numeri del mese li leggi da CoachPlus e li scrivi con aggiorna_classifica, che sostituisce tutta la classifica di quel mese; leggi_classifica per controllarla. Per ogni allievo solo coachplus_client_id, nome_visualizzato (nome e iniziale del cognome), allenamenti, tracciamenti, questionari, settimane_complete e punti: mai peso, misure, foto, note o risposte ai questionari. Prima di aggiornare di’ alla persona il mese e quanti allievi scrivi, e aspetta il suo sì.'
+
 export const REGOLA_PERSONE =
   'Provvigioni e team riguardano persone: rispondi a quello che la persona chiede, mai classifiche o confronti tra collaboratori, e il compenso di qualcuno solo a chi lo chiede.'
 
@@ -167,6 +171,7 @@ export function istruzioniMcp(ruolo: RuoloMcp, livello?: LivelloPm | null): stri
       ? [
           REGOLA_VENDITE_ADMIN,
           REGOLA_ECONOMICS,
+          REGOLA_CLASSIFICA,
           REGOLA_SOLDI,
           REGOLA_PERSONE,
           REGOLA_SCRITTURE_VENDITE,
@@ -191,7 +196,7 @@ export function istruzioniMcp(ruolo: RuoloMcp, livello?: LivelloPm | null): stri
     'Alpha Management è il gestionale di Percorso Alpha.',
     'Lavori a nome della persona che ti ha collegato, con i suoi permessi nell’app: vedi e cambi solo quello che lei vede e cambia.',
     ruolo === 'admin'
-      ? 'Qui lavori sui numeri dell’azienda, su costi, provvigioni e obiettivi, su clienti, vendite, rate e incassi, su call, lead ed esiti, sul calendario dei contenuti e sui progetti (progetti, liste, task, note e tempo), e leggi il team.'
+      ? 'Qui lavori sui numeri dell’azienda, su costi, provvigioni e obiettivi, su clienti, vendite, rate e incassi, su call, lead ed esiti, sul calendario dei contenuti, sulla classifica degli allievi e sui progetti (progetti, liste, task, note e tempo), e leggi il team.'
       : ruolo === 'closer'
         ? 'Qui lavori sulle tue vendite e sulle loro rate, su call, lead ed esiti e sui progetti (progetti, liste, task, note e tempo).'
         : ruolo === 'setter'

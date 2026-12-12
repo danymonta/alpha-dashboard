@@ -149,7 +149,7 @@ describe('il client MCP dell’SDK contro /mcp', () => {
     const elimina = tools.find((t) => t.name === 'elimina_contenuto')
     expect(elimina?.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: true })
     // the calendar with elimina_contenuto, projects, their management, the team's time and (23/10/2026) the 11 call tools and (phase 3) the 18 tools of clients, sales and instalments and (phase 4) the 17 of costs, commissions, goals, numbers and team
-    expect(tools).toHaveLength(78)
+    expect(tools).toHaveLength(80)
     expect(tools.map((t) => t.name)).toEqual(expect.arrayContaining(['crea_progetto', 'tempo_team', 'registra_esito', 'fissa_call']))
   })
 

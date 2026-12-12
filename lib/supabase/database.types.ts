@@ -359,6 +359,46 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"classifica_esclusi": {
+                  Row: {
+                    "coachplus_client_id": number,"created_at": string,"created_by": string | null,"nota": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "coachplus_client_id": number,"created_at"?: string,"created_by"?: string | null,"nota"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "coachplus_client_id"?: number,"created_at"?: string,"created_by"?: string | null,"nota"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "classifica_esclusi_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"classifica_mensile": {
+                  Row: {
+                    "aggiornato_il": string,"allenamenti": number,"coachplus_client_id": number,"created_by": string | null,"id": string,"mese": string,"nome_visualizzato": string,"punti": number,"questionari": number,"settimane_complete": number,"tracciamenti": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "aggiornato_il"?: string,"allenamenti"?: number,"coachplus_client_id": number,"created_by"?: string | null,"id"?: string,"mese": string,"nome_visualizzato": string,"punti"?: number,"questionari"?: number,"settimane_complete"?: number,"tracciamenti"?: number
+                  }
+                  Update: {
+                    "aggiornato_il"?: string,"allenamenti"?: number,"coachplus_client_id"?: number,"created_by"?: string | null,"id"?: string,"mese"?: string,"nome_visualizzato"?: string,"punti"?: number,"questionari"?: number,"settimane_complete"?: number,"tracciamenti"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "classifica_mensile_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"clienti_account": {
                   Row: {
                     "chiuso_il": string | null,"client_id": string,"created_at": string,"registrato_il": string,"stato": string,"updated_at": string,"user_id": string
@@ -3842,6 +3882,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "campo": string,"n": number,"valore": string
             }[]
+                           },
+"classifica_aggiorna":
+{ Args: { "p_mese": string,"p_righe": Json }; Returns: Json
                            },
 "copia_costi_ricorrenti":
 { Args: { "p_mese": string }; Returns: number

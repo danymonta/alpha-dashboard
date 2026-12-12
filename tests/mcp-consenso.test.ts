@@ -505,6 +505,7 @@ describe('le parole della scheda di consenso', () => {
         CONSENSO.azioniCall.admin,
         CONSENSO.azioniVendite.admin,
         CONSENSO.azioniEconomics.admin,
+        CONSENSO.azioneClassifica,
         ...CONSENSO.azioni,
         CONSENSO.azioneAdmin,
         ...CONSENSO.azioniProgetti,

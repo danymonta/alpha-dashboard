@@ -90,6 +90,8 @@ const SCRITTURE_ECONOMICS = [
   'imposta_obiettivi',
 ]
 const ECONOMICS_SETTER = ['mie_provvigioni']
+// the students' leaderboard (1.93.0): the admin only
+const CLASSIFICA = ['aggiorna_classifica', 'leggi_classifica']
 const VENDITE = [...VENDITE_ADMIN, ...VENDITE_SETTER, ...LETTURE_ECONOMICS, ...SCRITTURE_ECONOMICS, ...ECONOMICS_SETTER]
 const LETTURE = [
   ...LETTURE_CALENDARIO,
@@ -102,6 +104,7 @@ const LETTURE = [
   ...ANTEPRIME,
   ...VENDITE_SETTER,
   ...LETTURE_ECONOMICS,
+  'leggi_classifica',
   ...ECONOMICS_SETTER,
 ]
 const PROGETTI = [...LETTURE_PROGETTI, ...SCRITTURE_PROGETTI]
@@ -119,8 +122,18 @@ describe('gli strumenti per ruolo', () => {
 
   it('l’admin: anche elimina_contenuto, la gestione dei progetti e il tempo del team', () => {
     expect(ordinati(strumentiPer('admin').map((s) => s.nome))).toEqual(
-      ordinati([...LETTURE_CALENDARIO, ...SCRITTURE_CALENDARIO, 'elimina_contenuto', ...PROGETTI, ...GESTIONE, 'tempo_team', ...CALL_ADMIN, ...VENDITE_ADMIN, ...LETTURE_ECONOMICS, ...SCRITTURE_ECONOMICS]),
+      ordinati([...LETTURE_CALENDARIO, ...SCRITTURE_CALENDARIO, 'elimina_contenuto', ...PROGETTI, ...GESTIONE, 'tempo_team', ...CALL_ADMIN, ...VENDITE_ADMIN, ...LETTURE_ECONOMICS, ...SCRITTURE_ECONOMICS, ...CLASSIFICA]),
     )
+  })
+
+  it('la classifica degli allievi (1.93.0): solo l’admin', () => {
+    for (const ruolo of ['setter', 'closer', 'coach', 'editor', 'marketing', 'nutrizione', 'dev']) {
+      const nomi = strumentiPer(ruolo, 'manager').map((s) => s.nome)
+      for (const nome of CLASSIFICA) expect(nomi, `${ruolo} ${nome}`).not.toContain(nome)
+    }
+    const per = Object.fromEntries(STRUMENTI.map((s) => [s.nome, s.annotazioni]))
+    expect(per.aggiorna_classifica?.destructiveHint).toBe(true)
+    expect(per.leggi_classifica?.readOnlyHint).toBe(true)
   })
 
   it.each(['nutrizione', 'dev'])('%s (employee): i progetti e il suo tempo, mai il calendario né le call', (ruolo) => {
