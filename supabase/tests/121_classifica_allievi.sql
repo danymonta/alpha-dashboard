@@ -7,7 +7,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path to extensions, public;
 
-select plan(30);
+select plan(34);
 
 -- Fixtures (as postgres). Seed: admin 1111, setter 2222, closer 3333.
 insert into auth.oauth_clients (id, client_name, registration_type, client_type, redirect_uris,
@@ -188,6 +188,34 @@ select is((select count(*)::int from public.classifica_mensile), 0, 'il cliente 
 reset role;
 select pg_temp.web('11111111-1111-4111-8111-111111111111');
 select throws_ok($$ select public.classifica_cliente() $$, '42501', null, 'chi ha un profilo non usa la funzione del cliente');
+
+-- Two students with the same name (1.95.0): the second letter of the surname, and never twice the same name
+reset role;
+set local request.jwt.claims to '{}';
+select ok(public.classifica_nome_suo('Andrea Bo.', 'andrea', 'bocchini'), 'Andrea Bo. è Andrea Bocchini');
+select ok(not public.classifica_nome_suo('Andrea Ba.', 'andrea', 'bocchini'), 'Andrea Ba. non è Andrea Bocchini');
+update public.classifica_mensile m
+set nome_visualizzato = split_part(btrim(c.nome), ' ', 1) || ' ' || left(btrim(c.cognome), 2) || '.'
+from public.clients c
+where c.id = '0b0b0000-0000-4000-8000-000000000001' and m.coachplus_client_id = 121001;
+insert into public.classifica_mensile (mese, coachplus_client_id, nome_visualizzato, allenamenti, punti)
+select date_trunc('month', public.oggi())::date, 121003,
+       split_part(btrim(c.nome), ' ', 1) || ' ' || left(btrim(c.cognome), 1) || 'zz.', 1, 10
+from public.clients c where c.id = '0b0b0000-0000-4000-8000-000000000001';
+
+select pg_temp.web('0b0b0000-0000-4000-8000-000000000031');
+select is(
+  (select count(*)::int from jsonb_array_elements(public.classifica_cliente() -> 'righe') r where (r ->> 'mia')::boolean),
+  1, 'con due lettere del cognome la sua riga è ancora segnata, e una sola');
+
+reset role;
+select pg_temp.web('11111111-1111-4111-8111-111111111111');
+select throws_ok(
+  $$ select public.classifica_aggiorna('2026-11', '[
+    {"coachplus_client_id": 1, "nome_visualizzato": "Andrea B.", "allenamenti": 1, "tracciamenti": 0, "questionari": 0, "settimane_complete": 0, "punti": 10},
+    {"coachplus_client_id": 2, "nome_visualizzato": "andrea  b.", "allenamenti": 1, "tracciamenti": 0, "questionari": 0, "settimane_complete": 0, "punti": 10}
+  ]'::jsonb) $$,
+  '22023', null, 'due allievi con lo stesso nome: rifiutati');
 
 select * from finish();
 rollback;

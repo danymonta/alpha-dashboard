@@ -86,6 +86,26 @@ export const ETICHETTA_PUBBLICO: Record<Pubblico, string> = {
 /** Newest first. A new deploy goes on top. */
 export const VERSIONI: readonly Versione[] = [
   {
+    versione: '1.95.0',
+    data: '2026-12-12',
+    titolo: 'Classifica: contano i giornalieri e niente più nomi doppi',
+    riassunto:
+      'I 2 punti al giorno arrivano da chi compila il giornaliero su CoachPlus, non più dal diario alimentare. Due allievi con lo stesso nome e iniziale si distinguono con la seconda o la terza lettera del cognome.',
+    intestazionePer: ['admin'],
+    novita: [
+      {
+        per: ['admin'],
+        testo:
+          'Ogni giorno in cui un allievo compila il giornaliero (Tracciamento Giornaliero o il suo Rituale Alpha) vale 2 punti, una volta al giorno. Nella Community gli allievi leggono «giornaliero compilato 2».',
+      },
+      {
+        per: ['admin'],
+        testo:
+          'Se due allievi avrebbero lo stesso nome, come due «Andrea B.», Claude aggiunge la seconda lettera del cognome, o la terza se serve: «Andrea Bo.» e «Andrea Ba.». Il gestionale non accetta più due nomi uguali nello stesso mese, e ognuno ritrova la sua riga con «Tu».',
+      },
+    ],
+  },
+  {
     versione: '1.94.0',
     data: '2026-12-12',
     titolo: 'La classifica nella Community degli allievi, aggiornata ogni lunedì',

@@ -43,9 +43,9 @@ export const allievoClassificaSchema = z
       .min(1, 'Serve il nome da mostrare.')
       .max(60, 'Al massimo 60 caratteri.')
       .refine((v) => !/[\p{Cc}]/u.test(v), 'Il nome va su una riga sola.')
-      .describe('Il nome da mostrare: nome e iniziale del cognome, come «Stefano T.».'),
+      .describe('Il nome da mostrare: nome e iniziale del cognome, come «Stefano T.»; con due allievi uguali la seconda o la terza lettera del cognome, come «Andrea Bo.» e «Andrea Ba.». Due nomi uguali nella stessa lista sono rifiutati.'),
     allenamenti: conteggio('Gli allenamenti completati nel mese.'),
-    tracciamenti: conteggio('I tracciamenti fatti nel mese.'),
+    tracciamenti: conteggio('I giorni del mese in cui l’allievo ha compilato il giornaliero.'),
     questionari: conteggio('I questionari compilati nel mese (solo quanti, mai le risposte).'),
     settimane_complete: conteggio('Le settimane complete del mese, da 0 a 6.', 6),
     punti: z
