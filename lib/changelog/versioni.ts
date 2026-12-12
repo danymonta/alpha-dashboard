@@ -86,6 +86,31 @@ export const ETICHETTA_PUBBLICO: Record<Pubblico, string> = {
 /** Newest first. A new deploy goes on top. */
 export const VERSIONI: readonly Versione[] = [
   {
+    versione: '1.96.0',
+    data: '2026-12-12',
+    titolo: 'Il podio della classifica e una Home più pulita',
+    riassunto:
+      'I primi tre allievi del mese stanno su un podio con le medaglie d’oro, d’argento e di bronzo. Dalla Home dei clienti esce «La prossima call»: le call si vedono su Coach Plus.',
+    intestazionePer: ['admin'],
+    novita: [
+      {
+        per: ['admin'],
+        testo:
+          'Nella Community dei clienti i primi tre sono un podio con le medaglie d’oro, d’argento e di bronzo, i punti e i loro conteggi; dal quarto posto in giù l’elenco di sempre. A pari punti la medaglia è la stessa.',
+      },
+      {
+        per: ['admin'],
+        testo: 'Nella Home dei clienti non c’è più «La prossima call»: resta «Riprendi dall’Aula».',
+      },
+    ],
+    correzioni: [
+      {
+        per: ['admin'],
+        testo: 'Nel tema chiaro la riga «Tu» della classifica era scura e il nome non si leggeva: ora è chiara.',
+      },
+    ],
+  },
+  {
     versione: '1.95.0',
     data: '2026-12-12',
     titolo: 'Classifica: contano i giornalieri e niente più nomi doppi',

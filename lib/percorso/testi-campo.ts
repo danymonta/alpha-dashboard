@@ -31,11 +31,6 @@ export const TESTI_CAMPO = {
   // Home
   compitiRicorrenti: 'I tuoi compiti ricorrenti',
   coachRiferimento: 'Coach di riferimento',
-  prossimaCall: 'La prossima call',
-  prossimaCallTipo: { onboarding: 'Call di onboarding', checkpoint: 'Checkup con il coach' },
-  alle: (giorno: string, ora: string) => `${giorno} alle ${ora}`,
-  entraCall: 'Entra nella call',
-  nessunaCall: 'Nessuna call in calendario: il link per prenotare il checkup arriva su Telegram.',
   continuaAula: 'Riprendi dall’Aula',
   continuaLezione: (lezione: string) => `Prossima lezione: ${lezione}`,
   vaiAula: 'Apri l’Aula',
@@ -97,6 +92,12 @@ export const TESTI_CAMPO = {
       `${r.settimane} ${r.settimane === 1 ? 'settimana completa' : 'settimane complete'}`,
     ].join(' · '),
   classificaPosizione: (n: number) => `${n}° posto`,
+  classificaPodio: 'Il podio',
+  classificaResto: 'Gli altri allievi',
+  classificaMedaglia: (n: number, medaglia: string) =>
+    `${n}° posto, medaglia ${medaglia === 'oro' ? 'd’oro' : medaglia === 'argento' ? 'd’argento' : 'di bronzo'}`,
+  classificaPuntiBreve: 'punti',
+  classificaLegenda: { allenamenti: 'allenamenti', giornalieri: 'giornalieri', questionari: 'questionari', settimane: 'settimane complete' },
   // states
   errore: 'Questa sezione non si è caricata. Riprova tra poco.',
   riprova: 'Riprova',
