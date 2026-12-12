@@ -836,6 +836,7 @@ begin
   perform pg_temp.prova('onboarding_community', $q$ select public.onboarding_community('0b0b0000-0000-4000-8000-000000000001', 'approvata')::text $q$);
   -- the client's home base (1.83.0): the client's start from cliente_corrente(), the team's from campo_base_vede
   perform pg_temp.prova('campo_base_cliente', $q$ select public.campo_base_cliente()::text $q$);
+  perform pg_temp.prova('classifica_cliente', $q$ select public.classifica_cliente()::text $q$);
   perform pg_temp.prova('aula_lezione_completa', $q$ select public.aula_lezione_completa('cc000000-0000-4000-8000-000000000002')::text $q$);
   perform pg_temp.prova('aula_video_progresso', $q$ select public.aula_video_progresso('cc000000-0000-4000-8000-000000000001', 100,
     array[int4range(0, 10)])::text $q$);
@@ -880,6 +881,7 @@ select is(
     'cash_mensile 42501',
     'checkup_elimina 42501',
     'checkup_salva 42501',
+    'classifica_cliente 42501',
     'collega_registrazione 42501',
     'commenti_setter_periodo 42501',
     'consenso_dai 42501',

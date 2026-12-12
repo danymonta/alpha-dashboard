@@ -210,6 +210,8 @@ select results_eq(
        -- the client's home base (1.83.0): the client's (cliente_corrente(), 42501 for an OAuth token) and the
        -- team's (campo_base_vede: false for an OAuth token, so 42501)
        'aula_lezione_completa', 'aula_video_progresso', 'campo_base_cliente', 'campo_base_team', 'campo_base_vede',
+       -- the students' leaderboard (1.94.0): the client's own (cliente_corrente(), 42501 for an OAuth token)
+       'classifica_cliente',
        'checkup_elimina', 'checkup_salva',
        -- the questionnaire (1.80.0): the client's functions, each starting from cliente_corrente() (42501 for
        -- an OAuth token); allegato_conferma and onboarding_allegati_da_togliere are the service role's only

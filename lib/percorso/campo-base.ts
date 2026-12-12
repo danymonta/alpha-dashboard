@@ -88,6 +88,21 @@ export type CheckupCliente = {
 
 export type CallVicina = { tipo: 'onboarding' | 'checkpoint'; giorno: string; ora: string; meetUrl: string | null }
 
+/** A student of the monthly leaderboard (1.94.0), as classifica_cliente() gives it: never the CoachPlus id. */
+export type RigaClassifica = {
+  posizione: number
+  nome: string
+  allenamenti: number
+  tracciamenti: number
+  questionari: number
+  settimaneComplete: number
+  punti: number
+  /** The client's own row (his name and the initial of his surname, when only one row matches). */
+  mia: boolean
+}
+
+export type ClassificaCliente = { mese: string; aggiornatoIl: string | null; righe: RigaClassifica[] }
+
 export type CampoBase = {
   nome: string
   lanciato: boolean
@@ -101,6 +116,8 @@ export type CampoBase = {
   prossimaCall: CallVicina | null
   aula: ModuloAula[]
   checkup: CheckupCliente[]
+  /** The leaderboard of the month (1.94.0): null when there is none yet, or for the team. */
+  classifica: ClassificaCliente | null
 }
 
 /** What the team reads in more (campo_base_team()). */
@@ -212,6 +229,34 @@ function leggiCallVicina(v: unknown): CallVicina | null {
   return { tipo: c.tipo === 'onboarding' ? 'onboarding' : 'checkpoint', giorno, ora, meetUrl: meet }
 }
 
+const MESE = /^\d{4}-\d{2}$/
+
+/** classifica_cliente() as the Community tab shows it: null without a month or without rows. */
+export function leggiClassifica(valore: unknown): ClassificaCliente | null {
+  const v = oggetto(valore)
+  const mese = v ? testo(v.mese) : null
+  if (!v || !mese || !MESE.test(mese)) return null
+  const righe = lista(v.righe).flatMap((r): RigaClassifica[] => {
+    const nome = testo(r.nome)
+    const posizione = numero(r.posizione)
+    if (!nome || posizione < 1) return []
+    return [
+      {
+        posizione,
+        nome,
+        allenamenti: numero(r.allenamenti),
+        tracciamenti: numero(r.tracciamenti),
+        questionari: numero(r.questionari),
+        settimaneComplete: numero(r.settimane_complete),
+        punti: numero(r.punti),
+        mia: r.mia === true,
+      },
+    ]
+  })
+  if (righe.length === 0) return null
+  return { mese, aggiornatoIl: testo(v.aggiornato_il), righe }
+}
+
 /** campo_base_cliente() (or the common part of campo_base_team()) as the tabs use it. */
 export function leggiCampoBase(valore: unknown): CampoBase | null {
   const v = oggetto(valore)
@@ -234,6 +279,7 @@ export function leggiCampoBase(valore: unknown): CampoBase | null {
     checkup: lista(v.checkup)
       .map(leggiCheckup)
       .filter((k): k is CheckupCliente => k !== null),
+    classifica: leggiClassifica(v.classifica),
   }
 }
 
@@ -282,6 +328,7 @@ function vuoto(nome: string): CampoBase {
     prossimaCall: null,
     aula: [],
     checkup: [],
+    classifica: null,
   }
 }
 

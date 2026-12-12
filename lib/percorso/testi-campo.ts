@@ -82,6 +82,21 @@ export const TESTI_CAMPO = {
   entraCommunity: 'Entra nella community',
   gruppoPrivato: 'Apri il tuo gruppo privato',
   communityVuota: 'Il link della community te lo mandiamo su Telegram.',
+  // the leaderboard (1.94.0)
+  classificaTitolo: (mese: string) => `Classifica di ${mese}`,
+  classificaAggiornata: (quando: string) => `Aggiornata ${quando}. Si aggiorna ogni lunedì.`,
+  classificaRegole: 'Allenamento 10 punti, giorno tracciato sul diario 2, questionario 5, settimana completa 20.',
+  classificaVuota: 'La classifica del mese arriva lunedì: allenati, traccia i pasti e compila i questionari.',
+  classificaTu: 'Tu',
+  classificaPunti: (punti: string) => `${punti} punti`,
+  classificaDettaglio: (r: { allenamenti: number; tracciamenti: number; questionari: number; settimane: number }) =>
+    [
+      `${r.allenamenti} ${r.allenamenti === 1 ? 'allenamento' : 'allenamenti'}`,
+      `${r.tracciamenti} ${r.tracciamenti === 1 ? 'giorno tracciato' : 'giorni tracciati'}`,
+      `${r.questionari} ${r.questionari === 1 ? 'questionario' : 'questionari'}`,
+      `${r.settimane} ${r.settimane === 1 ? 'settimana completa' : 'settimane complete'}`,
+    ].join(' · '),
+  classificaPosizione: (n: number) => `${n}° posto`,
   // states
   errore: 'Questa sezione non si è caricata. Riprova tra poco.',
   riprova: 'Riprova',
