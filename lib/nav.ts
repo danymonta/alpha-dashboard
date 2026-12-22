@@ -22,6 +22,7 @@ import {
   SquareKanban,
   Timer,
   TrendingUp,
+  Trophy,
   Users,
   Wallet,
   type LucideIcon,
@@ -176,6 +177,8 @@ const NAV: Record<AppRole, NavRuolo> = {
           { href: '/clients', etichetta: 'Clienti', Icona: Users },
           // the guided onboarding of the new clients (1.77.0): the admin only, never in the bottom bar
           { href: '/onboarding', etichetta: 'Onboarding', Icona: Rocket },
+          // the students' leaderboard of the month, as they see it in their Community tab (1.97.0)
+          { href: '/classifica', etichetta: 'Classifica allievi', Icona: Trophy },
           { href: '/sales', etichetta: 'Vendite', Icona: Receipt },
           { href: '/payments', etichetta: 'Incassi', Icona: Wallet },
           { href: '/rinnovi', etichetta: 'Rinnovi', Icona: RefreshCw },
