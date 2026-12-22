@@ -86,6 +86,21 @@ export const ETICHETTA_PUBBLICO: Record<Pubblico, string> = {
 /** Newest first. A new deploy goes on top. */
 export const VERSIONI: readonly Versione[] = [
   {
+    versione: '1.97.0',
+    data: '2026-12-22',
+    titolo: 'La classifica degli allievi nel tuo menu',
+    riassunto:
+      'In Vendite c’è «Classifica allievi»: la classifica del mese con il podio e tutti gli allievi, come la vedono nella loro Community, e i mesi passati.',
+    intestazionePer: ['admin'],
+    novita: [
+      {
+        per: ['admin'],
+        testo:
+          'Nuova pagina «Classifica allievi», nel gruppo Vendite: il podio con le medaglie, la tabella con allenamenti, giornalieri, questionari, settimane complete e punti di ogni allievo, quando è stata aggiornata e le frecce per i mesi passati.',
+      },
+    ],
+  },
+  {
     versione: '1.96.0',
     data: '2026-12-12',
     titolo: 'Il podio della classifica e una Home più pulita',

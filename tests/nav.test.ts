@@ -314,8 +314,17 @@ describe('il menu a gruppi (1.38.0)', () => {
     const per = (titolo: string | null) =>
       vociNav('admin').gruppi.find((g) => g.titolo === titolo)?.voci.map((v) => v.etichetta)
     expect(per(null)).toEqual(['Panoramica'])
-    // «Onboarding» right after «Clienti» (1.77.0)
-    expect(per('Vendite')).toEqual(['Le mie call', 'Pipeline', 'Clienti', 'Onboarding', 'Vendite', 'Incassi', 'Rinnovi'])
+    // «Onboarding» right after «Clienti» (1.77.0), then «Classifica allievi» (1.97.0)
+    expect(per('Vendite')).toEqual([
+      'Le mie call',
+      'Pipeline',
+      'Clienti',
+      'Onboarding',
+      'Classifica allievi',
+      'Vendite',
+      'Incassi',
+      'Rinnovi',
+    ])
     expect(per('Team')).toEqual(['Setter', 'Closer', 'Provvigioni'])
     expect(per('Marketing')).toEqual(['Piano editoriale', 'Pubblicati', 'Spunti', 'Dalle call'])
     expect(per('Progetti')).toEqual(['Progetti', 'I miei task', 'Tempo'])
