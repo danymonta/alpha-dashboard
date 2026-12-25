@@ -71,40 +71,45 @@ export function AzionePasso({
   }
 
   return (
-    <div className={cn('space-y-3', bordo && 'border-t border-border/70 pt-5')}>
-      {errore ? (
-        <p role="alert" className="flex items-start gap-2 text-sm text-status-critical">
-          <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          {errore}
-        </p>
-      ) : null}
-      {/* why it waits, right above it and in the text's colour: the button alone never looks ready */}
-      {!pronto ? (
-        <p id="perche-fermo" className="flex items-start gap-2 text-sm text-foreground" data-testid="perche-fermo">
-          <Lock className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-          {perche}
-        </p>
-      ) : null}
-      <Button
-        type="button"
-        size="lg"
-        variant={pronto ? 'default' : 'secondary'}
-        className={cn(
-          'h-12 w-full gap-2 text-base sm:w-auto sm:min-w-64',
-          pronto ? 'glow-primario' : 'cursor-not-allowed text-muted-foreground shadow-none',
-        )}
-        aria-disabled={!pronto || inCorso ? true : undefined}
-        aria-describedby={!pronto ? 'perche-fermo' : undefined}
-        onClick={vai}
-        data-testid="azione-passo"
-      >
-        {inCorso ? (
-          <LoaderCircle className="size-5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+    // on a phone the action floats above the bar while the step is long, and lands at its end (.azione-app)
+    <div className={cn('azione-app max-md:vetro-lente', bordo && 'md:border-t md:border-border/70 md:pt-5')}>
+        {errore ? (
+          <p role="alert" className="flex items-start gap-2 px-2.5 pt-1 pb-2 text-sm text-status-critical md:px-0">
+            <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            {errore}
+          </p>
         ) : null}
-        {!inCorso && icona ? icona : null}
-        {inCorso ? T.inCorso : etichetta}
-        {!inCorso && !icona && pronto ? <ArrowRight className="size-5" aria-hidden="true" /> : null}
-      </Button>
+        {/* why it waits, right above it and in the text's colour: the button alone never looks ready */}
+        {!pronto ? (
+          <p
+            id="perche-fermo"
+            className="flex items-center gap-2 px-2.5 pt-1 pb-2 text-[0.8125rem] leading-snug text-foreground md:px-0 md:text-sm"
+            data-testid="perche-fermo"
+          >
+            <Lock className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            {perche}
+          </p>
+        ) : null}
+        <Button
+          type="button"
+          size="lg"
+          variant={pronto ? 'default' : 'secondary'}
+          className={cn(
+            'w-full gap-2 rounded-[1.125rem] text-base font-semibold md:w-auto md:min-w-64',
+            pronto ? 'bottone-app h-[3.25rem]' : 'h-11 cursor-not-allowed bg-foreground/10 text-foreground/60 shadow-none hover:bg-foreground/10',
+          )}
+          aria-disabled={!pronto || inCorso ? true : undefined}
+          aria-describedby={!pronto ? 'perche-fermo' : undefined}
+          onClick={vai}
+          data-testid="azione-passo"
+        >
+          {inCorso ? (
+            <LoaderCircle className="size-5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+          ) : null}
+          {!inCorso && icona ? icona : null}
+          {inCorso ? T.inCorso : etichetta}
+          {!inCorso && !icona && pronto ? <ArrowRight className="size-5" aria-hidden="true" /> : null}
+        </Button>
     </div>
   )
 }
@@ -152,6 +157,7 @@ export function Spunta({
   titolo,
   fatta = false,
   etichettaFatta,
+  nuda = false,
   children,
 }: {
   id: string
@@ -162,18 +168,23 @@ export function Spunta({
   fatta?: boolean
   /** What a reader of the screen hears after the title of a done tick («Fatto»). */
   etichettaFatta?: string
+  /** Inside a card already (the tasks of the test week): no card of its own. */
+  nuda?: boolean
   children?: React.ReactNode
 }) {
   return (
     <label
       htmlFor={id}
       className={cn(
-        'flex min-h-11 items-start gap-3 rounded-xl border p-4 transition-colors motion-reduce:transition-none',
-        fatta
-          ? 'border-status-ok/40 bg-status-ok/5'
+        'premi-app flex min-h-11 items-start gap-3 rounded-[1.125rem] p-4 transition-colors motion-reduce:transition-none',
+        nuda ? 'pb-1.5' : 'carta-app',
+        nuda
+          ? !fatta && 'cursor-pointer'
+          : fatta
+          ? 'bg-status-ok/8 ring-1 ring-status-ok/35 ring-inset'
           : spuntata
-            ? 'cursor-pointer border-primary/60 bg-primary/10'
-            : 'cursor-pointer border-border bg-card/60 hover:bg-accent/60',
+            ? 'cursor-pointer bg-primary/15 ring-1 ring-primary-light/70 ring-inset'
+            : 'cursor-pointer',
       )}
     >
       <Checkbox
@@ -184,7 +195,7 @@ export function Spunta({
         onCheckedChange={(v) => {
           if (!fatta) onCambia(v === true)
         }}
-        className={cn('mt-0.5 size-5', fatta && 'data-checked:border-status-ok data-checked:bg-status-ok')}
+        className={cn('mt-0.5 size-6 rounded-lg', fatta && 'data-checked:border-status-ok data-checked:bg-status-ok')}
       />
       <span className="min-w-0 space-y-1">
         <span className="block font-medium">
@@ -265,7 +276,7 @@ export function PassoRegole({
           {T.consensoTitolo}
         </h3>
         {allineato ? (
-          <div className="space-y-2 rounded-xl border border-border bg-muted/30 p-4 text-sm leading-relaxed">
+          <div className="carta-app space-y-2 p-4 text-sm leading-relaxed">
             <p className="font-medium">{CONSENSO_SALUTE.titolo}</p>
             <p className="text-foreground/90">{CONSENSO_SALUTE.testo}</p>
             <p className="num text-xs text-muted-foreground">{T.consensoVersione(versioneInParole(versione))}</p>
@@ -305,10 +316,10 @@ export function PassoQuestionario({ passo, nome }: { passo: PassoPercorso; nome:
       {passo.blocchi && passo.blocchi.length > 0 ? (
         <ListaBlocchi blocchi={passo.blocchi} nome={nome} modo="passo" titoloPasso={passo.titolo} />
       ) : null}
-      <div className="space-y-3 border-t border-border/70 pt-5">
+      <div className="space-y-3">
         <Link
           href={indirizzi.questionario}
-          className="glow-primario inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary px-6 text-base font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:w-auto sm:min-w-64 motion-reduce:transition-none"
+          className="bottone-app inline-flex h-[3.25rem] w-full items-center justify-center gap-2 rounded-[1.125rem] px-6 text-base font-semibold focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none md:w-auto md:min-w-64"
           data-testid="azione-passo"
         >
           <ClipboardList className="size-5" aria-hidden="true" />

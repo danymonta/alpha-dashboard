@@ -226,6 +226,10 @@ export function AnimazioniPercorso({ radice, nodi, frazioni, giorni, chiaveVista
           })
         }
         if (lampo) {
+          // cut short (the next step right away): the flash never stays lit
+          finali.push(() => {
+            lampo.style.opacity = '0'
+          })
           corre(
             animate(
               lampo,
@@ -340,12 +344,15 @@ export function AnimazioniPercorso({ radice, nodi, frazioni, giorni, chiaveVista
           razzo.style.opacity = ''
           razzo.style.transform = ''
         }
+        if (lampo) lampo.style.opacity = '0'
       })
       dopo(attesa, () => {
         // the client tapped «Ho visto tutto» at the bottom: the rocket's stage comes into view first, so the
         // trail and the sparks start where he can see them (smooth, then the time of the scroll)
         const bersaglio = bottone ?? li
-        bersaglio?.scrollIntoView({ block: 'center', inline: 'center', behavior: ridotto ? 'auto' : 'smooth' })
+        // the whole climb in view (1.98.0): the rocket leaves with the mountain behind it
+        const salita = bersaglio?.closest('.palco-salita')
+        ;(salita ?? bersaglio)?.scrollIntoView({ block: salita ? 'end' : 'center', behavior: ridotto ? 'auto' : 'smooth' })
         dopo(ridotto ? 0 : 450, () => {
           const r = bersaglio?.getBoundingClientRect()
           const limita = (v: number, min: number, max: number) => Math.min(Math.max(v, min), Math.max(min, max))

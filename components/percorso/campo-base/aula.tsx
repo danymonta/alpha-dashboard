@@ -100,7 +100,7 @@ export function CopertinaModulo({ modulo, grande = false }: { modulo: ModuloAula
     <div
       className={cn(
         'relative flex aspect-[16/9] items-center justify-center overflow-hidden',
-        grande ? 'rounded-2xl' : 'rounded-t-2xl',
+        grande ? 'rounded-[1.375rem]' : 'rounded-t-[1.375rem]',
         'bg-[radial-gradient(120%_100%_at_50%_0%,var(--brand-fire-deep)_0%,var(--brand-palco)_70%)]',
       )}
     >
@@ -168,7 +168,7 @@ function RicercaAula({ aula }: { aula: readonly ModuloAula[] }) {
                     <VaiA
                       a={{ scheda: 'aula', modulo: modulo.id, lezione: lezione.id }}
                       etichetta={T.apriLezione(lezione.titolo, modulo.titolo)}
-                      className="vetro flex min-h-14 w-full items-center gap-3 rounded-xl px-4 py-2 text-left focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                      className="pannello-app premi-app flex min-h-14 w-full items-center gap-3 rounded-[1.125rem] px-4 py-2 text-left focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                     >
                       <Icona className="size-5 shrink-0 text-primary" aria-hidden="true" />
                       <span className="min-w-0">
@@ -191,7 +191,7 @@ function RicercaAula({ aula }: { aula: readonly ModuloAula[] }) {
 export function GrigliaAula({ aula }: { aula: readonly ModuloAula[] }) {
   if (aula.length === 0) {
     return (
-      <p className="vetro rounded-2xl p-6 text-center text-muted-foreground" data-testid="aula-vuota">
+      <p className="pannello-app rounded-[1.375rem] p-6 text-center text-muted-foreground" data-testid="aula-vuota">
         {T.aulaVuota}
       </p>
     )
@@ -232,7 +232,7 @@ export function GrigliaAula({ aula }: { aula: readonly ModuloAula[] }) {
           >
             {perche ? (
               <div
-                className="vetro flex h-full w-full flex-col overflow-hidden rounded-2xl opacity-80"
+                className="pannello-app flex h-full w-full flex-col overflow-hidden rounded-[1.375rem] opacity-80"
                 aria-label={T.moduloChiuso(m.titolo, etichettaChiuso(perche))}
                 role="group"
               >
@@ -242,7 +242,7 @@ export function GrigliaAula({ aula }: { aula: readonly ModuloAula[] }) {
               <VaiA
                 a={{ scheda: 'aula', modulo: m.id }}
                 etichetta={T.apriModulo(m.titolo)}
-                className="vetro group flex h-full w-full flex-col overflow-hidden rounded-2xl text-left transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-lg focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                className="pannello-app group flex h-full w-full flex-col overflow-hidden rounded-[1.375rem] text-left transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-lg focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
               >
                 {contenuto}
               </VaiA>
@@ -284,7 +284,7 @@ export function ModuloAperto({
         // open until the first lesson is done: the client reads it before the videos (1.91.0)
         <details
           open={modulo.completate === 0}
-          className="vetro group rounded-2xl p-4"
+          className="pannello-app group rounded-[1.375rem] p-4"
           data-testid="introduzione-modulo-cliente"
         >
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-heading text-base font-semibold [&::-webkit-details-marker]:hidden">
@@ -300,7 +300,7 @@ export function ModuloAperto({
       ) : null}
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start">
-        <section className="vetro space-y-4 rounded-2xl p-4" aria-labelledby="titolo-modulo">
+        <section className="pannello-app space-y-4 rounded-[1.375rem] p-4" aria-labelledby="titolo-modulo">
           <div className="space-y-2">
             <h2 id="titolo-modulo" className="font-heading text-xl font-semibold tracking-tight">
               {modulo.titolo}
@@ -389,7 +389,7 @@ function Lezione({
   }
 
   return (
-    <article className="vetro space-y-5 rounded-2xl p-5 sm:p-6" aria-labelledby="titolo-lezione" data-testid="lezione">
+    <article className="pannello-app space-y-5 rounded-[1.375rem] p-5 sm:p-6" aria-labelledby="titolo-lezione" data-testid="lezione">
       <div className="space-y-1.5">
         <p className="flex items-center gap-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase">
           <Icona className="size-3.5" aria-hidden="true" />

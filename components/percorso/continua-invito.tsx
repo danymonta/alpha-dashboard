@@ -43,7 +43,7 @@ export function ContinuaInvito({ segmento }: { segmento: string }) {
     return (
       <div className="space-y-3">
         <p className="text-sm">{T.usato}</p>
-        <Link href="/entra" data-slot="button" className={cn(buttonVariants(), 'h-11 w-full')}>
+        <Link href="/entra" data-slot="button" className={cn(buttonVariants(), 'bottone-app h-[3.25rem] w-full rounded-[1.125rem] text-base font-semibold')}>
           {T.entra}
         </Link>
       </div>
@@ -58,7 +58,7 @@ export function ContinuaInvito({ segmento }: { segmento: string }) {
           {messaggio}
         </p>
       ) : null}
-      <Button type="submit" className="glow-primario h-11 w-full gap-2" disabled={inCorso}>
+      <Button type="submit" className="bottone-app h-[3.25rem] w-full rounded-[1.125rem] text-base font-semibold gap-2" disabled={inCorso}>
         {inCorso ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : null}
         {stato?.stato === 'errore' ? T.riprova : T.attivo.continua}
       </Button>

@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 
 import { schedaDa, type SchedaCampo } from '@/lib/percorso/campo-base'
@@ -49,7 +49,6 @@ function query(p: Posizione): string {
 export function PosizioneDaIndirizzo({ lanciato, children }: { lanciato: boolean; children: ReactNode }) {
   const parametri = useSearchParams()
   const percorso = usePathname()
-  const router = useRouter()
   // the default tab follows the launch as it was when the page opened: a client who launches
   // right now stays on the path and sees the rocket; Home is his landing from the next visit
   const [lanciatoAllApertura] = useState(lanciato)
@@ -62,7 +61,18 @@ export function PosizioneDaIndirizzo({ lanciato, children }: { lanciato: boolean
     [parametri, lanciatoAllApertura],
   )
   const href = useCallback((p: Partial<Posizione>) => `${percorso}?${query(completa(posizione, p))}`, [percorso, posizione])
-  const vai = useCallback((p: Partial<Posizione>) => router.push(href(p) ?? percorso, { scroll: false }), [router, href, percorso])
+  // as in an app the section changes at once (1.98.0): everything is already in the page, so only the
+  // address changes (Next keeps useSearchParams and Back in step with pushState), no trip to the server
+  const vai = useCallback(
+    (p: Partial<Posizione>) => {
+      const nuova = completa(posizione, p)
+      if (query(nuova) === query(posizione)) return
+      window.history.pushState(null, '', `${percorso}?${query(nuova)}`)
+      // a new section or module starts from its top; a new lesson stays where the client is
+      if (nuova.scheda !== posizione.scheda || nuova.modulo !== posizione.modulo) window.scrollTo({ top: 0, behavior: 'instant' })
+    },
+    [percorso, posizione],
+  )
   return <Ctx.Provider value={{ posizione, href, vai }}>{children}</Ctx.Provider>
 }
 
@@ -96,6 +106,13 @@ export function VaiA({
       <Link
         href={indirizzo}
         scroll={false}
+        prefetch={false}
+        onClick={(e) => {
+          // a new tab, a new window: the browser's own way
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
+          e.preventDefault()
+          vai(a)
+        }}
         className={className}
         aria-current={corrente ? 'page' : undefined}
         aria-label={etichetta}

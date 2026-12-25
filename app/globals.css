@@ -122,6 +122,26 @@
   --scheda-luce: rgb(255 255 255 / 0.035);
   --menu-fondo: color-mix(in srgb, var(--alpha-surface-2) 84%, transparent);
 
+  /* The client's area as an app (1.98.0): the liquid glass of the floating bars, clearer than .vetro
+     and with a rim that catches the light; the drawn glass of the panel (no backdrop filter). */
+  --lente-fondo: color-mix(in srgb, #211d22 66%, transparent);
+  --lente-orlo-chiaro: rgb(255 255 255 / 0.42);
+  --lente-orlo-scuro: rgb(255 255 255 / 0.05);
+  --lente-goccia: rgb(255 255 255 / 0.13);
+  --lente-ombra: 0 12px 34px -10px rgb(0 0 0 / 0.75), 0 2px 8px rgb(0 0 0 / 0.35);
+  --pannello-alto: #232024;
+  --pannello-basso: #17161a;
+  --carta-fondo: rgb(255 255 255 / 0.045);
+
+  /* the 3D climb (components/percorso/montagna/): the rock, the sunset, the snow; the same in both themes */
+  --montagna-base: #1a1216;
+  --montagna-roccia: #6a363d;
+  --montagna-cima: #f3e6da;
+  --montagna-cielo: #8a7391;
+  --montagna-sole: #ffb06a;
+  --montagna-oro: #f6c65b;
+  --montagna-spento: #9b8b8b;
+
   /* ------------------------------------------------------------------
      shadcn mapping
   ------------------------------------------------------------------ */
@@ -243,6 +263,14 @@
   --ambiente-3: color-mix(in srgb, var(--alpha-gold) 9%, transparent);
   --scheda-luce: rgb(255 255 255 / 0);
   --menu-fondo: color-mix(in srgb, var(--alpha-surface) 86%, transparent);
+  --lente-fondo: color-mix(in srgb, #fffdf8 70%, transparent);
+  --lente-orlo-chiaro: rgb(255 255 255 / 1);
+  --lente-orlo-scuro: rgb(26 23 20 / 0.1);
+  --lente-goccia: rgb(26 23 20 / 0.07);
+  --lente-ombra: 0 14px 34px -14px rgb(90 50 30 / 0.4), 0 1px 5px rgb(90 50 30 / 0.12);
+  --pannello-alto: #fffefb;
+  --pannello-basso: #fbf6ee;
+  --carta-fondo: rgb(122 80 50 / 0.055);
 
   /* wide radius: cards 11px (rounded-xl = radius * 1.4), controls 8px */
   --radius: 0.5rem;
@@ -410,8 +438,191 @@ body::before {
   box-shadow: 0 0 22px -6px var(--glow-primario);
 }
 
+/* The client's area as an app (1.98.0, Dany: «come se fosse un'app con liquid glass ottimizzato
+   sotto»). Real glass only on the small floating pieces (the bar at the bottom, the action above
+   it, the stages over the 3D scene): blur costs by the pixel, and the panel scrolls all the time. */
+.azione-app {
+  border-radius: 1.5rem;
+}
+@media (width < 48rem) {
+  .azione-app {
+    position: sticky;
+    bottom: calc(var(--dock-basso) + var(--dock-alto) + 0.5rem);
+    z-index: 20;
+    margin-inline: -0.75rem;
+    margin-bottom: -0.75rem;
+    padding: 0.375rem;
+  }
+  /* a sticky element never leaves its parent: the step reaches up behind its title, so at the
+     top of the page the action is already above the bar and never under it */
+  :has(> .azione-app) {
+    margin-top: -7rem;
+  }
+  :has(> .azione-app)::before {
+    content: "";
+    display: block;
+    height: 7rem;
+  }
+  /* what the keyboard reaches never stops under the floating pieces */
+  :root:has(.campo-app[data-barra="fissa"]) {
+    scroll-padding-bottom: 12rem;
+  }
+  /* the page fades out under the bar, as under the bars of an iPhone */
+  .campo-app[data-barra="fissa"]::after {
+    content: "";
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 10;
+    height: calc(var(--dock-basso) + 3rem);
+    pointer-events: none;
+    background: linear-gradient(0deg, var(--background) 18%, transparent);
+  }
+}
+/* the questionnaire: «Indietro» and «OK» in the same floating glass, above the home bar */
+.barra-domande {
+  bottom: var(--dock-basso);
+}
+@utility vetro-lente {
+  background-color: var(--lente-fondo);
+  -webkit-backdrop-filter: blur(18px) saturate(190%);
+  backdrop-filter: blur(18px) saturate(190%);
+  box-shadow: var(--lente-ombra);
+  /* the rim: light where the light falls (top left) and where it leaves (bottom right) */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background: linear-gradient(
+      145deg,
+      var(--lente-orlo-chiaro),
+      var(--lente-orlo-scuro) 32%,
+      var(--lente-orlo-scuro) 66%,
+      color-mix(in srgb, var(--lente-orlo-chiaro) 70%, transparent)
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+}
+
+.palco-salita {
+  --foreground: #f6f1ec;
+  --alpha-gold: #f0c24f;
+  --card: #1c1c1e;
+  --muted-foreground: #a79f9f;
+  --primary-foreground: #fff4ec;
+  --glow-oro: rgb(240 194 79 / 0.45);
+  --lente-fondo: rgb(20 14 17 / 0.42);
+  --lente-orlo-chiaro: rgb(255 255 255 / 0.42);
+  --lente-orlo-scuro: rgb(255 255 255 / 0.06);
+  --lente-ombra: 0 10px 28px -12px rgb(0 0 0 / 0.7);
+  color: var(--foreground);
+  background:
+    radial-gradient(75% 60% at 78% 42%, color-mix(in srgb, var(--brand-fire-ember) 34%, transparent), transparent 72%),
+    linear-gradient(178deg, #1a1116 0%, #35161c 48%, #150e11 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    inset 0 0 0 1px rgb(255 255 255 / 0.07),
+    0 24px 48px -26px rgb(0 0 0 / 0.8);
+}
+/* the words over the scene keep their contrast wherever the mountain turns */
+.velo-salita {
+  background: linear-gradient(100deg, rgb(22 13 17 / 0.72) 12%, rgb(22 13 17 / 0.34) 46%, transparent 66%);
+}
+/* in the components layer: a utility on the element (a ring, a tint) always wins */
+@layer components {
+  .pannello-app {
+    background: linear-gradient(180deg, var(--pannello-alto), var(--pannello-basso) 26rem);
+    box-shadow:
+      inset 0 1px 0 var(--vetro-luce),
+      inset 0 0 0 1px var(--vetro-bordo),
+      var(--vetro-ombra);
+  }
+  /* a card inside the panel */
+  .carta-app {
+    border-radius: 1.125rem;
+    background-color: var(--carta-fondo);
+    box-shadow:
+      inset 0 1px 0 var(--vetro-luce),
+      inset 0 0 0 1px var(--vetro-bordo);
+  }
+
+  /* the one primary action: a button with a body, that gives way under the finger */
+  .bottone-app {
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--alpha-bordeaux-light) 78%, var(--brand-fire-ember)),
+      var(--alpha-bordeaux) 78%
+    );
+    color: #fff6f0;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.34),
+      inset 0 -2px 0 rgb(0 0 0 / 0.22),
+      0 10px 24px -10px var(--glow-brace),
+      0 0 24px -6px var(--glow-primario);
+    transition:
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      filter 180ms ease-out;
+  }
+  .bottone-app:hover {
+    filter: brightness(1.08);
+  }
+  .bottone-app:active:not([aria-disabled="true"]),
+  .premi-app:active {
+    transform: scale(0.975);
+  }
+  .premi-app {
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* The bar of the client's sections: at the bottom of a phone, above the home bar; the drop of
+   glass slides under the section one goes to, with a small spring. */
+:root {
+  --dock-basso: max(0.625rem, calc(env(safe-area-inset-bottom) - 0.375rem));
+  --dock-alto: 3.875rem;
+}
+.palco-salita {
+  scroll-margin-block: 4rem;
+}
+.dock-app {
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dock-goccia {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(100% / var(--quante));
+  border-radius: 1.25rem;
+  background-color: var(--lente-goccia);
+  box-shadow:
+    inset 0 1px 0 var(--lente-orlo-chiaro),
+    inset 0 0 0 1px var(--lente-orlo-scuro),
+    0 0 20px -6px var(--glow-primario);
+  transform: translateX(calc(var(--quale) * 100%));
+  transition: transform 520ms
+    linear(0, 0.18 7%, 0.62 18%, 0.94 28%, 1.05 36%, 1.06 42%, 1.02 54%, 0.995 68%, 1);
+}
+@media (width < 48rem) {
+  /* writing: the bar leaves the room to the keyboard */
+  .campo-app:has(:is(input:not([type="checkbox"], [type="radio"]), textarea):focus) .dock-app {
+    transform: translateY(160%);
+  }
+}
+
 /* «Riduci trasparenza»: solid surfaces, no frost */
 @media (prefers-reduced-transparency: reduce) {
+  .vetro-lente,
+  .azione-app {
+    background-color: var(--card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
   .vetro-menu {
     background-color: var(--popover);
     -webkit-backdrop-filter: none;
@@ -442,10 +653,16 @@ body::before {
   box-shadow: 0 0 10px 1px var(--glow-primario);
 }
 .percorso-nodo-fatto {
-  box-shadow: 0 0 14px -2px var(--glow-primario);
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--brand-fire-ember) 72%, var(--alpha-bordeaux-light)), var(--alpha-bordeaux));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    0 0 14px -2px var(--glow-brace);
 }
 .percorso-nodo-attuale {
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--primary) 18%, transparent);
+  background-image: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--brand-fire-flame) 62%, var(--brand-fire-deep)), var(--brand-fire-deep));
+  box-shadow:
+    inset 0 0 0 1.5px var(--brand-fire-flame),
+    inset 0 1px 0 rgb(255 255 255 / 0.5);
 }
 .percorso-respiro {
   opacity: 0.8;
@@ -461,13 +678,9 @@ body::before {
     transparent 68%
   );
 }
-.percorso-nodo-attuale [data-anim="razzo"] {
-  color: var(--brand-fire-flame);
+[data-stato="attuale"] [data-anim="razzo"] {
+  color: var(--brand-fire-core);
   filter: drop-shadow(0 0 6px var(--glow-fuoco));
-}
-.light .percorso-nodo-attuale [data-anim="razzo"] {
-  /* the flame is too pale on the cream card: the ember, darker, keeps 3:1 */
-  color: color-mix(in srgb, var(--brand-fire-ember) 70%, var(--brand-fire-deep));
 }
 @keyframes percorso-linea {
   from {
@@ -763,29 +976,29 @@ input::-webkit-datetime-edit-minute-field:focus {
 }
 
 /* The questionnaire of the client's area (1.82.0): one question at a time, a screen takes the
-   place of the one before sliding up (forwards) or down (backwards) with a fade. Transform
-   and opacity only, vertical, 320 ms; no fill forwards. Only where motion is welcome: the
+   place of the one before tilting up from below (forwards) or down from above (backwards) with a
+   fade. Transform and opacity only, 420 ms; no fill forwards. Only where motion is welcome: the
    screens simply change otherwise (the reduced-motion rule below covers the rest). */
 @keyframes qz-avanti {
   from {
     opacity: 0;
-    transform: translate3d(0, 1.5rem, 0);
+    transform: perspective(60rem) translate3d(0, 2.25rem, -4rem) rotateX(-9deg);
   }
 }
 
 @keyframes qz-indietro {
   from {
     opacity: 0;
-    transform: translate3d(0, -1.5rem, 0);
+    transform: perspective(60rem) translate3d(0, -2.25rem, -4rem) rotateX(9deg);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .qz-avanti {
-    animation: qz-avanti 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation: qz-avanti 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
   .qz-indietro {
-    animation: qz-indietro 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation: qz-indietro 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
 }
 

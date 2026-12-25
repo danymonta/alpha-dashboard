@@ -1,19 +1,22 @@
 import type { ReactNode } from 'react'
 
 import { LogoFuoco } from '@/components/brand/logo-fuoco'
+import { SfondoBraci } from '@/components/brand/sfondo-braci'
 import { TemaCliente } from '@/components/percorso/tema-cliente'
 import { VetroLiquido } from '@/components/vetro/vetro-liquido'
 
 /**
  * The frame of the client's doors (release B1a): the personal link, the registration,
  * /entra. The brand's entrance: the logo on its stage with a still glow behind it, one
- * card of liquid glass (frosted outside Chromium); no animation, no external resource,
+ * card of liquid glass, the embers of the login rising behind it (1.98.0); no external resource,
  * no query from the browser: these pages live under the Content-Security-Policy with a
  * nonce (lib/auth/proxy-regole.ts). Italian only (lang="it").
  */
 export function CorniceAccesso({ titolo, sotto, children }: { titolo?: string; sotto?: string; children: ReactNode }) {
   return (
     <main lang="it" className="relative flex min-h-dvh flex-col items-center justify-center overflow-x-clip px-4 py-10">
+      {/* the embers of the login (three.js, after the first paint, never with «Riduci movimento») */}
+      <SfondoBraci />
       <div className="absolute top-2 right-2">
         <TemaCliente />
       </div>
@@ -30,11 +33,11 @@ export function CorniceAccesso({ titolo, sotto, children }: { titolo?: string; s
         </div>
         <VetroLiquido
           as="section"
-          raggio={22}
+          raggio={28}
           sfocatura={4}
           piega={0.6}
           aria-labelledby="titolo-accesso"
-          className="space-y-5 rounded-[22px] p-5 sm:p-6"
+          className="space-y-5 rounded-[28px] p-5 sm:p-6"
         >
           {/* without a title the children draw the heading (h1#titolo-accesso): the registration, one per step */}
           {titolo ? (

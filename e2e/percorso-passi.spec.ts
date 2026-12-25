@@ -131,7 +131,7 @@ test('benvenuto col video visto, regole e consenso, poi il questionario: a 390 p
   await expect(page.getByRole('heading', { level: 1, name: 'I tuoi consensi' })).toBeVisible()
   await expect(page.locator('[data-consenso="salute"]')).toContainText('Dato il')
 
-  // 390 px: the page never scrolls sideways, the timeline scrolls inside its frame
+  // 390 px: the page never scrolls sideways, the seven stages are all in view
   for (const percorso of ['/percorso', '/percorso/consensi']) {
     await page.goto(percorso)
     const misure = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth])

@@ -44,7 +44,7 @@ export function BloccoCliente({
       )
     case 'avviso':
       return (
-        <aside className="flex gap-3 rounded-xl border border-primary/30 bg-primary/10 p-4" data-blocco="avviso">
+        <aside className="carta-app flex gap-3 bg-primary/12 p-4" data-blocco="avviso">
           <Info className="mt-0.5 size-5 shrink-0 text-rosso-testo" aria-hidden="true" />
           <div className="min-w-0 space-y-1">
             {blocco.titolo ? <p className="font-semibold">{blocco.titolo}</p> : null}
@@ -71,7 +71,7 @@ export function BloccoCliente({
     case 'regola':
     case 'voce':
       return (
-        <div className="flex gap-3 rounded-xl bg-muted/40 p-3" data-blocco={blocco.tipo}>
+        <div className="carta-app flex gap-3 p-3.5" data-blocco={blocco.tipo}>
           <CircleCheck
             className={modo === 'anteprima' ? 'mt-0.5 size-5 shrink-0 text-muted-foreground' : 'mt-0.5 size-5 shrink-0 text-status-ok'}
             aria-hidden="true"
@@ -88,7 +88,7 @@ export function BloccoCliente({
           href={blocco.url}
           target="_blank"
           rel="noreferrer noopener"
-          className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm font-medium transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+          className="carta-app premi-app flex min-h-[3.25rem] items-center justify-between gap-3 px-4 py-3 text-[0.95rem] font-medium hover:bg-foreground/8 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
           data-blocco="pulsante"
         >
           <span className="min-w-0 break-words">{blocco.titolo}</span>

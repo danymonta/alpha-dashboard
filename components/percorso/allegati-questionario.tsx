@@ -216,7 +216,7 @@ export function AllegatiDomanda({
   }
 
   return (
-    <div className="space-y-2.5 rounded-xl border border-dashed border-border/80 bg-muted/20 p-3.5" data-allegati={allegato.campo}>
+    <div className="space-y-2.5 rounded-[1.125rem] border border-dashed border-foreground/20 bg-foreground/[0.03] p-3.5" data-allegati={allegato.campo}>
       <div className="space-y-0.5">
         <p className="flex items-center gap-1.5 text-sm font-medium" id={`${id}-titolo`}>
           <Paperclip className="size-4 text-muted-foreground" aria-hidden="true" />
@@ -298,7 +298,7 @@ export function AllegatiDomanda({
             aria-disabled={occupato ? true : undefined}
             aria-describedby={`${id}-ammessi`}
             className={cn(
-              'flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-border bg-background/70 px-4 text-sm font-medium transition-colors sm:w-auto',
+              'flex min-h-11 w-full items-center justify-center gap-2 carta-app premi-app px-4 text-sm font-medium transition-colors sm:w-auto',
               'hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none motion-reduce:transition-none',
               occupato && 'cursor-progress opacity-70',
             )}

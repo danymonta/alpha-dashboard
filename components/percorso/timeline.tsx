@@ -15,7 +15,7 @@ const SUGGERIMENTO_MS = 4000
 /** The check of a completed stage, drawn by its own path so the motion can draw it (pathLength 1). */
 function Spunta() {
   return (
-    <svg viewBox="0 0 24 24" className="size-5" fill="none" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className="relative size-4" fill="none" aria-hidden="true">
       <path
         data-anim="spunta"
         d="M20 6 9 17l-5-5"
@@ -47,6 +47,7 @@ export function Timeline({
   nodi,
   frazioni,
   selezionato,
+  mostrata = selezionato,
   onSeleziona,
 }: {
   nodi: readonly NodoPercorso[]
@@ -54,46 +55,19 @@ export function Timeline({
   frazioni: readonly number[]
   /** The stage whose panel is open: the current one, or a completed one read again. */
   selezionato: string | null
+  /** The stage the panel is about, named under the line on the phone. */
+  mostrata?: string | null
   onSeleziona: (chiave: string) => void
 }) {
   const cornice = useRef<HTMLDivElement | null>(null)
   const bottoni = useRef<(HTMLButtonElement | null)[]>([])
   const [suggerimento, setSuggerimento] = useState<{ chiave: string; testo: string } | null>(null)
-  // on the phone the frame scrolls: a fade on the side where stages are hidden says the line goes on
-  const [nascosti, setNascosti] = useState({ prima: false, dopo: false })
-  useEffect(() => {
-    const el = cornice.current
-    if (!el) return
-    const misura = () => {
-      const fine = el.scrollWidth - el.clientWidth
-      setNascosti({ prima: el.scrollLeft > 4, dopo: fine - el.scrollLeft > 4 })
-    }
-    misura()
-    el.addEventListener('scroll', misura, { passive: true })
-    window.addEventListener('resize', misura)
-    return () => {
-      el.removeEventListener('scroll', misura)
-      window.removeEventListener('resize', misura)
-    }
-  }, [])
-
-  // the current stage in the middle of its frame (only the frame scrolls, never the page)
+  // the opening (stages in sequence, the line that draws itself) plays once the page is in the browser
+  // (globals.css, data-pronta): the seven stages are always all in view, nothing to centre
   const attuale = nodi.findIndex((n) => n.stato === 'attuale')
   useEffect(() => {
-    const el = cornice.current
-    // every stage done (the path started): the rocket in view
-    const tutti = nodi.length > 0 && nodi.every((n) => n.stato === 'completato')
-    const bottone = bottoni.current[attuale >= 0 ? attuale : tutti ? nodi.length - 1 : 0]
-    const voce = bottone?.closest('li')
-    if (!el) return
-    if (voce && el.scrollWidth > el.clientWidth) {
-      el.scrollLeft = voce.offsetLeft - (el.clientWidth - voce.clientWidth) / 2
-      el.dispatchEvent(new Event('scroll'))
-    }
-    // the opening (stages in sequence, the line that draws itself) plays only now, on the stages in view:
-    // never on the first stages of the server's HTML and then a jump sideways (globals.css, data-pronta)
-    el.dataset.pronta = '1'
-  }, [attuale, nodi])
+    if (cornice.current) cornice.current.dataset.pronta = '1'
+  }, [])
 
   useEffect(() => {
     if (!suggerimento) return
@@ -102,6 +76,10 @@ export function Timeline({
   }, [suggerimento])
 
   const tempi = tempiLinea(nodi)
+  const inVista =
+    nodi.find((n) => n.chiave === mostrata) ??
+    (attuale >= 0 ? nodi[attuale] : [...nodi].reverse().find((n) => n.stato === 'completato')) ??
+    nodi[0]
 
   function frecce(evento: KeyboardEvent<HTMLButtonElement>, indice: number) {
     let prossimo = -1
@@ -131,23 +109,12 @@ export function Timeline({
   }
 
   return (
-    <nav aria-label={T.timeline} className="space-y-2" data-testid="timeline">
+    <nav aria-label={T.timeline} className="vetro-lente relative rounded-[1.375rem] px-1 pt-1.5 pb-2.5 sm:px-3 sm:pt-3" data-testid="timeline">
       <div
         ref={cornice}
         data-timeline=""
-        data-nascosti={[nascosti.prima ? 'prima' : '', nascosti.dopo ? 'dopo' : ''].join(' ').trim() || undefined}
-        className={cn(
-          '-mx-4 -mt-4 snap-x snap-mandatory overflow-x-auto px-4 pt-6 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-          nascosti.prima && nascosti.dopo
-            ? '[mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]'
-            : nascosti.dopo
-              ? '[mask-image:linear-gradient(to_right,black_85%,transparent)]'
-              : nascosti.prima
-                ? '[mask-image:linear-gradient(to_right,transparent,black_15%)]'
-                : null,
-        )}
       >
-        <ol className="flex w-max sm:grid sm:w-full sm:grid-cols-7">
+        <ol className="grid w-full grid-cols-7">
           {nodi.map((nodo, i) => {
             const precedente = i > 0 ? nodi[i - 1]!.chiave : null
             const ultimo = i === nodi.length - 1
@@ -159,7 +126,7 @@ export function Timeline({
             return (
               <li
                 key={nodo.chiave}
-                className="percorso-nodo-entra relative flex w-[5.75rem] shrink-0 snap-center flex-col items-center gap-2 text-center sm:w-auto"
+                className="percorso-nodo-entra relative flex min-w-0 flex-col items-center text-center sm:gap-2"
                 style={{ '--ritardo-nodo': `${ritardoNodo(i)}ms` } as CSSProperties}
                 data-nodo={nodo.chiave}
                 data-stato={nodo.stato}
@@ -168,10 +135,10 @@ export function Timeline({
                 {!ultimo ? (
                   <span
                     aria-hidden="true"
-                    className="absolute top-[1.375rem] left-[calc(50%+1.625rem)] h-0.5 w-[calc(100%-3.25rem)] -translate-y-1/2"
+                    className="absolute top-[1.375rem] left-[calc(50%+1.125rem)] h-0.5 w-[calc(100%-2.25rem)] -translate-y-1/2"
                   >
                     {!completato ? (
-                      <span className="absolute inset-0 border-t-2 border-dashed border-border" />
+                      <span className="absolute inset-0 rounded-full bg-foreground/20" />
                     ) : null}
                     <span
                       data-anim="riempimento"
@@ -215,16 +182,25 @@ export function Timeline({
                     onSeleziona(nodo.chiave)
                   }}
                   className={cn(
-                    'relative z-10 flex size-11 items-center justify-center rounded-full transition-colors focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none motion-reduce:transition-none',
-                    completato && 'percorso-nodo-fatto bg-primary text-primary-foreground',
-                    nodo.stato === 'attuale' && 'percorso-nodo-attuale border-2 border-primary bg-card text-foreground',
-                    futuro && 'border border-border bg-card text-muted-foreground',
-                    aperto && completato && 'ring-2 ring-foreground/70 ring-offset-2 ring-offset-background',
+                    'relative z-10 flex size-11 items-center justify-center rounded-full text-foreground focus-visible:ring-3 focus-visible:ring-foreground/60 focus-visible:outline-none',
+                    completato && 'text-primary-foreground',
+                    futuro && 'text-foreground/55',
                   )}
                 >
+                  {/* the disc is smaller than the 44 px target, so seven stages fit a phone */}
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'absolute inset-1.5 rounded-full transition-colors motion-reduce:transition-none',
+                      completato && 'percorso-nodo-fatto',
+                      nodo.stato === 'attuale' && 'percorso-nodo-attuale',
+                      futuro && 'bg-foreground/10 ring-1 ring-foreground/15 ring-inset',
+                      aperto && completato && 'outline-2 outline-offset-2 outline-foreground/80',
+                    )}
+                  />
                   {/* the light of the current stage: still here, breathing once the motion has arrived */}
                   {nodo.stato === 'attuale' ? (
-                    <span data-anim="respiro" aria-hidden="true" className="percorso-respiro pointer-events-none absolute -inset-1 rounded-full" />
+                    <span data-anim="respiro" aria-hidden="true" className="percorso-respiro pointer-events-none absolute inset-1 rounded-full" />
                   ) : null}
                   {/* a flash of light when the stage is completed; invisible until then */}
                   {!futuro ? (
@@ -232,29 +208,24 @@ export function Timeline({
                   ) : null}
                   {ultimo ? (
                     <span data-anim="razzo" className="relative inline-flex">
-                      <Rocket className={cn('size-5', futuro && 'size-4')} aria-hidden="true" />
+                      <Rocket className="size-4" aria-hidden="true" />
                     </span>
                   ) : completato ? (
                     <Spunta />
                   ) : futuro ? (
-                    <Lock className="size-4" aria-hidden="true" />
+                    <Lock className="relative size-3.5" aria-hidden="true" />
                   ) : (
-                    <span data-anim="anello" className="relative size-3 rounded-full bg-primary" aria-hidden="true" />
+                    <span data-anim="anello" className="relative size-2.5 rounded-full bg-[var(--brand-fire-core)]" aria-hidden="true" />
                   )}
                   {/* the lock that opens when the stage is unlocked: hidden, played over the ring */}
                   {nodo.stato === 'attuale' ? (
                     <span
                       data-anim="lucchetto"
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-full bg-card text-muted-foreground opacity-0"
+                      className="pointer-events-none absolute inset-1.5 flex items-center justify-center rounded-full bg-card text-muted-foreground opacity-0"
                     >
                       <Lock data-anim="lucchetto-chiuso" className="absolute size-4" />
                       <LockOpen data-anim="lucchetto-aperto" className="absolute size-4 opacity-0" />
-                    </span>
-                  ) : null}
-                  {ultimo && futuro ? (
-                    <span className="absolute -right-0.5 -bottom-0.5 flex size-4 items-center justify-center rounded-full border border-border bg-card">
-                      <Lock className="size-2.5" aria-hidden="true" />
                     </span>
                   ) : null}
                 </button>
@@ -262,31 +233,27 @@ export function Timeline({
                   aria-hidden="true"
                   className={cn(
                     // two lines at most, always the height of two: the state chips of the 7 stages stay on one line
-                    'line-clamp-2 min-h-[2.5em] px-1 text-xs leading-tight',
-                    nodo.stato === 'attuale' ? 'font-semibold text-foreground' : futuro ? 'text-muted-foreground' : 'text-foreground/85',
+                    'line-clamp-2 min-h-[2.5em] px-1 text-xs leading-tight max-sm:hidden',
+                    nodo.stato === 'attuale' ? 'font-semibold text-foreground' : futuro ? 'text-foreground/65' : 'text-foreground/85',
                   )}
                 >
                   {etichettaNodo(nodo.chiave)}
-                </span>
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'rounded-full px-2 py-0.5 text-[0.6875rem] leading-none',
-                    nodo.stato === 'attuale'
-                      ? 'bg-primary text-primary-foreground'
-                      : nodo.stato === 'completato'
-                        ? 'text-status-ok'
-                        : 'text-muted-foreground',
-                  )}
-                >
-                  {nodo.stato === 'attuale' ? T.tappaAttuale : T.statoNodo[nodo.stato]}
                 </span>
               </li>
             )
           })}
         </ol>
       </div>
-      <p aria-live="polite" className="text-center text-sm text-muted-foreground" data-testid="timeline-suggerimento">
+      {/* one line under the seven: where the client is, or what a locked stage waits for */}
+      <div className="grid min-h-5 place-items-center text-center text-[0.8125rem] leading-5">
+        {!suggerimento && inVista ? (
+          <p className="truncate px-2 sm:hidden" aria-hidden="true">
+            <span className="text-foreground/70">{T.tappa(nodi.indexOf(inVista) + 1, nodi.length)}</span>
+            <span className="px-1.5 text-foreground/40">·</span>
+            <span className="font-semibold">{etichettaNodo(inVista.chiave)}</span>
+          </p>
+        ) : null}
+      <p aria-live="polite" className={cn('text-foreground/85', !suggerimento && 'sr-only')} data-testid="timeline-suggerimento">
         {suggerimento ? (
           <span className="inline-flex items-center gap-1.5">
             <Lock className="size-3.5" aria-hidden="true" />
@@ -294,6 +261,7 @@ export function Timeline({
           </span>
         ) : null}
       </p>
+      </div>
     </nav>
   )
 }

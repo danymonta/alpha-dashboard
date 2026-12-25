@@ -599,11 +599,11 @@ export function Questionario({
         aria-valuemax={N}
         aria-valuenow={valoreProgresso}
         aria-valuetext={domanda ? T.indicatore(pos + 1, N) : pos >= N ? T.fine.titolo : TESTI_PERCORSO.marchio}
-        className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-muted"
+        className="mt-1 h-2 w-full overflow-hidden rounded-full bg-foreground/10"
         data-testid="progresso"
       >
         <div
-          className="glow-primario h-full w-full origin-left rounded-full bg-primary transition-transform duration-500 ease-out motion-reduce:transition-none"
+          className="percorso-linea h-full w-full origin-left rounded-full transition-transform duration-500 ease-out motion-reduce:transition-none"
           style={{ transform: `scaleX(${valoreProgresso / N})` }}
         />
       </div>
@@ -628,7 +628,7 @@ export function Questionario({
             <button
               type="button"
               onClick={() => avanti()}
-              className="glow-primario flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-primary px-8 text-lg font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none motion-reduce:transition-none sm:w-auto sm:min-w-52"
+              className="bottone-app flex h-14 w-full items-center justify-center gap-2 rounded-[1.125rem] px-8 text-lg font-semibold focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:w-auto sm:min-w-52"
               data-testid="inizia"
             >
               {haIniziato ? T.riprendiBreve : T.inizia}
@@ -709,7 +709,7 @@ export function Questionario({
                         type="button"
                         onClick={() => vaiAMancante(chiave)}
                         data-testid={`mancante-${chiave}`}
-                        className="flex min-h-14 w-full items-start gap-3 rounded-xl border border-status-critical/40 bg-status-critical/8 px-4 py-3 text-left transition-colors hover:bg-status-critical/14 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none motion-reduce:transition-none"
+                        className="flex min-h-14 w-full items-start gap-3 premi-app rounded-[1.125rem] bg-status-critical/8 ring-1 ring-status-critical/40 ring-inset px-4 py-3 text-left transition-colors hover:bg-status-critical/14 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none motion-reduce:transition-none"
                       >
                         <TriangleAlert className="mt-0.5 size-4 shrink-0 text-status-critical" aria-hidden="true" />
                         <span className="min-w-0 flex-1 text-[0.95rem] leading-snug">
@@ -734,13 +734,13 @@ export function Questionario({
       </div>
 
       {pos !== INTRO ? (
-        <div className="sticky bottom-0 z-10 -mx-4 border-t border-border/70 bg-background/92 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm">
-          <div className="mx-auto flex max-w-xl items-center gap-3">
+        <div className="barra-domande vetro-lente sticky z-10 -mx-2 rounded-[1.5rem] p-1.5 sm:mx-auto sm:w-full sm:max-w-xl">
+          <div className="flex items-center gap-1.5 sm:gap-3">
             {pos > 0 ? (
               <button
                 type="button"
                 onClick={() => (pos >= N ? vai(N - 1) : indietro())}
-                className="flex h-14 min-w-14 items-center justify-center gap-2 rounded-xl px-4 text-base font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none motion-reduce:transition-none"
+                className="premi-app flex h-[3.25rem] min-w-14 items-center justify-center gap-2 rounded-[1.125rem] px-4 text-base font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none motion-reduce:transition-none"
                 data-testid="indietro"
               >
                 <ArrowLeft className="size-5" aria-hidden="true" />
@@ -752,7 +752,7 @@ export function Questionario({
                 <button
                   type="button"
                   onClick={() => avanti()}
-                  className="glow-primario flex h-14 min-w-32 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-lg font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none motion-reduce:transition-none sm:flex-none sm:px-10"
+                  className="bottone-app flex h-[3.25rem] min-w-32 flex-1 items-center justify-center gap-2 rounded-[1.125rem] px-6 text-lg font-semibold focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:h-14 sm:flex-none sm:px-10"
                   data-testid="avanti"
                 >
                   {T.ok}
@@ -764,7 +764,7 @@ export function Questionario({
               <button
                 type="button"
                 onClick={() => vaiAMancante(daRispondere[0]!)}
-                className="glow-primario flex h-14 min-w-32 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none motion-reduce:transition-none sm:flex-none"
+                className="bottone-app flex h-[3.25rem] min-w-32 flex-1 items-center justify-center gap-2 rounded-[1.125rem] px-6 text-base font-semibold focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:h-14 sm:flex-none"
                 data-testid="vai-prima-mancante"
               >
                 {T.fine.rispondi}
@@ -775,7 +775,7 @@ export function Questionario({
                 type="button"
                 onClick={() => void invia()}
                 aria-disabled={invio ? true : undefined}
-                className="glow-primario flex h-14 min-w-32 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-lg font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none motion-reduce:transition-none sm:flex-none sm:px-10"
+                className="bottone-app flex h-[3.25rem] min-w-32 flex-1 items-center justify-center gap-2 rounded-[1.125rem] px-6 text-lg font-semibold focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:h-14 sm:flex-none sm:px-10"
                 data-testid="invia-questionario"
               >
                 {invio ? (

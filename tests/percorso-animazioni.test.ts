@@ -10,6 +10,7 @@ import {
   frazioneNodo,
   leggiVisto,
   pianoAnimazioni,
+  posizioneSalita,
   ritardoNodo,
   scriviVisto,
   tempiLinea,
@@ -196,5 +197,25 @@ describe('dove sta motion', () => {
     // the opening never keeps its last frame: motion can move the same element afterwards
     expect(blocco.slice(0, 400)).not.toMatch(/forwards|both/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*animation-duration: 0\.01ms !important/)
+  })
+})
+
+describe('la posizione sulla salita', () => {
+  const nodi = (...stati: ('completato' | 'attuale' | 'futuro')[]) => stati.map((stato) => ({ stato }))
+
+  it('sta sulla tappa attuale, più quanto è già fatto lì dentro', () => {
+    expect(posizioneSalita(nodi('attuale', 'futuro', 'futuro'), [0, 0, 0])).toBe(0)
+    expect(posizioneSalita(nodi('completato', 'attuale', 'futuro'), [1, 0.5, 0])).toBe(1.5)
+  })
+
+  it('tra una tappa e l’altra sta sull’ultima completata, alla fine in vetta', () => {
+    expect(posizioneSalita(nodi('completato', 'futuro', 'futuro'), [1, 0, 0])).toBe(0)
+    expect(posizioneSalita(nodi('completato', 'completato', 'completato'), [1, 1, 1])).toBe(2)
+  })
+
+  it('non esce mai dal sentiero', () => {
+    expect(posizioneSalita([], [])).toBeLessThanOrEqual(0)
+    expect(posizioneSalita(nodi('completato', 'attuale'), [1, 0.9])).toBe(1)
+    expect(posizioneSalita(nodi('futuro', 'futuro'), [0, 0])).toBe(0)
   })
 })

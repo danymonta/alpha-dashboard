@@ -86,6 +86,36 @@ export const ETICHETTA_PUBBLICO: Record<Pubblico, string> = {
 /** Newest first. A new deploy goes on top. */
 export const VERSIONI: readonly Versione[] = [
   {
+    versione: '1.98.0',
+    data: '2026-12-25',
+    titolo: 'L’onboarding dei clienti diventa un’app, con la salita in 3D',
+    riassunto:
+      'Il cliente vede la sua salita in 3D: una montagna con le sette tappe, la sua fiamma che avanza e il razzo in vetta. Sul telefono le sezioni stanno in una barra di vetro in basso e il pulsante del passo è sempre a portata di pollice.',
+    intestazionePer: ['admin'],
+    novita: [
+      {
+        per: ['admin'],
+        testo:
+          'In cima al percorso del cliente c’è la montagna in 3D: il sentiero si accende man mano che completa le tappe, si gira con un dito, e i giorni che mancano stanno lì accanto. Le sette tappe si vedono tutte insieme, senza scorrere di lato.',
+      },
+      {
+        per: ['admin'],
+        testo:
+          'Sul telefono Percorso, Home, Aula, Call, Regole e Community stanno in una barra di vetro in basso, come in un’app, e si passa dall’una all’altra all’istante. Sul computer la barra resta in alto.',
+      },
+      {
+        per: ['admin'],
+        testo:
+          'Il pulsante del passo resta sempre in vista sopra la barra, con scritto cosa manca. Nella settimana test si apre un compito alla volta, con «Come si fa».',
+      },
+      {
+        per: ['admin'],
+        testo:
+          'Questionario, consensi, link personale e ingresso dei clienti hanno lo stesso stile, con le braci del login dietro. Quando il cliente torna nell’app dopo un po’, la pagina si aggiorna da sola. Lo provi da Onboarding › «Prova il percorso».',
+      },
+    ],
+  },
+  {
     versione: '1.97.0',
     data: '2026-12-22',
     titolo: 'La classifica degli allievi nel tuo menu',
