@@ -53,7 +53,7 @@ function conNome(t: string | null, nome: string): string | null {
 
 function Scheda({ className, children, testId }: { className?: string; children: React.ReactNode; testId?: string }) {
   return (
-    <section className={cn('vetro campo-entra space-y-3 rounded-2xl p-5', className)} data-testid={testId}>
+    <section className={cn('pannello-app campo-entra space-y-3 rounded-[1.375rem] p-5', className)} data-testid={testId}>
       {children}
     </section>
   )
@@ -160,7 +160,7 @@ export function SchedaHome({ campo }: { campo: CampoBase }) {
 /** One check-up as the client reads it: the day, the topic, the recap, the tasks, Fathom. */
 export function CardCheckup({ checkup, children }: { checkup: CheckupCliente; children?: React.ReactNode }) {
   return (
-    <article className="vetro campo-entra space-y-4 rounded-2xl p-5" data-testid="checkup" data-checkup={checkup.id}>
+    <article className="pannello-app campo-entra space-y-4 rounded-[1.375rem] p-5" data-testid="checkup" data-checkup={checkup.id}>
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0 space-y-1">
           <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
@@ -206,7 +206,7 @@ export function CardCheckup({ checkup, children }: { checkup: CheckupCliente; ch
 export function SchedaCall({ campo }: { campo: CampoBase }) {
   if (campo.checkup.length === 0) {
     return (
-      <p className="vetro flex items-start gap-3 rounded-2xl p-6 text-muted-foreground" data-testid="call-vuote">
+      <p className="pannello-app flex items-start gap-3 rounded-[1.375rem] p-6 text-muted-foreground" data-testid="call-vuote">
         <CalendarDays className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
         {T.callVuote}
       </p>
@@ -224,7 +224,7 @@ export function SchedaCall({ campo }: { campo: CampoBase }) {
 export function SchedaRegole({ campo }: { campo: CampoBase }) {
   const tutte: BloccoPercorso[] = [...campo.regolePercorso, ...campo.regole]
   if (tutte.length === 0) {
-    return <p className="vetro rounded-2xl p-6 text-muted-foreground">{T.regoleVuote}</p>
+    return <p className="pannello-app rounded-[1.375rem] p-6 text-muted-foreground">{T.regoleVuote}</p>
   }
   return (
     <div className="space-y-4" data-testid="scheda-regole">

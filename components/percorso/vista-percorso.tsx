@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimazioniDopoIlDisegno } from '@/components/percorso/animazioni/carica'
 import { useBackendPercorso } from '@/components/percorso/backend-percorso'
 import { ListaBlocchi } from '@/components/percorso/blocchi'
+import { MontagnaPercorso } from '@/components/percorso/montagna/montagna-percorso'
 import { PassoBenvenuto, PassoQuestionario, PassoRegole } from '@/components/percorso/passi'
 import {
   CardCall,
@@ -22,9 +23,8 @@ import {
 import { TeamCliente } from '@/components/percorso/team-cliente'
 import { Timeline } from '@/components/percorso/timeline'
 import { Button } from '@/components/ui/button'
-import { VetroLiquido } from '@/components/vetro/vetro-liquido'
 import { nomeGiorno, oggiRoma } from '@/lib/date'
-import { frazioneNodo } from '@/lib/percorso/animazioni'
+import { frazioneNodo, posizioneSalita } from '@/lib/percorso/animazioni'
 import { formatData } from '@/lib/format'
 import type { ConsegnaCliente, NodoPercorso, PassoPercorso, Percorso } from '@/lib/percorso/letture'
 import { etichettaNodo, primoPassoDelCliente } from '@/lib/percorso/nodi'
@@ -36,10 +36,21 @@ function giornoDi(istante: string | null): string | null {
 }
 
 /**
- * The top of the page: the greeting and the estimate from the SQL, with the one gold of
- * the screen on the days (glow, still). «Ci siamo quasi» when the day is past.
+ * The top of the page (1.98.0): the climb in 3D (components/percorso/montagna/), over it the
+ * greeting, the estimate from the SQL with the one gold of the screen on the days, and at its foot
+ * the seven stages. Dark in both themes, as every brand moment. «Ci siamo quasi» when the day is past.
  */
-function Intestazione({ percorso, inAttesa }: { percorso: Percorso; inAttesa: boolean }) {
+function Salita({
+  percorso,
+  inAttesa,
+  posizione,
+  children,
+}: {
+  percorso: Percorso
+  inAttesa: boolean
+  posizione: number
+  children: React.ReactNode
+}) {
   // after the launch the panel says it (its title is the one gold of the screen)
   const stima = percorso.lanciato ? null : percorso.stima
   // waiting for the team, the panel says there is nothing to do now: the top never says «things to do»
@@ -47,43 +58,51 @@ function Intestazione({ percorso, inAttesa }: { percorso: Percorso; inAttesa: bo
   // the programme delivered: the start is the moment the client has watched it
   const quasi = !stima || stima.quasi || stima.giorni <= 0 || stima.base === 'iniziato'
   return (
-    <header className="space-y-3 pt-4 sm:pt-8">
-      <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">{T.marchio}</p>
-      <h1 className="font-heading text-3xl font-semibold tracking-tight sm:text-4xl">{T.saluto(percorso.nome)}</h1>
-      {stima ? (
-        <div className="space-y-2" data-testid="stima">
-          {quasi ? (
-            <p className="text-lg">
-              <span className="num glow-oro font-semibold text-gold">{T.quasi}</span>{' '}
-              <span className="text-muted-foreground">{T.quasiSotto}</span>
-            </p>
-          ) : (
-            <p className="text-lg leading-snug">
-              {T.giorniPrima}{' '}
-              {/* the one number that moves: it rolls when the estimate changes (./animazioni) */}
-              <span className="num glow-oro text-3xl font-semibold whitespace-nowrap text-gold sm:text-4xl">
-                <span data-anim="giorni">{stima.giorni}</span> {T.parolaGiorni(stima.giorni)}
-              </span>{' '}
-              {T.giorniDopo}
-            </p>
-          )}
-          <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-muted-foreground">
-            {cose ? (
-              <li className="flex items-center gap-1.5">
-                <ListChecks className="size-4" aria-hidden="true" />
-                {cose}
-              </li>
-            ) : null}
-            {stima.data && !quasi ? (
-              <li className="flex items-center gap-1.5">
-                <CalendarDays className="size-4" aria-hidden="true" />
-                {T.inizioStimato(`${nomeGiorno(stima.data)} ${formatData(stima.data)}`)}
-              </li>
-            ) : null}
-          </ul>
-        </div>
-      ) : null}
-    </header>
+    <section
+      aria-label={T.titolo}
+      className="palco-salita relative isolate -mx-1.5 flex min-h-[clamp(21.5rem,52svh,27rem)] flex-col justify-between overflow-clip rounded-[1.75rem] sm:mx-0 sm:min-h-[26rem]"
+    >
+      <MontagnaPercorso posizione={posizione} lanciato={percorso.lanciato} />
+      <div aria-hidden="true" className="velo-salita pointer-events-none absolute inset-0" />
+      {/* the words never catch the finger that turns the mountain */}
+      <header className="pointer-events-none relative space-y-3 p-5 sm:p-8">
+        <h1 className="font-heading text-[1.75rem] leading-tight font-semibold tracking-tight sm:text-4xl">{T.saluto(percorso.nome)}</h1>
+        {stima ? (
+          <div className="space-y-2.5" data-testid="stima">
+            {quasi ? (
+              <p className="max-w-[12.5rem] text-[0.95rem] leading-snug">
+                <span className="num glow-oro block pb-1 text-[1.65rem] leading-tight font-bold text-gold sm:text-4xl">{T.quasi}</span>{' '}
+                <span className="text-foreground/80">{T.quasiSotto}</span>
+              </p>
+            ) : (
+              <p className="max-w-[13rem] text-[0.95rem] leading-snug text-foreground/85">
+                {T.giorniPrima}{' '}
+                {/* the one number that moves: it rolls when the estimate changes (./animazioni) */}
+                <span className="num glow-oro block text-[2.75rem] leading-[1.05] font-bold tracking-tight whitespace-nowrap text-gold sm:text-6xl">
+                  <span data-anim="giorni">{stima.giorni}</span> {T.parolaGiorni(stima.giorni)}
+                </span>{' '}
+                {T.giorniDopo}
+              </p>
+            )}
+            <ul className="space-y-1 text-[0.8125rem] text-foreground/75">
+              {cose ? (
+                <li className="flex items-center gap-1.5">
+                  <ListChecks className="size-4" aria-hidden="true" />
+                  {cose}
+                </li>
+              ) : null}
+              {stima.data && !quasi ? (
+                <li className="flex items-center gap-1.5">
+                  <CalendarDays className="size-4" aria-hidden="true" />
+                  {T.inizioStimato(formatData(stima.data))}
+                </li>
+              ) : null}
+            </ul>
+          </div>
+        ) : null}
+      </header>
+      <div className="relative m-2 sm:m-3">{children}</div>
+    </section>
   )
 }
 
@@ -186,10 +205,15 @@ export function VistaPercorso({ percorso }: { percorso: Percorso }) {
     completati.length > 0 ? (
       <nav aria-label={etichetta} className="space-y-2">
         <p className="text-sm font-medium">{etichetta}</p>
-        <ul className="flex flex-wrap gap-2">
+        <ul className="grid gap-2 sm:flex sm:flex-wrap">
           {completati.map((n) => (
             <li key={n.chiave}>
-              <Button type="button" variant="outline" className="h-11 gap-2" onClick={() => setRiletto(n.chiave)}>
+              <Button
+                type="button"
+                variant="ghost"
+                className="carta-app premi-app h-12 w-full justify-start gap-2.5 px-4 hover:bg-foreground/8 sm:w-auto"
+                onClick={() => setRiletto(n.chiave)}
+              >
                 <CircleCheck className="size-4 text-status-ok" aria-hidden="true" />
                 {etichettaNodo(n.chiave, 'lunga')}
               </Button>
@@ -215,7 +239,7 @@ export function VistaPercorso({ percorso }: { percorso: Percorso }) {
           consegne={percorso.consegne}
         />
         <div className="border-t border-border/70 pt-5">
-          <Button type="button" variant="outline" className="h-11" onClick={() => setRiletto(null)}>
+          <Button type="button" variant="ghost" className="carta-app premi-app h-12 px-5 max-sm:w-full hover:bg-foreground/8" onClick={() => setRiletto(null)}>
             {daFare ? T.tornaAlPasso : T.tornaInAttesa}
           </Button>
         </div>
@@ -332,7 +356,7 @@ export function VistaPercorso({ percorso }: { percorso: Percorso }) {
   const giorni = stima && !stima.quasi && stima.giorni > 0 && stima.base !== 'iniziato' ? stima.giorni : null
 
   return (
-    <div ref={radice} className="space-y-6 sm:space-y-8">
+    <div ref={radice} className="space-y-4 sm:space-y-6">
       <AnimazioniDopoIlDisegno
         radice={radice}
         nodi={percorso.nodi}
@@ -342,24 +366,23 @@ export function VistaPercorso({ percorso }: { percorso: Percorso }) {
         lanciato={percorso.lanciato}
         chiaveVisto={chiaveVisto}
       />
-      <Intestazione percorso={percorso} inAttesa={percorso.inAttesa} />
-
+      <Salita percorso={percorso} inAttesa={percorso.inAttesa} posizione={posizioneSalita(percorso.nodi, frazioni)}>
       <Timeline
         nodi={percorso.nodi}
         frazioni={frazioni}
         selezionato={nodoRiletto?.chiave ?? nodoAttuale?.chiave ?? null}
+        mostrata={nodoRiletto?.chiave ?? daFare?.nodo ?? nodoAttuale?.chiave ?? null}
         onSeleziona={(chiave) => {
           const nodo = percorso.nodi.find((n) => n.chiave === chiave)
           setRiletto(nodo?.stato === 'completato' ? chiave : null)
         }}
       />
+      </Salita>
 
-      <VetroLiquido
-        as="section"
-        raggio={20}
-        sfocatura={10}
+      {/* tall and scrolled all the time: a drawn glass, never a backdrop filter, which would cost every frame on a phone */}
+      <section
         aria-labelledby="titolo-pannello"
-        className="vetro space-y-6 rounded-[20px] p-5 sm:p-8"
+        className="pannello-app -mx-1.5 space-y-6 rounded-[1.75rem] p-5 sm:mx-0 sm:p-8"
         data-testid="pannello-passo"
         data-vista={chiaveVista}
       >
@@ -377,7 +400,7 @@ export function VistaPercorso({ percorso }: { percorso: Percorso }) {
         </div>
         {corpo}
         </div>
-      </VetroLiquido>
+      </section>
 
       <footer className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-2 text-sm text-muted-foreground">
         <Link

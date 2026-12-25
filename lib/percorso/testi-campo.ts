@@ -14,6 +14,8 @@ export const TESTI_CAMPO = {
     regole: 'Regole',
     community: 'Community',
   },
+  /** The word under the icon in the bar of a phone, where six sections share the width. */
+  schedaCall: 'Call',
   titoli: {
     home: 'Il tuo campo base',
     aula: 'Aula',

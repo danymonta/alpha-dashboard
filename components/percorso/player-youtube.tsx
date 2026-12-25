@@ -266,7 +266,7 @@ export function PlayerYoutube({
 
   return (
     <div className="space-y-2" data-testid="player-youtube" data-blocco={bloccoId} data-consegna={consegnaId}>
-      <div className="relative aspect-video overflow-hidden rounded-xl bg-black ring-1 ring-border">
+      <div className="relative aspect-video overflow-hidden rounded-[1.125rem] bg-black ring-1 ring-border">
         {src && fase !== 'errore' ? (
           <iframe
             ref={iframe}

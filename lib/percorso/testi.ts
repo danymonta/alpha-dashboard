@@ -330,6 +330,7 @@ export const TESTI_PASSI = {
     hoVisto: 'Ho visto',
   },
   test: {
+    comeSiFa: 'Come si fa',
     titolo: 'Cosa fare questa settimana',
     fatte: (fatte: number, totale: number) => `${fatte} di ${totale} fatte`,
     sotto: 'Quando le hai spuntate tutte, controlliamo e ti prepariamo il programma.',

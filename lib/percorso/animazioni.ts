@@ -55,6 +55,18 @@ export function frazioneNodo(nodo: Pick<NodoPercorso, 'chiave' | 'stato'>, passi
 }
 
 /**
+ * Where the client stands on the climb (components/percorso/montagna/), in stages: the current one
+ * plus how far he is inside it; the last one once everything is done.
+ */
+export function posizioneSalita(nodi: readonly Pick<NodoPercorso, 'stato'>[], frazioni: readonly number[]): number {
+  const attuale = nodi.findIndex((n) => n.stato === 'attuale')
+  if (attuale >= 0) return Math.min(nodi.length - 1, attuale + (frazioni[attuale] ?? 0))
+  // between two stages (the team is at work): on the last one completed
+  const fatti = nodi.filter((n) => n.stato === 'completato').length
+  return Math.max(0, Math.min(nodi.length - 1, fatti - 1))
+}
+
+/**
  * When each segment of the line starts and how long it draws, so the line goes from the
  * left to the current stage in TEMPI.linea, one segment after the other, the last one
  * slowing down (ease-out). Segments after the current stage do not draw.

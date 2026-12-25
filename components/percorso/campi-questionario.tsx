@@ -52,7 +52,7 @@ function descritto(chiave: string, aiuto: boolean, errore: boolean): string | un
   return id || undefined
 }
 
-const CLASSE_INPUT = 'h-14 rounded-xl bg-background/60 px-4 text-lg md:text-lg'
+const CLASSE_INPUT = 'h-14 rounded-[1.125rem] bg-foreground/[0.045] px-4 text-lg md:text-lg'
 
 /** «170» → 170; «61,5» → 61.5; null when it is not a number. */
 function numeroDa(testo: string): number | null {
@@ -162,7 +162,7 @@ export function CampoTesto({ domanda: d, valore, onCambia, errore }: PropsCampo)
         <Textarea
           {...comune}
           rows={3}
-          className="min-h-32 rounded-xl bg-background/60 px-4 py-3.5 text-lg leading-relaxed md:text-lg"
+          className="min-h-32 rounded-[1.125rem] bg-foreground/[0.045] px-4 py-3.5 text-lg leading-relaxed md:text-lg"
           onChange={(e) => onCambia(e.target.value === '' ? null : e.target.value)}
         />
       ) : (
@@ -438,14 +438,14 @@ function Scelta({
   return (
     <label
       className={cn(
-        'relative flex min-h-14 cursor-pointer gap-3 rounded-xl border px-4 py-3 text-[1.05rem] transition-colors motion-reduce:transition-none',
+        'carta-app premi-app relative flex min-h-14 cursor-pointer gap-3 px-4 py-3 text-[1.05rem] transition-colors motion-reduce:transition-none',
         dettaglio ? 'items-start' : 'items-center',
         'has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50',
         scelta
           ? compatta
-            ? 'border-primary bg-primary text-primary-foreground glow-primario'
-            : 'border-primary bg-primary/12 glow-primario'
-          : 'border-border bg-background/50 hover:bg-accent/60',
+            ? 'bottone-app'
+            : 'bg-primary/20 ring-[1.5px] ring-primary-light ring-inset'
+          : 'hover:bg-foreground/8',
         compatta && 'min-w-11 justify-center px-0',
       )}
     >
@@ -589,9 +589,9 @@ export function CampoMassimali({ domanda: d, valore, onCambia, errore, onErroreF
                 controlla(testi, prossimi)
               }}
               className={cn(
-                'flex h-14 w-34 items-center justify-center gap-1.5 rounded-xl border px-3 text-sm font-medium whitespace-nowrap transition-colors motion-reduce:transition-none',
+                'carta-app premi-app flex h-14 w-34 items-center justify-center gap-1.5 px-3 text-sm font-medium whitespace-nowrap transition-colors motion-reduce:transition-none',
                 'focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
-                premuto ? 'border-primary bg-primary/12 glow-primario' : 'border-border bg-background/50 hover:bg-accent/60',
+                premuto ? 'bg-primary/20 ring-[1.5px] ring-primary-light ring-inset' : 'hover:bg-foreground/8',
               )}
             >
               <Check className={cn('size-4 shrink-0', !premuto && 'invisible')} aria-hidden="true" />
@@ -646,7 +646,7 @@ export function CampoAbitudini({ domanda: d, valore, onCambia }: PropsCampo) {
           value={altro}
           maxLength={TESTO_MAX}
           rows={2}
-          className="min-h-24 rounded-xl bg-background/60 px-4 py-3.5 text-lg leading-relaxed md:text-lg"
+          className="min-h-24 rounded-[1.125rem] bg-foreground/[0.045] px-4 py-3.5 text-lg leading-relaxed md:text-lg"
           onChange={(e) => scrivi(scelte, e.target.value)}
         />
       </div>

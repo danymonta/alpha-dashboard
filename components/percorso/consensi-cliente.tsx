@@ -40,7 +40,7 @@ function Consenso({ consenso }: { consenso: ConsensoCliente }) {
   }
 
   return (
-    <li className="space-y-4 rounded-2xl bg-card p-5" data-consenso={consenso.tipo}>
+    <li className="pannello-app space-y-4 rounded-[1.75rem] p-5" data-consenso={consenso.tipo}>
       <div className="flex items-start gap-3">
         {inVigore ? (
           <ShieldCheck className="mt-0.5 size-5 shrink-0 text-status-ok" aria-hidden="true" />
@@ -57,7 +57,7 @@ function Consenso({ consenso }: { consenso: ConsensoCliente }) {
       </div>
 
       {testo ? (
-        <details className="group rounded-xl border border-border bg-muted/30 open:pb-1" open={!inVigore}>
+        <details className="group carta-app open:pb-1" open={!inVigore}>
           <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-4 text-sm font-medium">
             {T.leggiTesto}
             <ChevronDown
@@ -84,8 +84,8 @@ function Consenso({ consenso }: { consenso: ConsensoCliente }) {
           <label
             htmlFor={`consenso-${consenso.tipo}`}
             className={cn(
-              'flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border p-3',
-              spunta ? 'border-primary/60 bg-primary/10' : 'border-border',
+              'flex min-h-11 cursor-pointer items-center gap-3 carta-app p-3',
+              spunta && 'bg-primary/15 ring-1 ring-primary-light/70 ring-inset',
             )}
           >
             <Checkbox id={`consenso-${consenso.tipo}`} checked={spunta} onCheckedChange={(v) => setSpunta(v === true)} className="size-5" />

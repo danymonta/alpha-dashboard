@@ -3,6 +3,7 @@
 import {
   CalendarCheck,
   CalendarClock,
+  ChevronDown,
   CircleCheck,
   Copy,
   ExternalLink,
@@ -74,10 +75,10 @@ function LinkEsterno({
       rel="noreferrer noopener"
       data-testid={testId}
       className={cn(
-        'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none motion-reduce:transition-none',
+        'inline-flex items-center justify-center gap-2 px-4 py-2 font-medium focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none max-sm:w-full',
         primario
-          ? 'glow-primario h-12 w-full bg-primary px-6 text-base text-primary-foreground hover:bg-primary/90 sm:w-auto sm:min-w-64'
-          : 'border border-border bg-card hover:bg-accent',
+          ? 'bottone-app min-h-[3.25rem] rounded-[1.125rem] px-6 text-base sm:min-w-64'
+          : 'carta-app premi-app min-h-[3.25rem] text-[0.95rem] hover:bg-foreground/8',
       )}
     >
       {icona}
@@ -143,7 +144,7 @@ export function CardCall({
   return (
     <section
       aria-label={titolo}
-      className="space-y-3 rounded-xl border border-border bg-card/70 p-4"
+      className="carta-app space-y-3 p-4"
       data-testid="card-call"
       data-stato={call.stato}
     >
@@ -274,12 +275,12 @@ export function PassoPrenotazione({
                 min={oggi}
                 value={giorno}
                 onChange={(e) => setGiorno(e.target.value)}
-                className="h-11 text-base"
+                className="h-[3.25rem] rounded-[1rem] text-base"
               />
             </div>
             <div className="space-y-2">
               <Label htmlFor={`${id}-ora`}>{P.prenotazione.ora}</Label>
-              <Input id={`${id}-ora`} type="time" step={300} value={ora} onChange={(e) => setOra(e.target.value)} className="h-11 text-base" />
+              <Input id={`${id}-ora`} type="time" step={300} value={ora} onChange={(e) => setOra(e.target.value)} className="h-[3.25rem] rounded-[1rem] text-base" />
             </div>
           </div>
         </li>
@@ -315,8 +316,8 @@ function TrePassi({ fatti }: { fatti: number }) {
             key={testo}
             aria-current={attuale ? 'step' : undefined}
             className={cn(
-              'flex items-start gap-2.5 rounded-xl border p-3 text-sm',
-              fatto ? 'border-status-ok/40 bg-status-ok/5' : attuale ? 'border-primary/60 bg-primary/10' : 'border-border bg-muted/30 text-muted-foreground',
+              'carta-app flex items-center gap-3 p-3 text-sm',
+              fatto ? 'bg-status-ok/8' : attuale ? 'bg-primary/18 ring-1 ring-primary-light/70 ring-inset' : 'text-muted-foreground',
             )}
           >
             <span
@@ -381,7 +382,7 @@ export function PassoCommunity({
         <Username iniziale={username ?? ''} onFatto={() => setCambiaUsername(false)} />
       ) : (
         <div
-          className="flex items-center justify-between gap-3 rounded-xl bg-muted/40 py-1 pr-1 pl-3 text-sm text-muted-foreground"
+          className="carta-app flex items-center justify-between gap-3 py-1 pr-1 pl-3.5 text-sm text-muted-foreground"
           data-testid="username-telegram"
         >
           <p className="min-w-0 break-words">
@@ -460,7 +461,7 @@ function Username({ iniziale, onFatto }: { iniziale: string; onFatto: () => void
             autoCapitalize="none"
             spellCheck={false}
             maxLength={40}
-            className="h-11 text-base"
+            className="h-[3.25rem] rounded-[1rem] text-base"
             aria-describedby={`${id}-aiuto`}
             aria-invalid={errore ? true : undefined}
           />
@@ -469,12 +470,12 @@ function Username({ iniziale, onFatto }: { iniziale: string; onFatto: () => void
           {P.community.usernameAiuto}
         </p>
       </div>
-      <div className="space-y-3 border-t border-border/70 pt-5">
+      <div className="space-y-3">
         <Errore testo={errore} />
         <Button
           type="submit"
           size="lg"
-          className="glow-primario h-12 w-full gap-2 text-base sm:w-auto sm:min-w-64"
+          className="bottone-app h-[3.25rem] w-full gap-2 rounded-[1.125rem] text-base font-semibold sm:w-auto sm:min-w-64"
           aria-disabled={!pronto || inCorso ? true : undefined}
           aria-describedby={!pronto ? `${id}-serve` : undefined}
           data-testid="azione-passo"
@@ -506,7 +507,7 @@ function ModelloPresentazione({ corpo, titolo, nome }: { corpo: string; titolo: 
     }
   }
   return (
-    <section aria-labelledby="titolo-presentazione" className="space-y-3 rounded-xl border border-border bg-muted/30 p-4" data-testid="presentazione">
+    <section aria-labelledby="titolo-presentazione" className="carta-app space-y-3 p-4" data-testid="presentazione">
       <div className="space-y-1">
         <h3 id="titolo-presentazione" className="font-heading text-base font-semibold tracking-tight">
           {titolo ?? P.community.presentazione}
@@ -562,10 +563,15 @@ export function PassoTest({ passo, nome }: { passo: PassoPercorso; nome: string 
     if (ultima) siInvia.current?.focus()
   }, [ultima])
   const { errore, inCorso, invia } = useInvio()
-  const fatte = voci.filter((v) => v.spuntata || inviate.has(v.id)).length
+  const eFatta = (v: BloccoVoce) => v.spuntata || inviate.has(v.id)
+  const fatte = voci.filter(eFatta).length
+  // one task explained at a time (1.98.0): the first still to do, or the one the client opens
+  const [scelta, setScelta] = useState<{ id: string | null } | null>(null)
+  const aperta = scelta ? scelta.id : (voci.find((v) => !eFatta(v))?.id ?? null)
 
   function manda(voce: BloccoVoce) {
     setInviate((prima) => new Set(prima).add(voce.id))
+    setScelta(null)
     invia({ passo: 'test', azione: 'spunta', dati: { voce: voce.id } })
   }
 
@@ -596,9 +602,10 @@ export function PassoTest({ passo, nome }: { passo: PassoPercorso; nome: string 
         </legend>
         <p className="mb-3 text-sm text-muted-foreground">{P.test.sotto}</p>
         {voci.map((v) => {
-          const fatta = v.spuntata || inviate.has(v.id)
+          const fatta = eFatta(v)
+          const spiegata = aperta === v.id
           return (
-            <div key={v.id} data-voce={v.id} data-spuntata={fatta ? 'true' : 'false'}>
+            <div key={v.id} className="carta-app" data-voce={v.id} data-spuntata={fatta ? 'true' : 'false'}>
               {/* the same element before and after the tick: the focus never falls on <body> */}
               <Spunta
                 id={`voce-${v.id}`}
@@ -606,10 +613,32 @@ export function PassoTest({ passo, nome }: { passo: PassoPercorso; nome: string 
                 spuntata={ultima?.id === v.id}
                 fatta={fatta}
                 etichettaFatta={P.test.fatto}
+                nuda
                 onCambia={(s) => (s ? spunta(v) : ultima?.id === v.id ? nonAncora() : undefined)}
-              >
-                {v.corpo ? <MarkdownCliente testo={v.corpo} nome={nome} className="text-sm text-muted-foreground" /> : null}
-              </Spunta>
+              />
+              {v.corpo ? (
+                <>
+                  <button
+                    type="button"
+                    aria-expanded={spiegata}
+                    aria-controls={`corpo-${v.id}`}
+                    onClick={() => setScelta({ id: spiegata ? null : v.id })}
+                    className="flex min-h-11 w-full items-center justify-between gap-2 rounded-[1.125rem] pr-4 pl-[3.25rem] text-left text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                  >
+                    <span>
+                      {P.test.comeSiFa}
+                      <span className="sr-only">: {v.titolo}</span>
+                    </span>
+                    <ChevronDown
+                      className={cn('size-4 shrink-0 transition-transform motion-reduce:transition-none', spiegata && 'rotate-180')}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  <div id={`corpo-${v.id}`} hidden={!spiegata} className="campo-entra px-4 pt-1 pb-5">
+                    <MarkdownCliente testo={v.corpo} nome={nome} className="text-[0.9375rem] text-foreground/85" />
+                  </div>
+                </>
+              ) : null}
             </div>
           )
         })}
@@ -617,7 +646,7 @@ export function PassoTest({ passo, nome }: { passo: PassoPercorso; nome: string 
           <div
             role="group"
             aria-labelledby="test-conferma-titolo"
-            className="space-y-3 rounded-xl border border-primary/50 bg-primary/10 p-4"
+            className="carta-app space-y-3 bg-primary/15 p-4 ring-1 ring-primary-light/70 ring-inset"
             data-testid="test-conferma"
           >
             <p id="test-conferma-titolo" className="font-medium">
@@ -627,7 +656,7 @@ export function PassoTest({ passo, nome }: { passo: PassoPercorso; nome: string 
               <Button
                 type="button"
                 ref={siInvia}
-                className="glow-primario h-11"
+                className="bottone-app h-12 flex-1 rounded-[1rem] px-5 text-[0.95rem] font-semibold sm:flex-none"
                 disabled={inCorso}
                 onClick={() => {
                   const voce = ultima
@@ -637,7 +666,7 @@ export function PassoTest({ passo, nome }: { passo: PassoPercorso; nome: string 
               >
                 {P.test.invia}
               </Button>
-              <Button type="button" variant="outline" className="h-11" onClick={nonAncora}>
+              <Button type="button" variant="ghost" className="carta-app h-12 flex-1 px-5 text-[0.95rem] sm:flex-none hover:bg-foreground/8" onClick={nonAncora}>
                 {P.test.nonAncora}
               </Button>
             </div>
@@ -756,7 +785,7 @@ function iniziali(nome: string) {
 /** Who of the team is working for the client now: first name, photo and role. */
 export function ChiLavora({ chi }: { chi: NonNullable<AttesaTeam['chi']> }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl bg-muted/40 p-3" data-testid="chi-lavora">
+    <div className="carta-app flex items-center gap-3 p-3" data-testid="chi-lavora">
       <Avatar className="size-12">
         {chi.fotoUrl ? <AvatarImage src={chi.fotoUrl} alt="" referrerPolicy="no-referrer" /> : null}
         <AvatarFallback className="text-sm font-semibold">{iniziali(chi.nome)}</AvatarFallback>
@@ -817,7 +846,7 @@ export function DopoLancio({
                   href={l.href}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm font-medium transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none motion-reduce:transition-none"
+                  className="carta-app premi-app flex min-h-[3.25rem] items-center justify-between gap-3 px-4 py-3 text-[0.95rem] font-medium hover:bg-foreground/8 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none motion-reduce:transition-none"
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
                     <span className="text-muted-foreground">{l.icona}</span>

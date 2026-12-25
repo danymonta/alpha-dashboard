@@ -189,7 +189,7 @@ function PassoEmail({
           autoCapitalize="none"
           spellCheck={false}
           placeholder={TESTI_REGISTRAZIONE.esempioEmail}
-          className="h-11"
+          className="h-[3.25rem] rounded-[1rem] px-4 text-base"
           aria-invalid={errors.email ? true : undefined}
           aria-describedby={errors.email ? 'cliente-email-errore' : undefined}
           {...register('email')}
@@ -197,7 +197,7 @@ function PassoEmail({
         <ErroreCampo id="cliente-email-errore" messaggio={errors.email?.message} />
       </div>
       {errore ? <Errore testo={errore} /> : null}
-      <Button type="submit" className="glow-primario h-11 w-full gap-2" disabled={isSubmitting}>
+      <Button type="submit" className="bottone-app h-[3.25rem] w-full rounded-[1.125rem] text-base font-semibold gap-2" disabled={isSubmitting}>
         {isSubmitting ? (
           <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
         ) : (
@@ -311,7 +311,7 @@ function PassoCodice({
           <CircleCheck className="mt-0.5 size-4 shrink-0 text-status-ok" aria-hidden="true" />
           {TESTI_REGISTRAZIONE.pronto}
         </p>
-        <Link href="/entra" data-slot="button" className={cn(buttonVariants(), 'h-11 w-full')}>
+        <Link href="/entra" data-slot="button" className={cn(buttonVariants(), 'bottone-app h-[3.25rem] w-full rounded-[1.125rem] text-base font-semibold')}>
           {TESTI_ENTRA.entra}
         </Link>
       </div>
@@ -337,7 +337,7 @@ function PassoCodice({
           pattern="[0-9 ]*"
           spellCheck={false}
           placeholder={'0'.repeat(CIFRE_CODICE_CLIENTE)}
-          className="num h-12 text-center text-xl tracking-[0.35em]"
+          className="num h-14 rounded-[1rem] text-center text-2xl tracking-[0.35em]"
           aria-invalid={errors.codice ? true : undefined}
           aria-describedby={errors.codice ? 'cliente-codice-errore' : undefined}
           {...propsCodice}
@@ -351,7 +351,7 @@ function PassoCodice({
 
       {errore ? <Errore testo={errore} /> : null}
 
-      <Button type="submit" className="glow-primario h-11 w-full" disabled={isSubmitting || dentro}>
+      <Button type="submit" className="bottone-app h-[3.25rem] w-full rounded-[1.125rem] text-base font-semibold" disabled={isSubmitting || dentro}>
         {isSubmitting || dentro ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : null}
         {registrazione ? TESTI_REGISTRAZIONE.conferma : TESTI_ENTRA.entra}
       </Button>

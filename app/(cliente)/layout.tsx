@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import { LogOut, PauseCircle } from 'lucide-react'
 
@@ -14,6 +14,9 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
+/** Edge to edge on a phone, as an app: the floating bar reads the safe area of the home bar. */
+export const viewport: Viewport = { viewportFit: 'cover' }
+
 /**
  * The client's area (release B1a): no shell, no Alfire, no bell, no timer, no tutorial, no
  * flag; on top the logo, the theme and «Esci». Italian only. requireCliente decides who
@@ -25,7 +28,7 @@ export default async function LayoutCliente({ children }: { children: ReactNode 
 
   return (
     <div lang="it" className="flex min-h-dvh flex-col">
-      <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 pt-3">
+      <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-[max(1rem,env(safe-area-inset-left))] pt-[calc(env(safe-area-inset-top)+0.5rem)]">
         <div className="palco-logo palco-logo-piccolo">
           <LogoFuoco dimensione="mini" decorativo />
         </div>
@@ -34,15 +37,15 @@ export default async function LayoutCliente({ children }: { children: ReactNode 
           {/* suspended: the card's «Esci» is the one way out, never twice on the screen */}
           {cliente.stato !== 'sospeso' ? (
             <form action={esciCliente}>
-              <Button type="submit" variant="ghost" className="h-11 gap-2 text-muted-foreground hover:text-foreground">
-                <LogOut className="size-4" aria-hidden="true" />
-                {T.esci}
+              <Button type="submit" variant="ghost" className="h-11 min-w-11 gap-2 text-muted-foreground hover:text-foreground">
+                <LogOut className="size-4.5 sm:size-4" aria-hidden="true" />
+                <span className="max-sm:sr-only">{T.esci}</span>
               </Button>
             </form>
           ) : null}
         </div>
       </header>
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-12">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-[max(1rem,env(safe-area-inset-left))] pb-12">
         {cliente.stato === 'sospeso' ? (
           <section
             aria-labelledby="titolo-sospeso"
