@@ -259,6 +259,8 @@ select results_eq(
        'mia_foto_google', 'mie_vendite_setter', 'miei_clienti', 'miei_numeri_periodo', 'pm_assegnato',
        'percorso_avanza', 'percorso_cliente',
        'pm_coach_del_cliente', 'pm_crea_progetto', 'pm_ferma_timer', 'pm_livello_corrente',
+       -- the caller's own projects for the read policies (1.99.0): none for a token of Claude outside a request
+       'pm_progetti_miei',
        'pm_membro', 'pm_puo_gestire', 'pm_puo_modificare_task', 'pm_puo_vedere',
        'promemoria_percorso_interrotto', 'puo_usare_mcp',
        -- the sales recap (1.58.0, by month and day from 1.59.0): the active admin and business coach,

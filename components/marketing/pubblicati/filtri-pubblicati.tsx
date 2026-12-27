@@ -1,12 +1,12 @@
 'use client'
 
-import { Circle, CircleCheck, LoaderCircle, Search, SlidersHorizontal, X } from 'lucide-react'
-import Form from 'next/form'
+import { Circle, CircleCheck, LoaderCircle, SlidersHorizontal, X } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useId, useState, useTransition, type ReactNode } from 'react'
 
 import { CLASSE_SELECT } from '@/components/form/foglio-modifica'
 import { useLingua } from '@/components/i18n/lingua-provider'
+import { CampoRicerca, FormFiltri } from '@/components/pagina/form-filtri'
 import { Button } from '@/components/ui/button'
 import { PUBBLICATI } from '@/lib/i18n/testi/pubblicati'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
@@ -135,28 +135,21 @@ export function FiltriPubblicatiVista({ filtri, children }: { filtri: FiltriPubb
   return (
     <section aria-label={t.aria} className="@container space-y-3" data-testid="filtri-pubblicati">
       <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
-        <Form action={PERCORSO} scroll={false} role="search" className="relative w-full min-w-0 @min-[56rem]:w-64">
+        <FormFiltri percorso={PERCORSO} role="search" className="relative w-full min-w-0 @min-[56rem]:w-64">
           {parametriSenzaRicerca.map(([chiave, v]) => (
             <input key={chiave} type="hidden" name={chiave} value={v} />
           ))}
           <label htmlFor={`${id}-cerca`} className="sr-only">
             {t.cerca}
           </label>
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-          <input
+          <CampoRicerca
             id={`${id}-cerca`}
-            type="search"
-            name="q"
-            // a new search from elsewhere (Togli i filtri) shows in the field
-            key={filtri.q ?? ''}
-            defaultValue={filtri.q ?? ''}
+            valore={filtri.q ?? ''}
             placeholder={t.cerca}
-            autoComplete="off"
-            enterKeyHint="search"
             maxLength={RICERCA_MAX}
-            className="h-11 w-full rounded-lg border border-input bg-transparent pr-3 pl-9 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
+            className="rounded-lg bg-transparent"
           />
-        </Form>
+        </FormFiltri>
         {/* on the wide bar the controls flow in the same row as the end button: «contents» */}
         <div className="hidden @min-[56rem]:contents">
           <CampiFiltri filtri={filtri} prefisso={`${id}d`} />

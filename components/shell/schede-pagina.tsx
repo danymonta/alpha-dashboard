@@ -41,10 +41,11 @@ export function SchedePagina({ etichetta, schede }: { etichetta: string; schede:
               aria-current={attiva ? 'page' : undefined}
               aria-label={nome}
               className={cn(
-                'inline-flex min-h-11 items-center gap-2 rounded-full px-2.5 text-sm whitespace-nowrap transition-colors sm:px-4',
+                'tocco inline-flex min-h-11 items-center gap-2 rounded-full px-2.5 text-sm whitespace-nowrap sm:px-4',
                 attiva
                   ? 'glow-primario bg-selezione font-medium text-selezione-foreground'
-                  : 'text-muted-foreground hover:bg-foreground/5 hover:text-foreground',
+                  // the tab just tapped answers at once, while its page is on the way
+                  : 'text-muted-foreground hover:bg-foreground/5 hover:text-foreground data-in-arrivo:bg-foreground/10 data-in-arrivo:text-foreground',
               )}
             >
               {/* on the lit pill the icon takes the pill's text colour: a tinted icon would lose contrast */}

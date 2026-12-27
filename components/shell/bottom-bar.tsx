@@ -1,7 +1,6 @@
 'use client'
 
 import { MoreHorizontal } from 'lucide-react'
-import { usePathname } from 'next/navigation'
 import { useId, useState } from 'react'
 
 import {
@@ -13,9 +12,9 @@ import {
 } from '@/components/ui/sheet'
 import { useLingua } from '@/components/i18n/lingua-provider'
 import { ConteggioPromemoria as Conteggio } from '@/components/shell/conteggio-esiti'
+import { usePercorsoMostrato } from '@/components/shell/destinazione'
 import { usePromemoria } from '@/components/shell/esiti-da-registrare'
 import { LinkNav } from '@/components/shell/link-nav'
-import { VetroLiquido } from '@/components/vetro/vetro-liquido'
 import type { AppRole } from '@/lib/auth/roles'
 import { SHELL } from '@/lib/i18n/testi/shell'
 import {
@@ -33,7 +32,8 @@ const SUL_ICONA = 'absolute top-0.5 left-1/2 ml-1 ring-2 ring-background'
 
 /** Mobile navigation: at most four items plus "Altro". Touch targets >= 44px. */
 export function BottomBar({ ruolo, onboarding = false }: { ruolo: AppRole; onboarding?: boolean }) {
-  const pathname = usePathname()
+  // the item just tapped lights up at once, before its page arrives (1.99.0)
+  const pathname = usePercorsoMostrato()
   // the person's own calls to record and days to decide (zero where the role has none)
   const promemoria = usePromemoria()
   const [apertoAltro, setApertoAltro] = useState(false)
@@ -49,14 +49,12 @@ export function BottomBar({ ruolo, onboarding = false }: { ruolo: AppRole; onboa
   if (principali.length === 0) return null
 
   return (
-    // a floating pill of liquid glass (1.72.0): the page scrolls under it, above the home bar
-    <VetroLiquido
-      as="nav"
+    // a floating pill of glass (1.72.0): the page scrolls under it, above the home bar. Since 1.99.0
+    // the denser frosted glass of `vetro-barra`, CSS only: with the liquid filter the text passing
+    // under it could be read through the labels
+    <nav
       aria-label={t.navigazione}
-      raggio={22}
-      sfocatura={10}
-      piega={0.45}
-      className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.5rem)] z-30 overflow-hidden rounded-[22px] md:hidden"
+      className="vetro-barra fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.5rem)] z-30 overflow-hidden rounded-[22px] md:hidden"
     >
       <ul className="flex items-stretch">
         {principali.map((voce) => {
@@ -69,7 +67,7 @@ export function BottomBar({ ruolo, onboarding = false }: { ruolo: AppRole; onboa
                 data-tour={`nav-${voce.href}`}
                 aria-current={attiva ? 'page' : undefined}
                 aria-label={nomeConPromemoria(etichettaVoce(voce, lingua), suoi, lingua)}
-                className={`relative flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-[0.6875rem] leading-tight ${
+                className={`tocco relative flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-[0.6875rem] leading-tight ${
                   attiva ? 'text-foreground' : 'text-muted-foreground'
                 }`}
               >
@@ -94,7 +92,7 @@ export function BottomBar({ ruolo, onboarding = false }: { ruolo: AppRole; onboa
                     type="button"
                     data-tour="nav-altro"
                     aria-label={nomeConPromemoria(t.altro, inAltro, lingua)}
-                    className={`relative flex min-h-14 w-full flex-col items-center justify-center gap-1 px-1 text-[0.6875rem] leading-tight ${
+                    className={`tocco relative flex min-h-14 w-full flex-col items-center justify-center gap-1 px-1 text-[0.6875rem] leading-tight ${
                       altroAttivo ? 'text-foreground' : 'text-muted-foreground'
                     }`}
                   />
@@ -144,7 +142,7 @@ export function BottomBar({ ruolo, onboarding = false }: { ruolo: AppRole; onboa
                                   aria-label={nomeConPromemoria(etichettaVoce(voce, lingua), suoi, lingua)}
                                   // the sheet is already --accent (surface-2): the current page takes
                                   // the sidebar's active style, so it reads the same on every viewport
-                                  className={`flex min-h-11 items-center gap-2.5 rounded-lg px-2 text-sm ${
+                                  className={`tocco flex min-h-11 items-center gap-2.5 rounded-lg px-2 text-sm ${
                                     attiva ? 'bg-primary text-primary-foreground' : 'hover:bg-background'
                                   }`}
                                 >
@@ -168,6 +166,6 @@ export function BottomBar({ ruolo, onboarding = false }: { ruolo: AppRole; onboa
           </li>
         ) : null}
       </ul>
-    </VetroLiquido>
+    </nav>
   )
 }

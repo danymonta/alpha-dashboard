@@ -1,16 +1,37 @@
 'use client'
 
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import type { ComponentProps } from 'react'
+import { usePathname, useRouter } from 'next/navigation'
+import { useSyncExternalStore, type ComponentProps } from 'react'
 
+import { naviga, segnaDestinazione, soloPercorso, usePercorsoMostrato } from '@/components/shell/destinazione'
 import { unisci, useIntento } from '@/components/shell/intento'
 
 type Props = Omit<ComponentProps<typeof Link>, 'prefetch'>
 type OpzioniPrefetch = NonNullable<Parameters<ReturnType<typeof useRouter>['prefetch']>[1]>
 
 /** The navigation fade (components/shell/transizione-pagina.tsx) runs only for these. */
-export const TIPI_NAVIGAZIONE = ['nav']
+const TIPI_NAVIGAZIONE = ['nav']
+
+const DITO = '(pointer: coarse)'
+
+/**
+ * The fade is for the mouse. Under a finger it costs what it should give (1.99.0): the browser
+ * photographs the page before changing it, and on a slow phone the new one came 100-200 ms
+ * later. There the page simply changes.
+ */
+export function useTipiNavigazione(): string[] | undefined {
+  const dito = useSyncExternalStore(
+    (cambia) => {
+      const m = window.matchMedia(DITO)
+      m.addEventListener('change', cambia)
+      return () => m.removeEventListener('change', cambia)
+    },
+    () => window.matchMedia(DITO).matches,
+    () => false,
+  )
+  return dito ? undefined : TIPI_NAVIGAZIONE
+}
 
 // The whole page, not just its skeleton. Next types `kind` with an enum it does
 // not export (PrefetchKind, router-reducer-types.d.ts): FULL is the string 'full'.
@@ -29,25 +50,38 @@ export const PREFETCH_ATTIVO = process.env.NODE_ENV === 'production'
  * no skeleton shows (spec 1.33.0 A2: about 370 ms before, under 100 ms after).
  * Never a fixed `prefetch={true}`: Next repeats it for every link in view after
  * each save.
+ *
+ * At the tap the menu shows where one is going (usePercorsoMostrato), and the link
+ * itself carries `data-in-arrivo` until its page is there (the tabs style it).
  */
 export function LinkNav({
-  transitionTypes = TIPI_NAVIGAZIONE,
+  transitionTypes,
   onPointerEnter,
   onPointerDown,
   onPointerLeave,
   onFocus,
   onBlur,
   onTouchStart,
+  onClick,
   ...props
 }: Props) {
   const router = useRouter()
+  const pathname = usePathname()
+  const tipi = useTipiNavigazione()
+  const mostrato = usePercorsoMostrato()
+  const inArrivo = typeof props.href === 'string' && mostrato !== pathname && mostrato === soloPercorso(props.href)
   const gestori = useIntento(() => {
     if (PREFETCH_ATTIVO && typeof props.href === 'string') router.prefetch(props.href, PAGINA_INTERA)
   })
   return (
     <Link
       {...props}
-      transitionTypes={transitionTypes}
+      data-in-arrivo={inArrivo || undefined}
+      onClick={(e) => {
+        onClick?.(e)
+        if (typeof props.href === 'string' && naviga(e)) segnaDestinazione(props.href, pathname)
+      }}
+      transitionTypes={transitionTypes ?? tipi}
       onPointerEnter={unisci(onPointerEnter, gestori.onPointerEnter)}
       onPointerDown={unisci(onPointerDown, gestori.onPointerDown)}
       onPointerLeave={unisci(onPointerLeave, gestori.onPointerLeave)}

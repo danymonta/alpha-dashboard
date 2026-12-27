@@ -759,6 +759,7 @@ begin
   perform pg_temp.prova('pm_ferma_timer', $q$ select public.pm_ferma_timer(null)::text $q$);
   perform pg_temp.prova('pm_livello_corrente', $q$ select public.pm_livello_corrente()::text $q$);
   perform pg_temp.prova('pm_membro', format($q$ select public.pm_membro(%L)::text $q$, a.progetto_id));
+  perform pg_temp.prova('pm_progetti_miei', $q$ select cardinality(public.pm_progetti_miei())::text $q$);
   perform pg_temp.prova('pm_puo_gestire', format($q$ select public.pm_puo_gestire(%L)::text $q$, a.progetto_id));
   perform pg_temp.prova('pm_puo_modificare_task', format($q$ select public.pm_puo_modificare_task(%L)::text $q$, a.task_id));
   perform pg_temp.prova('pm_puo_vedere', format($q$ select public.pm_puo_vedere(%L)::text $q$, a.progetto_id));
@@ -971,6 +972,7 @@ select is(
     'pm_ferma_timer 42501',
     'pm_livello_corrente ok:null',
     'pm_membro ok:false',
+    'pm_progetti_miei ok:0',
     'pm_puo_gestire ok:false',
     'pm_puo_modificare_task ok:false',
     'pm_puo_vedere ok:false',

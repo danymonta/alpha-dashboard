@@ -1,7 +1,6 @@
 'use client'
 
-import { Search, X } from 'lucide-react'
-import Form from 'next/form'
+import { X } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useTransition, type ReactNode } from 'react'
@@ -9,6 +8,7 @@ import { useTransition, type ReactNode } from 'react'
 import { CLASSE_SELECT } from '@/components/form/foglio-modifica'
 import { useLingua } from '@/components/i18n/lingua-provider'
 import { useOpzioni } from '@/components/marketing/opzioni-contesto'
+import { CampoRicerca, FormFiltri } from '@/components/pagina/form-filtri'
 import {
   CAMPI,
   ETICHETTA_GRUPPO,
@@ -71,8 +71,8 @@ function SelectFiltro({
  * search on Name, Status, Reel Type, Format (not on the YouTube tab) and «Togli i filtri». All in the
  * URL (shareable, they survive a reload). No filter by default, as in
  * Notion. The labels of Reel Type and Format are the live ones, each with the
- * number of contents that use it. The search is a GET form: it works before
- * the page's script has loaded.
+ * number of contents that use it. The search follows the typing (FormFiltri),
+ * and is a GET form before the page's script has loaded.
  */
 export function FiltriContenuti({
   filtri,
@@ -93,31 +93,21 @@ export function FiltriContenuti({
 
   return (
     <div className="grid grid-cols-3 items-end gap-2 sm:flex sm:flex-wrap">
-      <Form action={PERCORSO} scroll={false} role="search" className="relative col-span-3 min-w-0 sm:w-64">
+      <FormFiltri percorso={PERCORSO} role="search" className="relative col-span-3 min-w-0 sm:w-64">
         {Object.entries({ ...parametriDaFiltri({ ...filtri, q: undefined }), ...resto }).map(([chiave, v]) =>
           v ? <input key={chiave} type="hidden" name={chiave} value={v} /> : null,
         )}
         <label htmlFor="cerca-contenuto" className="sr-only">
           {t.cerca}
         </label>
-        <Search
-          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-          aria-hidden="true"
-        />
-        <input
+        <CampoRicerca
           id="cerca-contenuto"
-          type="search"
-          name="q"
-          // a new search from elsewhere (Togli i filtri) shows in the field
-          key={filtri.q ?? ''}
-          defaultValue={filtri.q ?? ''}
+          valore={filtri.q ?? ''}
           placeholder={t.cerca}
-          autoComplete="off"
-          enterKeyHint="search"
           maxLength={100}
-          className="h-11 w-full rounded-lg border border-input bg-transparent pr-3 pl-9 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
+          className="rounded-lg bg-transparent"
         />
-      </Form>
+      </FormFiltri>
 
       <SelectFiltro
         id="filtro-status"
