@@ -381,18 +381,38 @@ isOneToOne: false
                   ]
                 },"classifica_mensile": {
                   Row: {
-                    "aggiornato_il": string,"allenamenti": number,"coachplus_client_id": number,"created_by": string | null,"id": string,"mese": string,"nome_visualizzato": string,"punti": number,"questionari": number,"settimane_complete": number,"tracciamenti": number
+                    "aggiornato_il": string,"allenamenti": number,"coachplus_client_id": number,"created_by": string | null,"giorni": number,"id": string,"mese": string,"nome_visualizzato": string,"previsti": number,"punti": number,"questionari": number,"serie": number,"settimane": number,"settimane_complete": number,"tracciamenti": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "aggiornato_il"?: string,"allenamenti"?: number,"coachplus_client_id": number,"created_by"?: string | null,"id"?: string,"mese": string,"nome_visualizzato": string,"punti"?: number,"questionari"?: number,"settimane_complete"?: number,"tracciamenti"?: number
+                    "aggiornato_il"?: string,"allenamenti"?: number,"coachplus_client_id": number,"created_by"?: string | null,"giorni"?: number,"id"?: string,"mese": string,"nome_visualizzato": string,"previsti"?: number,"punti"?: number,"questionari"?: number,"serie"?: number,"settimane"?: number,"settimane_complete"?: number,"tracciamenti"?: number
                   }
                   Update: {
-                    "aggiornato_il"?: string,"allenamenti"?: number,"coachplus_client_id"?: number,"created_by"?: string | null,"id"?: string,"mese"?: string,"nome_visualizzato"?: string,"punti"?: number,"questionari"?: number,"settimane_complete"?: number,"tracciamenti"?: number
+                    "aggiornato_il"?: string,"allenamenti"?: number,"coachplus_client_id"?: number,"created_by"?: string | null,"giorni"?: number,"id"?: string,"mese"?: string,"nome_visualizzato"?: string,"previsti"?: number,"punti"?: number,"questionari"?: number,"serie"?: number,"settimane"?: number,"settimane_complete"?: number,"tracciamenti"?: number
                   }
                   Relationships: [
                     {
       foreignKeyName: "classifica_mensile_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"classifica_settimane": {
+                  Row: {
+                    "aggiornato_il": string,"coachplus_client_id": number,"created_by": string | null,"fatti": number,"giornalieri": number,"id": string,"nome_visualizzato": string,"previsti": number,"punti": number,"serie": number,"settimana": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "aggiornato_il"?: string,"coachplus_client_id": number,"created_by"?: string | null,"fatti": number,"giornalieri": number,"id"?: string,"nome_visualizzato": string,"previsti": number,"punti"?: number,"serie"?: number,"settimana": string
+                  }
+                  Update: {
+                    "aggiornato_il"?: string,"coachplus_client_id"?: number,"created_by"?: string | null,"fatti"?: number,"giornalieri"?: number,"id"?: string,"nome_visualizzato"?: string,"previsti"?: number,"punti"?: number,"serie"?: number,"settimana"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "classifica_settimane_created_by_fkey"
       columns: ["created_by"]
 isOneToOne: false
       referencedRelation: "profiles"
@@ -3898,7 +3918,10 @@ isOneToOne: false
 { Args: { "p_visualizzato": string,"p_nome": string,"p_cognome": string }; Returns: boolean
                            },
 "classifica_aggiorna":
-{ Args: { "p_mese": string,"p_righe": Json }; Returns: Json
+{ Args: { "p_settimana": string,"p_righe": Json }; Returns: Json
+                           },
+"classifica_punti_settimana":
+{ Args: { "p_previsti": number,"p_fatti": number,"p_giornalieri": number,"p_serie": number }; Returns: number
                            },
 "copia_costi_ricorrenti":
 { Args: { "p_mese": string }; Returns: number

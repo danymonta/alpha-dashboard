@@ -159,19 +159,19 @@ select is(
            and p.qual = '(NOT ( SELECT da_client_oauth() AS da_client_oauth))'
        )
        -- the students' leaderboard (20261213090000): four restrictive policies; insert and delete only inside
-       -- rpc/classifica_aggiorna, as admin
-       when t.tablename = 'classifica_mensile' then (
+       -- rpc/classifica_aggiorna, as admin; and its weeks (20261229090000)
+       when t.tablename in ('classifica_mensile', 'classifica_settimane') then (
          select coalesce(array_agg(p.policyname::text || ' ' || p.cmd order by p.policyname::text), '{}')
          from pg_policies p
          where p.schemaname = 'public' and p.tablename = t.tablename
            and (p.permissive = 'RESTRICTIVE' or p.policyname like '%_mai_da_oauth')
        ) <> array[
-         'classifica_mensile_claude_eliminazione DELETE', 'classifica_mensile_claude_inserimento INSERT',
-         'classifica_mensile_claude_lettura SELECT', 'classifica_mensile_claude_modifica UPDATE'
+         t.tablename || '_claude_eliminazione DELETE', t.tablename || '_claude_inserimento INSERT',
+         t.tablename || '_claude_lettura SELECT', t.tablename || '_claude_modifica UPDATE'
        ] or not exists (
          select 1 from pg_policies p
          where p.schemaname = 'public' and p.tablename = t.tablename
-           and p.policyname = 'classifica_mensile_claude_eliminazione'
+           and p.policyname = t.tablename || '_claude_eliminazione'
            and p.roles = array['authenticated']::name[]
            and p.qual like '%''admin''%' and p.qual like '%''rpc/classifica_aggiorna''%'
        )
@@ -303,7 +303,7 @@ select is(
                        'expenses', 'commission_rules', 'commission_payouts', 'obiettivi_mese', 'invites',
                        'setter_daily_reports', 'v_provvigioni_maturate',
                        -- the students' leaderboard (20261213090000)
-                       'classifica_mensile')
+                       'classifica_mensile', 'classifica_settimane')
      and not (
        p.proname in ('call_ha_follow_up', 'call_ha_vendita') and c.relname = 'calls'
        and p.prosecdef and p.prosrc like '%not public.da_client_oauth()%'

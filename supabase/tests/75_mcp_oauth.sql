@@ -347,7 +347,7 @@ select is(
      and t.tablename not in ('expenses', 'commission_rules', 'commission_payouts', 'obiettivi_mese', 'invites',
                              'setter_daily_reports')
      -- and so has the students' leaderboard (20261213090000, 121_classifica_allievi.sql)
-     and t.tablename <> 'classifica_mensile'
+     and t.tablename not in ('classifica_mensile', 'classifica_settimane')
      and not exists (
        select 1 from pg_policies p
        where p.schemaname = 'public' and p.tablename = t.tablename
@@ -501,6 +501,8 @@ on conflict (client_id) do nothing;
 -- the students' leaderboard (1.93.0)
 insert into public.classifica_mensile (mese, coachplus_client_id, nome_visualizzato, punti)
 values ('2024-01-01', 750101, 'Prova T.', 10) on conflict (mese, coachplus_client_id) do nothing;
+insert into public.classifica_settimane (settimana, coachplus_client_id, nome_visualizzato, previsti, fatti, giornalieri)
+values ('2024-01-01', 750101, 'Prova T.', 2, 2, 7) on conflict (coachplus_client_id, settimana) do nothing;
 insert into public.classifica_esclusi (coachplus_client_id, nota) values (750102, 'Prova del test 75')
 on conflict (coachplus_client_id) do nothing;
 insert into public.aula_progressi (client_id, lezione_id, completata_il)

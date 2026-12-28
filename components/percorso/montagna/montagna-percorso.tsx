@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 import type { ScenaMontagna } from '@/components/percorso/montagna/scena-montagna'
+import { webglDisponibile } from '@/lib/brand/webgl'
 import { cn } from '@/lib/utils'
 
 /*
@@ -10,17 +11,6 @@ import { cn } from '@/lib/utils'
  * browser is free: until then, and for good without WebGL or with «Risparmio dati», a still
  * picture of the same mountain. Only decoration (aria-hidden): the timeline says everything in words.
  */
-
-function webglDisponibile(): boolean {
-  try {
-    const c = document.createElement('canvas')
-    const contesto = c.getContext('webgl2')
-    contesto?.getExtension('WEBGL_lose_context')?.loseContext()
-    return Boolean(contesto)
-  } catch {
-    return false
-  }
-}
 
 export function MontagnaPercorso({ posizione, lanciato }: { posizione: number; lanciato: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null)

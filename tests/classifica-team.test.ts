@@ -5,9 +5,12 @@ import { conPosizioni } from '@/lib/classifica/team'
 const riga = (nome: string, punti: number | string) => ({
   nome_visualizzato: nome,
   allenamenti: 1,
+  previsti: 2,
   tracciamenti: 2,
-  questionari: 0,
+  giorni: 7,
   settimane_complete: 0,
+  settimane: 1,
+  serie: 3,
   punti,
 })
 
@@ -20,6 +23,7 @@ describe('classifica allievi del team (1.97.0)', () => {
       [3, 'Corrado S.', 176],
       [4, 'Gianni V.', 155],
     ])
+    expect(r[0]).toMatchObject({ allenamenti: 1, previsti: 2, tracciamenti: 2, giorni: 7, serie: 3, mia: false })
   })
 
   it('senza righe non c’è nessuno', () => {

@@ -210,8 +210,8 @@ describe('leaderboard (1.94.0)', () => {
       mese: '2026-12',
       aggiornato_il: '2026-12-14T06:40:00Z',
       righe: [
-        { posizione: 1, nome: 'Luca R.', allenamenti: 12, tracciamenti: 24, questionari: 2, settimane_complete: 4, punti: '258.00', mia: false },
-        { posizione: 2, nome: 'Stefano T.', allenamenti: 10, tracciamenti: 18, questionari: 1, settimane_complete: 3, punti: 201, mia: true },
+        { posizione: 1, nome: 'Luca R.', allenamenti: 8, previsti: 8, tracciamenti: 24, giorni: 28, settimane_complete: 4, settimane: 4, serie: 4, punti: '258.00', mia: false },
+        { posizione: 2, nome: 'Stefano T.', allenamenti: 10, previsti: 12, tracciamenti: 18, giorni: 28, settimane_complete: 3, settimane: 4, serie: 2, punti: 201, mia: true },
         { posizione: 0, nome: 'Scartato', punti: 1 },
         { posizione: 3, nome: '' },
       ],
@@ -221,7 +221,7 @@ describe('leaderboard (1.94.0)', () => {
       [1, 'Luca R.', 258, false],
       [2, 'Stefano T.', 201, true],
     ])
-    expect(c?.righe[1].settimaneComplete).toBe(3)
+    expect(c?.righe[1]).toMatchObject({ allenamenti: 10, previsti: 12, giorni: 28, settimaneComplete: 3, settimane: 4, serie: 2 })
   })
 
   it('is null without a month or without rows, never raw data', () => {
@@ -242,7 +242,7 @@ describe('leaderboard (1.94.0)', () => {
 
 describe('leaderboard podium (1.96.0)', () => {
   const riga = (posizione: number, nome: string) => ({
-    posizione, nome, allenamenti: 0, tracciamenti: 0, questionari: 0, settimaneComplete: 0, punti: 10, mia: false,
+    posizione, nome, allenamenti: 0, previsti: 0, tracciamenti: 0, giorni: 0, settimaneComplete: 0, settimane: 0, serie: 0, punti: 10, mia: false,
   })
 
   it('gold, silver and bronze for the first three places only', () => {

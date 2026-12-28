@@ -193,7 +193,7 @@ export const CONSENSO = {
   },
   // the students' leaderboard (1.93.0): the admin
   azioneClassifica:
-    'aggiornare e leggere la classifica mensile degli allievi, solo con allenamenti, tracciamenti, questionari, settimane complete e punti',
+    'aggiornare e leggere la classifica degli allievi, solo con allenamenti previsti e fatti, giorni di giornaliero, serie e punti',
   maiVistoInizio: 'Non vedrà mai',
   maiVisto:
     'soldi, clienti, lead, call, report del setter, messaggi diretti, il tempo degli altri né il resto del gestionale, e non eliminerà niente dei progetti.',
