@@ -26,7 +26,7 @@ export type PersonaSetting = { id: string; nome: string }
  */
 export function AggiungiReport({ persone, oggi }: { persone: PersonaSetting[]; oggi: string }) {
   const lingua = useLingua()
-  const t = SETTER[lingua].foglio
+  const t = SETTER[lingua]
   const GRUPPI_REPORT = gruppiReport(lingua)
   const [aperto, setAperto] = useState(false)
   const { errore, setErrore, salva } = useSalvataggio()

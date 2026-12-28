@@ -4,7 +4,6 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { fontiDelContenuto } from '@/lib/marketing/abbinamento'
-import { oscura } from '@/lib/marketing/analisi/oscura'
 import {
   COLORI_EVIDENZIATORE,
   TOKEN_EVIDENZIATORE,
@@ -74,13 +73,7 @@ describe('la sintassi dell’evidenziatore', () => {
       expect(togliEvidenziatore(resta)).toBe(resta)
   })
 
-  it('le analisi non mandano i tag a Claude, e l’abbinamento dei post non li legge come parole', () => {
-    expect(oscura('<span data-colore="rosso">Ho preso 20 kg</mark> da casa', new Set())).toBe(
-      '<span data-colore="rosso">Ho preso 20 kg</mark> da casa',
-    )
-    expect(oscura('<span data-colore="rosso">Ho preso 20 kg</span> <mark data-sfondo="giallo">da casa</mark>', new Set())).toBe(
-      'Ho preso 20 kg da casa',
-    )
+  it('l’abbinamento dei post non legge i tag come parole', () => {
     const fonti = fontiDelContenuto({
       nome: 'Reel #3 - TOF - Trazioni',
       bozza: null,

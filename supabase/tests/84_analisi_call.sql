@@ -11,6 +11,9 @@ select plan(57);
 create or replace function pg_temp.codice(p_sql text) returns text language plpgsql as $$
 begin execute p_sql; return 'ok'; exception when others then return sqlstate; end; $$;
 
+-- off from 27/12/2026 (20261227100000): here the machinery is tested as if it were on
+update public.call_lavori_stato set analisi_attive = true;
+
 -- A: Dany's closer (3333) · B: the admin's own call (1111). Same setter (2222).
 insert into public.leads (id, nome, instagram_handle, setter_id, fonte, stato, note) values
   ('84840000-0000-4000-8000-000000000001', 'Marco Sentinella', '@marco_sentinella', '22222222-2222-4222-8222-222222222222', 'dm_inbound', 'follow_up', 'SENTINELLA-NOTA-LEAD'),
@@ -186,7 +189,7 @@ select ok(not (public.backup_completo() ? 'call_valutazioni') and not (public.ba
 update public.calls set programmata_il = now() - interval '25 months' where id = '84840000-0000-4000-8000-0000000000a1';
 select public.call_analisi_pulizia();
 select is((select count(*)::integer from public.call_analisi where call_id = '84840000-0000-4000-8000-0000000000a1'), 0, 'oltre 24 mesi dalla call l''analisi se ne va');
-select ok(exists (select 1 from cron.job where jobname = 'call-tick' and schedule = '4-59/5 * * * *'), 'il job call-tick esiste');
+select ok(not exists (select 1 from cron.job where jobname = 'call-tick'), 'il job call-tick non gira più (27/12/2026)');
 
 select * from finish();
 rollback;

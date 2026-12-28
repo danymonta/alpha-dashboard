@@ -2,6 +2,8 @@ import { ChevronLeft } from 'lucide-react'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
+import { DescrizionePagina } from '@/components/pagina/descrizione-pagina'
+
 type Props = {
   titolo: string
   /** A sentence; may hold a link to the sibling page. */
@@ -24,12 +26,14 @@ export function IntestazionePagina({ titolo, descrizione, azione, indietro }: Pr
           {indietro.etichetta}
         </Link>
       ) : null}
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      {/* on a phone the action sits next to the title when there is room, and the sentence goes under
+          both (1.99.0): the content starts higher. From md the title and the sentence on the left */}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 md:items-start md:gap-3">
         {/* min-w-0 and break-words: a title written by someone (a content's Name, a pasted link)
             wraps inside the screen, never widens the page */}
-        <div className="min-w-0 space-y-1">
-          <h1 className="font-heading text-xl font-semibold break-words md:text-2xl">{titolo}</h1>
-          {descrizione ? <p className="text-sm text-muted-foreground">{descrizione}</p> : null}
+        <div className="contents md:block md:min-w-0 md:flex-1 md:basis-80 md:space-y-1">
+          <h1 className="min-w-0 font-heading text-xl font-semibold break-words md:text-2xl">{titolo}</h1>
+          {descrizione ? <DescrizionePagina>{descrizione}</DescrizionePagina> : null}
         </div>
         {azione}
       </div>

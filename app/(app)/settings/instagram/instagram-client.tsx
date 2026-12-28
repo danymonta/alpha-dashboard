@@ -3,7 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { CircleCheck, KeyRound, LoaderCircle, Plus, RefreshCw, TriangleAlert } from 'lucide-react'
 import { useId, useRef, useState, useTransition, type FormEvent } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 
 import {
@@ -26,7 +26,6 @@ import { useLingua } from '@/components/i18n/lingua-provider'
 import { ErroreCampo } from '@/components/form/errore-campo'
 import { CLASSE_SELECT, ErroreModulo } from '@/components/form/foglio-modifica'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { formato } from '@/lib/format'
@@ -240,35 +239,7 @@ export function RigaEsclusione({ username, motivo }: { username: string; motivo:
   )
 }
 
-/**
- * «Cancella anche i suoi messaggi già salvati nell’Insight» (1.35.0, D16):
- * checked by default in both exclusion forms. The whole row is the 44px target.
- */
-export function CasellaCancellaMessaggi({
-  checked,
-  onCheckedChange,
-  disabled,
-}: {
-  checked: boolean
-  onCheckedChange: (checked: boolean) => void
-  disabled?: boolean
-}) {
-  const etichetta = INSTAGRAM_IMPOSTAZIONI[useLingua()].esclusione.cancellaMessaggi
-  return (
-    <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
-      <Checkbox
-        checked={checked}
-        onCheckedChange={(v) => onCheckedChange(v === true)}
-        aria-label={etichetta}
-        className="size-5"
-        disabled={disabled}
-      />
-      <span aria-hidden="true">{etichetta}</span>
-    </label>
-  )
-}
-
-/** A new account whose chats never count, and never reach the Insight. */
+/** A new account whose chats never count. */
 export function NuovaEsclusione() {
   const [errore, setErrore] = useState<string | null>(null)
   const id = useId()
@@ -276,13 +247,12 @@ export function NuovaEsclusione() {
   const t = INSTAGRAM_IMPOSTAZIONI[lingua].esclusione
   const {
     register,
-    control,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<EsclusioneInput, unknown, Esclusione>({
     resolver: zodResolver(esclusioneSchema),
-    defaultValues: { username: '', motivo: '', cancella_messaggi: true },
+    defaultValues: { username: '', motivo: '' },
   })
 
   const invia = handleSubmit(async (valori) => {
@@ -298,10 +268,9 @@ export function NuovaEsclusione() {
       setErrore(traduciImpostazioni(esito.errore, lingua))
       return
     }
-    toast.success(esito.cancellati ? t.cancellati : t.esclusa(valori.username))
-    if (esito.avviso) toast.warning(traduciImpostazioni(esito.avviso, lingua))
+    toast.success(t.esclusa(valori.username))
     // explicit: after a submit through the resolver the form may hold its output (motivo null)
-    reset({ username: '', motivo: '', cancella_messaggi: true })
+    reset({ username: '', motivo: '' })
   })
 
   const erroreUsername = traduciImpostazioni(errors.username?.message, lingua)
@@ -348,17 +317,6 @@ export function NuovaEsclusione() {
           <ErroreCampo id={`${id}-errore-motivo`} messaggio={erroreMotivo} />
         </div>
       </div>
-      <Controller
-        control={control}
-        name="cancella_messaggi"
-        render={({ field }) => (
-          <CasellaCancellaMessaggi
-            checked={field.value !== false}
-            onCheckedChange={field.onChange}
-            disabled={isSubmitting}
-          />
-        )}
-      />
       <ErroreModulo testo={errore} />
       <Button type="submit" variant="outline" className="h-11 w-full sm:w-auto" disabled={isSubmitting}>
         {isSubmitting ? (

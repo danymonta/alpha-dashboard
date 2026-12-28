@@ -5,7 +5,7 @@ import { useTransition } from 'react'
 
 import { impostaSoldiNascosti } from '@/app/actions/soldi'
 import { useTesti } from '@/components/i18n/lingua-provider'
-import { OCCHIO_SOLDI } from '@/lib/i18n/testi/dalle-call'
+import { OCCHIO_SOLDI } from '@/lib/i18n/testi/soldi'
 import { cn } from '@/lib/utils'
 
 /**

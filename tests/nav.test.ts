@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { TUTTI_I_RUOLI, percorsoIniziale } from '@/lib/auth/roles'
-import { Megaphone, Rocket, Sparkles } from 'lucide-react'
+import { Megaphone, Rocket } from 'lucide-react'
 
 import {
   esitiDellaVoce,
@@ -10,10 +10,8 @@ import {
   nomeConPromemoria,
   promemoriaDellaVoce,
   promemoriaDiAltro,
-  testoCommenti,
   testoDaApprovare,
   testoEsiti,
-  totalePromemoria,
   vociNav,
   type VoceNav,
 } from '@/lib/nav'
@@ -56,8 +54,6 @@ describe('Setter e Closer al posto di Setting (07/10/2026)', () => {
     const setter = voce('admin', 'Setter')
     const closer = voce('admin', 'Closer')
     expect(isAttiva('/setting', setter)).toBe(true)
-    expect(isAttiva('/setting/contatti', setter)).toBe(true)
-    expect(isAttiva('/setting/contatti', closer)).toBe(false)
     expect(isAttiva('/setting/closer', setter)).toBe(false)
     expect(isAttiva('/setting/closer/giorno', setter)).toBe(false)
     expect(isAttiva('/setting', closer)).toBe(false)
@@ -145,97 +141,52 @@ describe('il numero delle giornate da approvare (08/10/2026)', () => {
   })
 
   it('ogni voce porta solo il suo numero, mai a zero', () => {
-    const promemoria = { esiti: 3, daApprovare: 2, commenti: 0 }
-    expect(promemoriaDellaVoce(voce('admin', 'Setter'), promemoria)).toEqual({ esiti: 0, daApprovare: 2, commenti: 0 })
-    expect(promemoriaDellaVoce(voce('admin', 'Closer'), promemoria)).toEqual({ esiti: 3, daApprovare: 0, commenti: 0 })
-    expect(promemoriaDellaVoce(voce('admin', 'Vendite'), promemoria)).toEqual({ esiti: 0, daApprovare: 0, commenti: 0 })
-    expect(promemoriaDellaVoce(voce('setter', 'Oggi'), promemoria)).toEqual({ esiti: 0, daApprovare: 2, commenti: 0 })
-    expect(promemoriaDellaVoce(voce('setter', 'Oggi'), { esiti: 0, daApprovare: 0, commenti: 0 })).toEqual({
+    const promemoria = { esiti: 3, daApprovare: 2 }
+    expect(promemoriaDellaVoce(voce('admin', 'Setter'), promemoria)).toEqual({ esiti: 0, daApprovare: 2 })
+    expect(promemoriaDellaVoce(voce('admin', 'Closer'), promemoria)).toEqual({ esiti: 3, daApprovare: 0 })
+    expect(promemoriaDellaVoce(voce('admin', 'Vendite'), promemoria)).toEqual({ esiti: 0, daApprovare: 0 })
+    expect(promemoriaDellaVoce(voce('setter', 'Oggi'), promemoria)).toEqual({ esiti: 0, daApprovare: 2 })
+    expect(promemoriaDellaVoce(voce('setter', 'Oggi'), { esiti: 0, daApprovare: 0 })).toEqual({
       esiti: 0,
-      daApprovare: 0,
-      commenti: 0
+      daApprovare: 0
     })
   })
 
   it('«Altro» dell’admin porta gli esiti (Closer); le giornate da approvare stanno su «Setter», nella barra', () => {
-    const inAltro = promemoriaDiAltro(vociNav('admin').altre, { esiti: 3, daApprovare: 2, commenti: 0 })
-    expect(inAltro).toEqual({ esiti: 3, daApprovare: 0, commenti: 0 })
+    const inAltro = promemoriaDiAltro(vociNav('admin').altre, { esiti: 3, daApprovare: 2 })
+    expect(inAltro).toEqual({ esiti: 3, daApprovare: 0 })
     expect(nomeConPromemoria('Altro', inAltro)).toBe('Altro, 3 esiti da registrare')
     // the setter's «Altro» has none of them
-    expect(promemoriaDiAltro(vociNav('setter').altre, { esiti: 3, daApprovare: 2, commenti: 4 })).toEqual({
+    expect(promemoriaDiAltro(vociNav('setter').altre, { esiti: 3, daApprovare: 2 })).toEqual({
       esiti: 0,
-      daApprovare: 0,
-      commenti: 0
+      daApprovare: 0
     })
   })
 
   it('le parole per chi usa un lettore di schermo', () => {
     expect(testoDaApprovare(1)).toBe('1 giornata da approvare')
     expect(testoDaApprovare(2)).toBe('2 giornate da approvare')
-    expect(nomeConPromemoria('Setter', { esiti: 0, daApprovare: 2, commenti: 0 })).toBe('Setter, 2 giornate da approvare')
-    expect(nomeConPromemoria('Oggi', { esiti: 0, daApprovare: 1, commenti: 0 })).toBe('Oggi, 1 giornata da approvare')
-    expect(nomeConPromemoria('Oggi', { esiti: 0, daApprovare: 0, commenti: 0 })).toBeUndefined()
+    expect(nomeConPromemoria('Setter', { esiti: 0, daApprovare: 2 })).toBe('Setter, 2 giornate da approvare')
+    expect(nomeConPromemoria('Oggi', { esiti: 0, daApprovare: 1 })).toBe('Oggi, 1 giornata da approvare')
+    expect(nomeConPromemoria('Oggi', { esiti: 0, daApprovare: 0 })).toBeUndefined()
   })
 })
 
-describe('il numero dei commenti da scrivere (08/10/2026)', () => {
-  it('solo su «Oggi» del setter: mai all’admin, mai a un altro ruolo', () => {
-    const conNumero = Object.fromEntries(
-      TUTTI_I_RUOLI.map((ruolo) => [ruolo, tutte(ruolo).filter((v) => v.commenti).map((v) => v.href)]),
-    )
-    expect(conNumero).toEqual({
-      admin: [],
-      setter: ['/today'],
-      closer: [],
-      coach: [],
-      editor: [],
-      marketing: [],
-      nutrizione: [],
-      dev: [],
-      // the business coach reads and never has to act: no number (22/10/2026)
-      business_coach: [],
-    })
-    // in the bar, never behind "Altro"
-    expect(vociNav('setter').principali.some((v) => v.commenti)).toBe(true)
-    // the admin's items never carry it, whatever the number
-    for (const v of tutte('admin')) {
-      expect(promemoriaDellaVoce(v, { esiti: 0, daApprovare: 0, commenti: 5 }).commenti, v.href).toBe(0)
-    }
-  })
-
-  it('«Oggi» porta i due numeri, e il nome li dice separati', () => {
-    const oggi = promemoriaDellaVoce(voce('setter', 'Oggi'), { esiti: 0, daApprovare: 1, commenti: 2 })
-    expect(oggi).toEqual({ esiti: 0, daApprovare: 1, commenti: 2 })
-    expect(totalePromemoria(oggi)).toBe(3)
-    expect(nomeConPromemoria('Oggi', oggi)).toBe('Oggi, 1 giornata da approvare, 2 commenti da scrivere')
-    expect(nomeConPromemoria('Oggi', { esiti: 0, daApprovare: 0, commenti: 1 })).toBe('Oggi, 1 commento da scrivere')
-  })
-
-  it('le parole per chi usa un lettore di schermo', () => {
-    expect(testoCommenti(1)).toBe('1 commento da scrivere')
-    expect(testoCommenti(3)).toBe('3 commenti da scrivere')
-  })
-})
-
-
-describe('l’area Marketing: le tre pagine, ognuna una voce (1.38.0; «Pubblicati» al posto di «Post di Instagram» e «Analisi», 25/10/2026)', () => {
+describe('l’area Marketing: le due pagine, ognuna una voce (1.38.0; «Pubblicati» al posto di «Post di Instagram» e «Analisi», 25/10/2026)', () => {
   const PAGINE = [
     ['Piano editoriale', '/marketing/contenuti'],
     ['Pubblicati', '/marketing/pubblicati'],
-    ['Spunti', '/marketing/spunti'],
   ]
 
-  it('solo admin, video editor e marketing hanno il gruppo «Marketing», con le tre voci nello stesso ordine', () => {
+  it('solo admin, video editor e marketing hanno il gruppo «Marketing», con le due voci nello stesso ordine', () => {
     const conMarketing = TUTTI_I_RUOLI.filter((ruolo) => tutte(ruolo).some((v) => v.href.startsWith('/marketing')))
     // the business coach has no menu at all (1.58.0): only the sales recap
     expect(conMarketing).toEqual(['admin', 'editor', 'marketing'])
     for (const ruolo of conMarketing) {
-      // «Dalle call» (27/10/2026) only for the admin: the call analyses are his
-      const attese = ruolo === 'admin' ? [...PAGINE, ['Dalle call', '/marketing/dalle-call']] : PAGINE
-      expect(gruppo(ruolo, 'Marketing').map((v) => [v.etichetta, v.href]), ruolo).toEqual(attese)
+      expect(gruppo(ruolo, 'Marketing').map((v) => [v.etichetta, v.href]), ruolo).toEqual(PAGINE)
       for (const v of gruppo(ruolo, 'Marketing')) {
         // no badge at all: nobody has to link a post (CLAUDE.md section 17)
-        expect(v.esiti || v.daApprovare || v.commenti, `${ruolo} → ${v.href}`).toBeFalsy()
+        expect(v.esiti || v.daApprovare, `${ruolo} → ${v.href}`).toBeFalsy()
       }
     }
   })
@@ -248,18 +199,16 @@ describe('l’area Marketing: le tre pagine, ognuna una voce (1.38.0; «Pubblica
     expect(isAttiva('/marketingx/contenuti', contenuti)).toBe(false)
     const pubblicati = voce('admin', 'Pubblicati')
     expect(isAttiva('/marketing/pubblicati', pubblicati)).toBe(true)
-    expect(isAttiva('/marketing/spunti', pubblicati)).toBe(false)
     expect(isAttiva('/marketing/pubblicati', voce('marketing', 'Pubblicati'))).toBe(true)
     // the old pages redirect (proxy.ts): no item is lit on them
     expect(isAttiva('/marketing/instagram', pubblicati)).toBe(false)
     expect(isAttiva('/marketing/analisi', pubblicati)).toBe(false)
-    expect(isAttiva('/marketing/spunti', voce('editor', 'Spunti'))).toBe(true)
   })
 
   it('nessuna voce del Marketing porta un numero: nessuno è tenuto a collegare un post (25/10/2026)', () => {
     for (const ruolo of TUTTI_I_RUOLI) {
       for (const v of tutte(ruolo).filter((x) => x.href.startsWith('/marketing'))) {
-        expect(promemoriaDellaVoce(v, { esiti: 3, daApprovare: 2, commenti: 1 }), `${ruolo} → ${v.href}`).toEqual({ esiti: 0, daApprovare: 0, commenti: 0 })
+        expect(promemoriaDellaVoce(v, { esiti: 3, daApprovare: 2 }), `${ruolo} → ${v.href}`).toEqual({ esiti: 0, daApprovare: 0 })
       }
     }
   })
@@ -267,14 +216,14 @@ describe('l’area Marketing: le tre pagine, ognuna una voce (1.38.0; «Pubblica
   it('il video editor ha il Piano editoriale come quarta voce della barra e parte ancora dai suoi task', () => {
     const { principali, altre } = vociNav('editor')
     expect(principali.map((v) => v.href)).toEqual(['/task', '/progetti', '/tempo', '/marketing/contenuti'])
-    expect(altre.map((v) => v.href)).toEqual(['/marketing/pubblicati', '/marketing/spunti', '/changelog'])
+    expect(altre.map((v) => v.href)).toEqual(['/marketing/pubblicati', '/changelog'])
     expect(percorsoIniziale('editor')).toBe('/task')
   })
 
   it('il marketing parte dal calendario e ha anche i Progetti, come il video editor', () => {
     const { principali, altre } = vociNav('marketing')
     expect(principali.map((v) => v.href)).toEqual(['/marketing/contenuti', '/task', '/progetti', '/tempo'])
-    expect(altre.map((v) => v.href)).toEqual(['/marketing/pubblicati', '/marketing/spunti', '/changelog'])
+    expect(altre.map((v) => v.href)).toEqual(['/marketing/pubblicati', '/changelog'])
     expect(percorsoIniziale('marketing')).toBe('/marketing/contenuti')
   })
 
@@ -326,7 +275,7 @@ describe('il menu a gruppi (1.38.0)', () => {
       'Rinnovi',
     ])
     expect(per('Team')).toEqual(['Setter', 'Closer', 'Provvigioni'])
-    expect(per('Marketing')).toEqual(['Piano editoriale', 'Pubblicati', 'Spunti', 'Dalle call'])
+    expect(per('Marketing')).toEqual(['Piano editoriale', 'Pubblicati'])
     expect(per('Progetti')).toEqual(['Progetti', 'I miei task', 'Tempo'])
     // the admin opens the business coach's page too (1.58.0)
     expect(per('Amministrazione')).toEqual(['Costi', 'Spese personali', 'Recap del business coach', 'Novità'])
@@ -385,42 +334,6 @@ describe('il menu a gruppi (1.38.0)', () => {
     for (const ruolo of TUTTI_I_RUOLI.filter((r) => r !== 'business_coach')) {
       expect(voce(ruolo, 'Novità').Icona, ruolo).toBe(Megaphone)
     }
-  })
-})
-
-describe('Insight 24h: una scheda, non una voce (1.38.0)', () => {
-  it('nessun ruolo ha /insight nel menu, nella barra o in «Altro»', () => {
-    for (const ruolo of TUTTI_I_RUOLI) {
-      expect(tutte(ruolo).map((v) => v.href), ruolo).not.toContain('/insight')
-      expect(tutte(ruolo).map((v) => v.etichetta), ruolo).not.toContain('Insight ultime 24h')
-      // the sparkles were the Insight's: they are no longer an icon of the menu
-      expect(tutte(ruolo).filter((v) => v.Icona === Sparkles), ruolo).toEqual([])
-    }
-  })
-
-  it('«Setter» dell’admin e «Oggi» del setter restano accese su /insight', () => {
-    const setter = voce('admin', 'Setter')
-    expect(isAttiva('/insight', setter)).toBe(true)
-    expect(isAttiva('/setting', setter)).toBe(true)
-    expect(isAttiva('/setting/closer', setter)).toBe(false)
-    expect(isAttiva('/insightx', setter)).toBe(false)
-    const oggi = voce('setter', 'Oggi')
-    expect(isAttiva('/insight', oggi)).toBe(true)
-    expect(isAttiva('/today', oggi)).toBe(true)
-    expect(isAttiva('/insightx', oggi)).toBe(false)
-    // nobody else lights on it
-    for (const ruolo of TUTTI_I_RUOLI) {
-      for (const v of tutte(ruolo)) {
-        if (v.href === '/setting' || v.href === '/today') continue
-        expect(isAttiva('/insight', v), `${ruolo} → ${v.href}`).toBe(false)
-      }
-    }
-  })
-
-  it('la barra del setter non cambia: Oggi, Nuova call, Pipeline, I miei numeri', () => {
-    const { principali, altre } = vociNav('setter')
-    expect(principali.map((v) => v.href)).toEqual(['/today', '/calls/new', '/leads', '/my-numbers'])
-    expect(altre.map((v) => v.href)).toEqual(['/calls', '/setting/closer', '/progetti', '/task', '/tempo', '/changelog'])
   })
 })
 
@@ -483,10 +396,9 @@ describe('Onboarding (1.77.0, 12/11/2026): la sezione dei clienti nuovi, solo de
 
   it('non porta nessun numero: né esiti, né giornate, né commenti', () => {
     const onboarding = voce('admin', 'Onboarding')
-    expect(promemoriaDellaVoce(onboarding, { esiti: 3, daApprovare: 2, commenti: 1 })).toEqual({
+    expect(promemoriaDellaVoce(onboarding, { esiti: 3, daApprovare: 2 })).toEqual({
       esiti: 0,
-      daApprovare: 0,
-      commenti: 0,
+      daApprovare: 0
     })
   })
 })

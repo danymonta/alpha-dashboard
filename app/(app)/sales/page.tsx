@@ -2,6 +2,7 @@ import { Plus, Receipt } from 'lucide-react'
 import Link from 'next/link'
 
 import { LinkBottone } from '@/components/link-bottone'
+import { FormFiltri } from '@/components/pagina/form-filtri'
 import { IntestazionePagina } from '@/components/pagina/intestazione'
 import { SelettorePeriodo } from '@/components/pagina/selettore-periodo'
 import { StatoVuoto } from '@/components/stati/stato-vuoto'
@@ -78,7 +79,7 @@ export default async function VenditePage({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SelettorePeriodo periodo={periodo} oggi={oggi} percorso="/sales" parametri={filtriAttivi} />
 
-        <form method="get" className="flex flex-wrap items-center gap-2" aria-label={t.filtri}>
+        <FormFiltri percorso="/sales" className="flex flex-wrap items-center gap-2 aria-busy:opacity-60" aria-label={t.filtri}>
           {/* the filters keep the period: ?mese= or ?da=&a= */}
           {Object.entries(periodo.parametri).map(([chiave, valore]) => (
             <input key={chiave} type="hidden" name={chiave} value={valore} />
@@ -104,10 +105,13 @@ export default async function VenditePage({
               <option key={p.id} value={p.id}>{p.nome}</option>
             ))}
           </select>
-          <button type="submit" className="h-11 rounded-lg border border-input px-3 text-sm hover:bg-accent">
-            {t.filtra}
-          </button>
-        </form>
+          {/* the choice applies by itself; the button is for a page whose script has not loaded */}
+          <noscript>
+            <button type="submit" className="h-11 rounded-lg border border-input px-3 text-sm hover:bg-accent">
+              {t.filtra}
+            </button>
+          </noscript>
+        </FormFiltri>
       </div>
 
       {righe.length === 0 ? (

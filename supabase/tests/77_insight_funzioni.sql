@@ -1254,14 +1254,13 @@ select ok(
 );
 
 -- ---------------------------------------------------------------------------
--- 20. The two pg_cron jobs
+-- 20. The pg_cron jobs: from 27/12/2026 only the nightly cleanup
 -- ---------------------------------------------------------------------------
 select is(
   (select array_agg(row(jobname, schedule, command)::text order by jobname) from cron.job
    where jobname like 'insight-%'),
-  array[row('insight-pulizia', '20 2 * * *', 'select public.insight_pulizia()')::text,
-        row('insight-tick', '*/5 * * * *', 'select public.insight_tick()')::text],
-  'il tick ogni 5 minuti e la pulizia ogni notte, senza la chiave nel comando'
+  array[row('insight-pulizia', '20 2 * * *', 'select public.insight_pulizia()')::text],
+  'resta solo la pulizia di ogni notte: il recap non parte più (27/12/2026)'
 );
 
 select * from finish();

@@ -1,6 +1,5 @@
 import { ChevronLeft, ChevronRight, UserCheck } from 'lucide-react'
 import Link from 'next/link'
-import { Suspense } from 'react'
 
 import {
   CAMPI_PROPOSTA,
@@ -17,10 +16,7 @@ import {
 import { ReportForm } from '@/app/(app)/today/report-form'
 import { SceltaGiorno } from '@/app/(app)/today/scelta-giorno'
 import { LegendaSezione } from '@/components/metriche/legenda-sezione'
-import { CalendlySenzaPrenotazione } from '@/components/setter/calendly-senza-prenotazione'
-import { GiorniSenzaCommento } from '@/components/setter/giorni-senza-commento'
 import { ProposteInstagram } from '@/components/setter/proposte-instagram'
-import { SchedeInsight } from '@/components/insight/schede-insight'
 import { requireRuolo } from '@/lib/auth/session'
 import { aggiungiGiorni, dataReportValida, oggiRoma } from '@/lib/date'
 import { etichettaGiornoIn } from '@/lib/i18n/date'
@@ -29,7 +25,6 @@ import { OGGI } from '@/lib/i18n/testi/oggi'
 import { decisaDaUnAltroIn } from '@/lib/i18n/testi/proposte'
 import type { Lingua } from '@/lib/i18n/lingua'
 import { legende } from '@/lib/metriche/legenda-en'
-import { giorniSenzaCommento } from '@/lib/setting/commenti-mancanti'
 import { createClient } from '@/lib/supabase/server'
 import { REPORT_VUOTO, valoriDaRiga, type ValoriReport } from '@/lib/validation/report'
 
@@ -75,7 +70,7 @@ export default async function OggiPage({
   const t = OGGI[lingua]
 
   const supabase = await createClient()
-  const [{ data: report, error }, proposte, decisaDelGiorno, senzaCommento] = await Promise.all([
+  const [{ data: report, error }, proposte, decisaDelGiorno] = await Promise.all([
     supabase
       .from('setter_daily_reports')
       .select(
@@ -102,8 +97,6 @@ export default async function OggiPage({
       .eq('data', data)
       .neq('stato', 'da_confermare')
       .maybeSingle(),
-    // his other days from 08/10/2026 without the required comment (Dany, 08/10/2026): only his, never the admin's
-    giorniSenzaCommento(supabase, profilo.id, oggi, data),
   ])
 
   if (error) throw new Error(t.errore)
@@ -140,9 +133,6 @@ export default async function OggiPage({
 
   return (
     <div className="max-w-xl">
-      {/* the recap of the DMs of the last 24 hours is the second tab of Oggi (1.38.0) */}
-      <SchedeInsight ruolo="setter" attiva="principale" />
-
       <header className="mb-2 flex items-center justify-between gap-2">
         <NavGiorno
           href={hrefGiorno(precedente, oggi)}
@@ -166,9 +156,6 @@ export default async function OggiPage({
         </NavGiorno>
       </header>
 
-      {/* his other days from 08/10/2026 still without the comment of the day: his own reminder */}
-      {senzaCommento ? <GiorniSenzaCommento {...senzaCommento} oggi={oggi} lingua={lingua} /> : null}
-
       {decisaDa ? (
         <p
           className="mb-4 flex items-start gap-2 rounded-xl border border-border px-3 py-2 text-sm text-muted-foreground"
@@ -190,13 +177,6 @@ export default async function OggiPage({
         errore={!!proposte.error || erroreTuoi || !!decisaDelGiorno.error}
         idTitoloPagina={ID_TITOLO}
       />
-
-      {/* the leads that got the Calendly and did not book (1.75.0): his to-do of today, from the Insight */}
-      {data === oggi ? (
-        <Suspense fallback={null}>
-          <CalendlySenzaPrenotazione oggi={oggi} />
-        </Suspense>
-      ) : null}
 
       <ReportForm
         key={`${data}:${decisaDelGiorno.data?.deciso_il ?? ''}`}

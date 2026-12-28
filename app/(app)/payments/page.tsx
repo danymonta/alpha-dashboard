@@ -8,7 +8,7 @@ import { SelettorePeriodo } from '@/components/pagina/selettore-periodo'
 import { StatoRata } from '@/components/pagamento/stato-rata'
 import { BottoneWhatsApp } from '@/components/pagamento/whatsapp'
 import { StatoVuoto } from '@/components/stati/stato-vuoto'
-import { IndicatoreLink, LinkRiga } from '@/components/shell/link-riga'
+import { IndicatoreLink, LinkRiga, NumeroFiltro } from '@/components/shell/link-riga'
 import { requireRuolo } from '@/lib/auth/session'
 import { aggiungiGiorni, oggiRoma } from '@/lib/date'
 import { formato } from '@/lib/format'
@@ -193,7 +193,7 @@ export default async function IncassiPage({
             )}
           >
             {etichettaVista(v)}
-            <span className="num text-xs opacity-80">{nVista[v]}</span>
+            <NumeroFiltro>{nVista[v]}</NumeroFiltro>
           </LinkRiga>
         ))}
         </StrisciaScorrevole>

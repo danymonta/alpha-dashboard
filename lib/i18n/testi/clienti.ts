@@ -101,6 +101,7 @@ export const CLIENTI = bilingue(
     closer: 'Closer',
     clienteDal: 'Cliente dal',
     note: 'Note',
+    pagamenti: (n: number) => `Pagamenti mese per mese (${n})`,
     storico: (n: number) => `Storico percorsi (${n})`,
     nessunPercorso: 'Nessun percorso registrato',
     nessunPercorsoAdmin:
@@ -231,6 +232,7 @@ export const CLIENTI = bilingue(
     closer: 'Closer',
     clienteDal: 'Client since',
     note: 'Notes',
+    pagamenti: (n: number) => `Payments month by month (${n})`,
     storico: (n: number) => `Programme history (${n})`,
     nessunPercorso: 'No programme recorded',
     nessunPercorsoAdmin:

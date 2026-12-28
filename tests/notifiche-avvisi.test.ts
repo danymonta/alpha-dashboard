@@ -10,7 +10,6 @@ import { avvisaCollegamenti, avvisiCollegamenti, creaAvvisiDellaSera } from '@/l
 import { ETICHETTA_TIPO, LIMITI_NOTIFICA, TIPI_AVVISO, TIPI_EMAIL, TIPI_NOTIFICA, etichettaLink, linkInterno } from '@/lib/notifiche/tipi'
 import { FRASI_ERRORE } from '@/lib/instagram/report'
 import { FRASI_FATHOM } from '@/lib/fathom/frasi'
-import { AVVISI_INSIGHT } from '@/lib/insight/frasi'
 
 const ADMIN_A = '11111111-1111-4111-8111-111111111111'
 const ADMIN_B = '11111111-1111-4111-8111-222222222222'
@@ -51,7 +50,7 @@ describe('i tipi di notifica', () => {
     expect(etichettaLink('/payments?vista=ritardo')).toBe('Apri Incassi')
     expect(etichettaLink('/settings/chiavi')).toBe('Apri Chiavi e collegamenti')
     expect(etichettaLink('/setting#da-approvare')).toBe('Apri il tracciamento da approvare')
-    expect(etichettaLink('/settings/instagram#analisi-reel')).toBe('Apri le impostazioni delle analisi')
+    expect(etichettaLink('/settings/instagram#analisi-reel')).toBe('Apri le impostazioni di Instagram')
     expect(etichettaLink('/settings/fathom')).toBe('Apri le impostazioni di Fathom')
     // a settings page is not the setter page
     expect(etichettaLink('/settings/team')).toBe('Apri')
@@ -162,7 +161,7 @@ describe('gli avvisi dei collegamenti', () => {
 
   it('niente di niente quando va tutto bene (token con più di 7 giorni davanti)', () => {
     expect(
-      avvisiCollegamenti({ instagram: { presente: true, scade_il: traGiorni(30), errore: null, errore_il: null }, messenger: nullo, fathom: nullo }, ADESSO),
+      avvisiCollegamenti({ instagram: { presente: true, scade_il: traGiorni(30), errore: null, errore_il: null }, fathom: nullo }, ADESSO),
     ).toEqual([])
   })
 
@@ -209,37 +208,33 @@ describe('gli avvisi dei collegamenti', () => {
     const salvato = '2026-10-10T08:00:00.000Z'
     const stato = (versione: string) => ({
       instagram: { presente: true, scade_il: traGiorni(40), versione, errore: FRASI_ERRORE.token, errore_il: oraFa(2) },
-      messenger: { presente: true, versione, errore: AVVISI_INSIGHT.messenger_token, errore_il: oraFa(2) },
       fathom: { presente: true, versione, errore: FRASI_FATHOM.chiave, errore_il: oraFa(2) },
     })
     const oggi = avvisiCollegamenti(stato(salvato), ADESSO).map((a) => a.chiave)
     const domani = avvisiCollegamenti(stato(salvato), new Date(ADESSO.getTime() + 86_400_000)).map((a) => a.chiave)
-    expect(oggi).toHaveLength(3)
+    expect(oggi).toHaveLength(2)
     expect(domani).toEqual(oggi)
     expect(oggi.every((k) => k.endsWith(`/v${Date.parse(salvato)}`))).toBe(true)
     const nuovo = avvisiCollegamenti(stato('2026-10-18T09:00:00.000Z'), ADESSO).map((a) => a.chiave)
     expect(nuovo.some((k) => oggi.includes(k))).toBe(false)
   })
 
-  it('Messenger e Fathom rifiutati: una chiave per giorno', () => {
+  it('Fathom rifiutato: una chiave per giorno', () => {
     const lista = avvisiCollegamenti(
       {
-        messenger: { presente: true, errore: AVVISI_INSIGHT.messenger_token, errore_il: oraFa(2) },
         fathom: { presente: true, errore: FRASI_FATHOM.chiave, errore_il: oraFa(5) },
       },
       ADESSO,
     )
-    expect(lista.map((a) => a.chiave)).toEqual(['messenger-token-rifiutato/2026-10-19', 'fathom-chiave-rifiutata/2026-10-19'])
+    expect(lista.map((a) => a.chiave)).toEqual(['fathom-chiave-rifiutata/2026-10-19'])
     expect(lista.every((a) => a.tipo === 'chiave_rifiutata' && a.link === '/settings/chiavi')).toBe(true)
-    expect(lista[0].titolo).toContain('Pagina di Messenger')
-    expect(lista[1].titolo).toContain('Fathom')
+    expect(lista[0].titolo).toContain('Fathom')
   })
 
   it('mai un token o una chiave nel testo', () => {
     const lista = avvisiCollegamenti(
       {
         instagram: { presente: true, scade_il: traGiorni(1), errore: null, errore_il: null },
-        messenger: { presente: true, errore: AVVISI_INSIGHT.messenger_token, errore_il: oraFa(2) },
       },
       ADESSO,
     )
@@ -249,7 +244,6 @@ describe('gli avvisi dei collegamenti', () => {
   it('la scansione legge lo stato in SQL, scrive ogni avviso una volta, e non lancia mai', async () => {
     const stato = {
       instagram: { presente: true, scade_il: traGiorni(3), errore: null, errore_il: null },
-      messenger: nullo,
       fathom: nullo,
     }
     const emesse = new Set<string>()

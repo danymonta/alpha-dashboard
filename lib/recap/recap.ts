@@ -1,3 +1,4 @@
+import { leggiAndamento, type Andamento } from '@/lib/panoramica/andamento'
 import type { Json } from '@/lib/supabase/database.types'
 
 /**
@@ -23,6 +24,19 @@ export type ValoriRecap = {
   cash_nuovi_clienti: number
   revenue_nuovi: number
 }
+
+/** The whole cash of the month in the four parts of the Panoramica, and what was signed (metriche_periodo). */
+export const CHIAVI_CASH = [
+  'cash_incassato',
+  'cash_nuovi_clienti',
+  'cash_rate_precedenti',
+  'cash_rinnovo',
+  'cash_upsell',
+  'revenue_firmata',
+  'nuovi_clienti',
+  'rinnovi',
+] as const
+export type ChiaveCash = (typeof CHIAVI_CASH)[number]
 
 export const CHIAVI_DELTA = [
   'dm_totali',
@@ -164,6 +178,10 @@ export type RecapMese = {
   precedenteDa: string
   valori: ValoriRecap
   delta: Record<ChiaveDelta, number | null>
+  cash: Record<ChiaveCash, number>
+  cashDelta: Record<ChiaveCash, number | null>
+  /** The average per month, the active clients and the churn, up to the end of the month. */
+  andamento: Andamento | null
   riepilogo: Riepilogo
   riepilogoPrecedente: Riepilogo
   giorni: GiornoRecap[]
@@ -228,6 +246,8 @@ function numeriGiorno(v: unknown): NumeriGiorno {
 export function leggiRecapMese(json: Json): RecapMese {
   const o = oggetto(json)
   const delta = oggetto(o.delta)
+  const cash = oggetto(o.cash)
+  const cashDelta = oggetto(o.cash_delta)
   return {
     mese: testo(o.mese),
     da: testo(o.da),
@@ -236,6 +256,9 @@ export function leggiRecapMese(json: Json): RecapMese {
     precedenteDa: testo(o.precedente_da),
     valori: valori(o.valori),
     delta: Object.fromEntries(CHIAVI_DELTA.map((k) => [k, numeroONull(delta[k])])) as Record<ChiaveDelta, number | null>,
+    cash: Object.fromEntries(CHIAVI_CASH.map((k) => [k, numero(cash[k])])) as Record<ChiaveCash, number>,
+    cashDelta: Object.fromEntries(CHIAVI_CASH.map((k) => [k, numeroONull(cashDelta[k])])) as Record<ChiaveCash, number | null>,
+    andamento: leggiAndamento((o.andamento ?? null) as Json),
     riepilogo: riepilogo(o.riepilogo),
     riepilogoPrecedente: riepilogo(o.riepilogo_precedente),
     giorni: (Array.isArray(o.giorni) ? o.giorni : []).map((g) => ({ giorno: testo(oggetto(g).giorno), ...numeriGiorno(g) })),
@@ -258,8 +281,8 @@ export function meseVuoto(r: RecapMese): boolean {
     v.call_prenotate === 0 &&
     v.call_svolte === 0 &&
     v.chiuse === 0 &&
-    v.cash_nuovi_clienti === 0 &&
-    v.revenue_nuovi === 0
+    r.cash.cash_incassato === 0 &&
+    r.cash.revenue_firmata === 0
   )
 }
 

@@ -853,9 +853,9 @@ select is(
    where p.pronamespace = 'public'::regnamespace and p.prosecdef and p.proname like 'marketing\_%'
      and not (p.proconfig @> array['search_path=""'])),
   0, 'ogni funzione security definer ha search_path vuoto');
-select is((select count(*)::integer from cron.job where jobname = 'marketing-tick' and schedule = '2-59/5 * * * *'), 1,
-  'il job marketing-tick gira ogni 5 minuti, sfasato dall''Insight');
-select is((select count(*)::integer from cron.job where jobname = 'insight-tick' and schedule = '*/5 * * * *'), 1, 'e quello dell''Insight resta');
+select is((select count(*)::integer from cron.job where jobname = 'marketing-tick'), 0,
+  'il job marketing-tick non gira più (27/12/2026)');
+select is((select count(*)::integer from cron.job where jobname in ('insight-tick', 'call-tick')), 0, 'né quelli dell''Insight e delle call');
 
 select * from finish();
 rollback;

@@ -12,8 +12,8 @@ function testo(id: (typeof ORDINE_CHIAVI)[number]): string {
 }
 
 describe('le guide di Chiavi e collegamenti (1.38.0)', () => {
-  it('sei chiavi, ognuna con la sua guida completa', () => {
-    expect(ORDINE_CHIAVI).toEqual(['instagram', 'messenger', 'fathom', 'calendario', 'google', 'anthropic', 'groq'])
+  it('quattro chiavi, ognuna con la sua guida completa', () => {
+    expect(ORDINE_CHIAVI).toEqual(['instagram', 'fathom', 'calendario', 'google'])
     for (const id of ORDINE_CHIAVI) {
       const g = GUIDE_CHIAVI[id]
       expect(g.id).toBe(id)
@@ -42,8 +42,7 @@ describe('le guide di Chiavi e collegamenti (1.38.0)', () => {
     expect(AVVISO_SCADENZA_GIORNI).toBe(7)
   })
 
-  it('Messenger, Fathom, Claude e Groq: dove andare e dove incollare', () => {
-    expect(testo('messenger')).toContain('Messenger › Impostazioni dell’API')
+  it('Fathom e il calendario: dove andare e dove incollare', () => {
     expect(testo('fathom')).toContain('My Settings › API Access')
     // the calendar (1.76.0): the secret address, never the public one
     expect(testo('calendario')).toContain('Indirizzo segreto in formato iCal')
@@ -51,18 +50,6 @@ describe('le guide di Chiavi e collegamenti (1.38.0)', () => {
     expect(testo('fathom')).toContain('Generate Api Key')
     expect(GUIDE_CHIAVI.fathom.passi.join(' ')).toContain('Non serve nessun webhook')
     expect(GUIDE_CHIAVI.fathom.comeCapireCheFunziona).toContain('Fathom risponde con questa chiave.')
-    const claude = testo('anthropic')
-    expect(claude).toContain('console.anthropic.com › API Keys')
-    expect(claude).toContain('Vercel › il progetto › Settings › Environment Variables')
-    expect(claude).toContain('ANTHROPIC_API_KEY')
-    expect(claude).toContain('Redeploy')
-    const groq = testo('groq')
-    expect(groq).toContain('console.groq.com › API Keys')
-    expect(groq).toContain('ALFIRE_API_KEY')
-    expect(groq).toContain('Redeploy')
-    // Claude and Groq keys are never pasted in the app: only on Vercel
-    expect(GUIDE_CHIAVI.anthropic.doveIncollarla).toContain('Solo su Vercel')
-    expect(GUIDE_CHIAVI.groq.doveIncollarla).toContain('Solo su Vercel')
   })
 
   it('nessuna guida contiene qualcosa che somigli a una chiave vera', () => {

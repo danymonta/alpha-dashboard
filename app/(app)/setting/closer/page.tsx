@@ -2,7 +2,6 @@ import { ChevronDown, ClipboardCheck, Phone } from 'lucide-react'
 
 import { VetroLiquido } from '@/components/vetro/vetro-liquido'
 import { DaRegistrare, caricaCallDaRegistrare } from '@/app/(app)/setting/closer/da-registrare'
-import { DalleRegistrazioni, leggiPer } from '@/app/(app)/setting/closer/dalle-registrazioni'
 import { LinkBottone } from '@/components/link-bottone'
 import { LegendaSezione } from '@/components/metriche/legenda-sezione'
 import { EtichettaConNota } from '@/components/metriche/nota'
@@ -444,18 +443,6 @@ export default async function CloserPage({
               {setter ? t.notaSetter : t.notaAltri}
             </p>
           </section>
-
-          {/* 1.37.0: the recorded calls, for the admin and the closer; the setter reads the page without it */}
-          {setter ? null : (
-            <DalleRegistrazioni
-              periodo={periodo}
-              closer={closer}
-              per={leggiPer(parametri.per)}
-              admin={admin}
-              proprie={ruolo === 'closer' || (admin && (closer === profilo.id))}
-              parametri={{ ...periodo.parametri, closer }}
-            />
-          )}
 
           <LegendaSezione voci={legendaPagina(lingua)} />
         </>

@@ -3,7 +3,10 @@ import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
 
 import { LinkBottone } from '@/components/link-bottone'
+import { EtichettaConNota } from '@/components/metriche/nota'
 import { SelettoreMese } from '@/components/pagina/selettore-mese'
+import { AndamentoBusiness } from '@/components/panoramica/andamento-business'
+import { BarraParti } from '@/components/panoramica/barra-parti'
 import { TileKpi } from '@/components/panoramica/tile-kpi'
 import { CalendarioRecap } from '@/components/recap/calendario-recap'
 import { RiepilogoRecap } from '@/components/recap/riepilogo-recap'
@@ -16,15 +19,25 @@ import { oggiRoma, parseMese, primoDelMeseISO } from '@/lib/date'
 import { formato } from '@/lib/format'
 import { getLingua } from '@/lib/i18n/server'
 import { RECAP } from '@/lib/i18n/testi/recap'
+import { legende } from '@/lib/metriche/legenda-en'
 import { leggiRecapMese, meseVuoto } from '@/lib/recap/recap'
 import { COOKIE_VISTA_RECAP, vistaRecapIniziale } from '@/lib/recap/vista'
 import { createClient } from '@/lib/supabase/server'
+import { cn } from '@/lib/utils'
 
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: RECAP[await getLingua()].titolo }
 }
+
+/** The four parts of the cash, with the colours of the Panoramica's chart. */
+const PARTI = [
+  { chiave: 'cash_nuovi_clienti', voce: 'cash_nuovi_clienti', colore: 'bg-chart-nuovo' },
+  { chiave: 'cash_rate_precedenti', voce: 'cash_rate_precedenti', colore: 'bg-chart-rate-precedenti' },
+  { chiave: 'cash_rinnovo', voce: 'cash_rinnovi', colore: 'bg-chart-rinnovo' },
+  { chiave: 'cash_upsell', voce: 'cash_upsell', colore: 'bg-chart-upsell' },
+] as const
 
 function primo(v: string | string[] | undefined): string | undefined {
   return Array.isArray(v) ? v[0] : v
@@ -33,8 +46,9 @@ function primo(v: string | string[] | undefined): string | undefined {
 /**
  * Recap vendite (1.58.0; by month and by day from 1.59.0, Dany 23/10/2026: «rifai la dashboard
  * per Max… stile calendario dove si vede il mese cosa è successo ogni giorno… visualizzazione a
- * calendario o a tabella»): the business coach's one page, and the admin's view of it. The tiles
- * of the month against the month before, the month as a calendar (or as the Excel sheet) with
+ * calendario o a tabella»): the business coach's one page, and the admin's view of it. The whole cash
+ * of the month in its four parts (27/12/2026: «non mettere solo cash da nuovi clienti ma anche
+ * rinnovi e tieni un totale… un po' come in panoramica»), the trend, the tiles against the month before, the month as a calendar (or as the Excel sheet) with
  * every day's detail, and the ratio boxes of the sheet with the app's definitions. Team totals
  * only: never a name, a client, costs, margin or commissions. Every number comes from
  * recap_mese() (SQL); here only formatting and layout.
@@ -64,7 +78,8 @@ export default async function RecapPage({
   if (error || data === null) throw new Error(t.errore)
 
   const r = leggiRecapMese(data)
-  const v = r.valori
+  const { valori: v, cash } = r
+  const { economics } = legende(lingua)
   const confronto = t.confronto(formatNomeMese(r.precedenteDa))
   // the day of the database decides what is past, today and future
   const giornoDiOggi = r.oggi || oggi
@@ -107,22 +122,37 @@ export default async function RecapPage({
     <div className="space-y-5">
       {intestazione}
 
-      {/* the answer first: the cash the calls brought in, the one gold number */}
-      <div className="grid gap-3 lg:grid-cols-[1.4fr_2fr]" data-testid="recap-kpi">
+      {/* the answer first: all the cash of the month and what it is made of, as in the Panoramica */}
+      <div className="grid gap-3 lg:grid-cols-[1.4fr_1fr]" data-testid="recap-kpi">
         <TileKpi
           hero
           vetro
-          etichetta={{ etichetta: t.cash, spiegazione: t.cashNota }}
-          valore={formatEuro(v.cash_nuovi_clienti, { compatto: true })}
-          delta={r.delta.cash_nuovi_clienti}
+          etichetta={economics.cash_incassato}
+          valore={formatEuro(cash.cash_incassato, { compatto: true })}
+          delta={r.cashDelta.cash_incassato}
           confronto={confronto}
           className="flex flex-col justify-center"
-        />
-        <div className="grid grid-cols-2 content-start gap-3">
+        >
+          <BarraParti totale={cash.cash_incassato} parti={PARTI.map(({ chiave, colore }) => ({ chiave, colore, valore: cash[chiave] }))} />
+          <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3">
+            {PARTI.map(({ chiave, voce, colore }) => (
+              <div key={chiave} className="flex min-w-0 flex-col justify-between gap-0.5">
+                <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <span className={cn('size-2.5 shrink-0 rounded-full', colore)} aria-hidden="true" />
+                  <EtichettaConNota voce={economics[voce]} className="min-w-0" />
+                </dt>
+                <dd className="num text-base font-semibold" data-testid={`recap-${chiave}`}>
+                  {formatEuro(cash[chiave], { compatto: true })}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </TileKpi>
+        <div className="grid grid-cols-2 gap-3">
           <TileKpi
-            etichetta={{ etichetta: t.revenue, spiegazione: t.revenueNota }}
-            valore={formatEuro(v.revenue_nuovi, { compatto: true })}
-            delta={r.delta.revenue_nuovi}
+            etichetta={economics.revenue_firmata}
+            valore={formatEuro(cash.revenue_firmata, { compatto: true })}
+            delta={r.cashDelta.revenue_firmata}
             confronto={confronto}
           />
           <TileKpi
@@ -134,23 +164,24 @@ export default async function RecapPage({
             <p className="mt-1 text-xs text-muted-foreground num">{t.closeRate(formatPercentuale(v.close_rate))}</p>
           </TileKpi>
           <TileKpi
-            etichetta={{ etichetta: t.svolte, spiegazione: t.svolteNota }}
-            valore={formatNumero(v.call_svolte)}
-            delta={r.delta.call_svolte}
+            etichetta={economics.nuovi_clienti}
+            valore={formatNumero(cash.nuovi_clienti)}
+            delta={r.cashDelta.nuovi_clienti}
             confronto={confronto}
-          >
-            <p className="mt-1 text-xs text-muted-foreground num">{t.showRate(formatPercentuale(v.show_rate))}</p>
-          </TileKpi>
+          />
           <TileKpi
-            etichetta={{ etichetta: t.prenotate, spiegazione: t.prenotateNota }}
-            valore={formatNumero(v.call_prenotate)}
-            delta={r.delta.call_prenotate}
+            etichetta={economics.rinnovi}
+            valore={formatNumero(cash.rinnovi)}
+            delta={r.cashDelta.rinnovi}
             confronto={confronto}
           />
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2" data-testid="recap-setting">
+      {r.andamento ? <AndamentoBusiness a={r.andamento} lingua={lingua} /> : null}
+
+      <h2 className="pt-2 font-heading text-lg font-semibold tracking-tight">{t.dalDmAllaCall}</h2>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="recap-setting">
         <TileKpi
           etichetta={{ etichetta: t.dm, spiegazione: t.dmNota }}
           valore={formatNumero(v.dm_totali)}
@@ -167,6 +198,20 @@ export default async function RecapPage({
           delta={r.delta.conversazioni}
           confronto={confronto}
         />
+        <TileKpi
+          etichetta={{ etichetta: t.prenotate, spiegazione: t.prenotateNota }}
+          valore={formatNumero(v.call_prenotate)}
+          delta={r.delta.call_prenotate}
+          confronto={confronto}
+        />
+        <TileKpi
+          etichetta={{ etichetta: t.svolte, spiegazione: t.svolteNota }}
+          valore={formatNumero(v.call_svolte)}
+          delta={r.delta.call_svolte}
+          confronto={confronto}
+        >
+          <p className="mt-1 text-xs text-muted-foreground num">{t.showRate(formatPercentuale(v.show_rate))}</p>
+        </TileKpi>
       </div>
 
       <div className="flex justify-end">

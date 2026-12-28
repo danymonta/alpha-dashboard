@@ -4,13 +4,11 @@ import type { ReactNode } from 'react'
 
 import { ChiaveFathom } from '@/app/(app)/settings/fathom/fathom-client'
 import { TokenInstagram } from '@/app/(app)/settings/instagram/instagram-client'
-import { TokenMessenger } from '@/app/(app)/settings/instagram/messenger-client'
 import { quando } from '@/app/(app)/settings/instagram/quando'
 import { IndirizzoCalendario } from '@/components/calendario/indirizzo-calendario'
 import { FoglioGoogle } from '@/components/impostazioni/foglio-google'
 import { GuidaChiave } from '@/components/impostazioni/guida-chiave'
 import { IntestazionePagina } from '@/components/pagina/intestazione'
-import { alfireConfigurata } from '@/lib/alfire/config'
 import { requireRuolo } from '@/lib/auth/session'
 import { oggiRoma } from '@/lib/date'
 import { formato } from '@/lib/format'
@@ -19,7 +17,6 @@ import { CHIAVI } from '@/lib/i18n/testi/chiavi'
 import { INDIRIZZO_CALENDARIO, traduciErroreCalendario } from '@/lib/i18n/testi/contatti'
 import { FOGLIO_GOOGLE, traduciErroreFoglio } from '@/lib/i18n/testi/foglio'
 import { IMPOSTAZIONI, traduciImpostazioni } from '@/lib/i18n/testi/impostazioni'
-import { insightConfigurato } from '@/lib/insight/config'
 import { FRASI_ERRORE } from '@/lib/instagram/report'
 import { statoToken } from '@/lib/instagram/stato-token'
 import { createClient } from '@/lib/supabase/server'
@@ -93,8 +90,6 @@ export default async function ChiaviPage() {
   const [
     instagram,
     tokenIg,
-    messenger,
-    tokenMsg,
     fathom,
     fathomPresente,
     calendario,
@@ -111,11 +106,6 @@ export default async function ChiaviPage() {
       .maybeSingle(),
     // whether each key is there, never its value
     supabase.rpc('instagram_token_presente'),
-    supabase
-      .from('messenger_collegamento')
-      .select('pagina_nome, token_aggiornato_il, ultimo_errore, ultimo_errore_il')
-      .maybeSingle(),
-    supabase.rpc('messenger_token_presente'),
     supabase.from('fathom_collegamento').select('chiave_aggiornata_il, ultima_prova_il, ultimo_errore, ultimo_errore_il').maybeSingle(),
     supabase.rpc('fathom_chiave_presente'),
     // the calendar «Dany Discovery Call» (1.76.0): whether the address is there, never its value
@@ -134,8 +124,6 @@ export default async function ChiaviPage() {
   if (
     instagram.error ||
     tokenIg.error ||
-    messenger.error ||
-    tokenMsg.error ||
     fathom.error ||
     fathomPresente.error ||
     calendario.error ||
@@ -160,8 +148,6 @@ export default async function ChiaviPage() {
     adesso,
   })
   const scadeGiorno = ig?.token_scade_il ? oggiRoma(new Date(ig.token_scade_il)) : null
-  const messengerPresente = tokenMsg.data === true
-  const msg = messenger.data
   const fathomChiave = fathomPresente.data === true
   const fa = fathom.data
   const cal = calendario.data
@@ -170,8 +156,6 @@ export default async function ChiaviPage() {
   const TG = FOGLIO_GOOGLE[lingua]
   const go = google.data
   const goPresente = googlePresente.data === true
-  const claude = insightConfigurato()
-  const groq = alfireConfigurata()
 
   // what needs a hand, on top: an expired or about-to-expire token, a key that is missing
   const daSistemare: string[] = []
@@ -179,7 +163,6 @@ export default async function ChiaviPage() {
   else if (t.scadePresto && t.giorniAllaScadenza !== null) {
     daSistemare.push(T.daSistemareScadePresto(t.giorniAllaScadenza))
   }
-  if (!claude) daSistemare.push(T.daSistemareClaude)
 
   return (
     <div className="max-w-3xl space-y-6">
@@ -272,66 +255,6 @@ export default async function ChiaviPage() {
       </Scheda>
 
       <Scheda
-        id="messenger"
-        titolo="Messenger"
-        stato={
-          messengerPresente ? (
-            <Stato tono="ok">{T.collegata(msg?.pagina_nome ?? null)}</Stato>
-          ) : (
-            <Stato tono="spenta">{T.nonCollegata}</Stato>
-          )
-        }
-      >
-        <p className="text-sm text-muted-foreground">
-          {T.descrizioneMessenger}
-        </p>
-        <dl className="divide-y divide-border" data-testid="messenger-stato">
-          <Voce etichetta={T.pagina}>
-            {messengerPresente ? (
-              <span className="inline-flex items-start gap-1.5">
-                <CircleCheck className="mt-0.5 size-4 shrink-0 text-status-ok" aria-hidden="true" />
-                <span>
-                  {T.collegata(msg?.pagina_nome ?? null)}
-                  {msg?.token_aggiornato_il ? (
-                    <span className="num block text-muted-foreground">
-                      {T.tokenSalvatoIl(formatData(oggiRoma(new Date(msg.token_aggiornato_il))))}
-                    </span>
-                  ) : null}
-                </span>
-              </span>
-            ) : (
-              <span className="text-muted-foreground">{T.nonCollegata}</span>
-            )}
-          </Voce>
-          {msg?.ultimo_errore ? (
-            <Voce etichetta={T.ultimoErrore}>
-              <span className="flex items-start gap-1.5 text-status-critical" data-testid="messenger-ultimo-errore">
-                <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                <span>
-                  {msg.ultimo_errore_il ? (
-                    <span className="num inline-flex items-center gap-1 text-muted-foreground">
-                      <Clock className="size-3.5" aria-hidden="true" />
-                      {quando(msg.ultimo_errore_il, oggi, lingua)}:
-                    </span>
-                  ) : null}{' '}
-                  {tr(msg.ultimo_errore)}
-                </span>
-              </span>
-            </Voce>
-          ) : null}
-        </dl>
-        <TokenMessenger presente={messengerPresente} />
-        <p className="text-xs text-muted-foreground">
-          {T.notaMessenger}{' '}
-          <Link href="/settings/instagram#chat-messenger-escluse" className="underline underline-offset-4 hover:text-foreground">
-            {T.instagramMessenger}
-          </Link>
-          .
-        </p>
-        <GuidaChiave id="messenger" lingua={lingua} />
-      </Scheda>
-
-      <Scheda
         id="fathom"
         titolo="Fathom"
         stato={
@@ -355,13 +278,6 @@ export default async function ChiaviPage() {
           </p>
         ) : null}
         <ChiaveFathom presente={fathomChiave} salvataIl={fa?.chiave_aggiornata_il ?? null} />
-        <p className="text-xs text-muted-foreground">
-          {T.notaFathom}{' '}
-          <Link href="/settings/fathom" className="underline underline-offset-4 hover:text-foreground">
-            {T.fathom}
-          </Link>
-          .
-        </p>
         <GuidaChiave id="fathom" lingua={lingua} />
       </Scheda>
 
@@ -395,7 +311,7 @@ export default async function ChiaviPage() {
         <IndirizzoCalendario presente={calPresente} />
         <p className="text-xs text-muted-foreground">
           {TC.nota}{' '}
-          <Link href="/setting/contatti" className="underline underline-offset-4 hover:text-foreground">
+          <Link href="/setting" className="underline underline-offset-4 hover:text-foreground">
             {TC.contatti}
           </Link>
           .
@@ -440,48 +356,6 @@ export default async function ChiaviPage() {
         />
         <p className="text-xs text-muted-foreground">{TG.nota}</p>
         <GuidaChiave id="google" lingua={lingua} />
-      </Scheda>
-
-      <Scheda
-        id="anthropic"
-        titolo={T.guida.guide.anthropic.titolo}
-        stato={
-          claude ? (
-            <Stato tono="ok" testId="chiave-anthropic">
-              {T.presenteSuVercel}
-            </Stato>
-          ) : (
-            <Stato tono="errore" testId="chiave-anthropic">
-              {T.mancaAnthropic}
-            </Stato>
-          )
-        }
-      >
-        <p className="text-sm text-muted-foreground">
-          {T.staSuVercel}
-        </p>
-        <GuidaChiave id="anthropic" lingua={lingua} />
-      </Scheda>
-
-      <Scheda
-        id="groq"
-        titolo={T.guida.guide.groq.titolo}
-        stato={
-          groq ? (
-            <Stato tono="ok" testId="chiave-groq">
-              {T.presenteSuVercel}
-            </Stato>
-          ) : (
-            <Stato tono="errore" testId="chiave-groq">
-              {T.mancaGroq}
-            </Stato>
-          )
-        }
-      >
-        <p className="text-sm text-muted-foreground">
-          {T.staSuVercel}
-        </p>
-        <GuidaChiave id="groq" lingua={lingua} />
       </Scheda>
     </div>
   )

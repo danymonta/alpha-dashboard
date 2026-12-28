@@ -26,7 +26,6 @@ const VOCI_IT: VociMenu = {
   Provvigioni: 'Provvigioni',
   'Piano editoriale': 'Piano editoriale',
   Pubblicati: 'Pubblicati',
-  Spunti: 'Spunti',
   'Dalle call': 'Dalle call',
   Progetti: 'Progetti',
   'I miei task': 'I miei task',
@@ -58,7 +57,6 @@ const VOCI_EN: VociMenu = {
   Provvigioni: 'Commissions',
   'Piano editoriale': 'Content plan',
   Pubblicati: 'Published',
-  Spunti: 'Ideas',
   'Dalle call': 'From calls',
   Progetti: 'Projects',
   'I miei task': 'My tasks',
@@ -120,10 +118,8 @@ export const SHELL = bilingue(
     notificheDaLeggere: (n: number) => `Notifiche, ${n} da leggere`,
     esiti: (n: number) => `${n} ${n === 1 ? 'esito' : 'esiti'} da registrare`,
     daApprovare: (n: number) => `${n} ${n === 1 ? 'giornata' : 'giornate'} da approvare`,
-    commenti: (n: number) => `${n} ${n === 1 ? 'commento' : 'commenti'} da scrivere`,
     temaScuro: 'Passa al tema scuro',
     temaChiaro: 'Passa al tema chiaro',
-    chattaAlfire: 'Chatta con Alfire',
     lingua: {
       // the flag shows the language of the page; the name says where the tap leads
       nome: 'Lingua: italiano. Passa all’inglese',
@@ -196,10 +192,8 @@ export const SHELL = bilingue(
     notificheDaLeggere: (n: number) => `Notifications, ${n} unread`,
     esiti: (n: number) => `${n} ${n === 1 ? 'outcome' : 'outcomes'} to record`,
     daApprovare: (n: number) => `${n} ${n === 1 ? 'day' : 'days'} to approve`,
-    commenti: (n: number) => `${n} ${n === 1 ? 'comment' : 'comments'} to write`,
     temaScuro: 'Switch to the dark theme',
     temaChiaro: 'Switch to the light theme',
-    chattaAlfire: 'Chat with Alfire',
     lingua: {
       nome: 'Language: English. Switch to Italian',
       codice: 'EN',

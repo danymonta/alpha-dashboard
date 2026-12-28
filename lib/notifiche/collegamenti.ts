@@ -5,7 +5,6 @@ import { z } from 'zod'
 import { oggiRoma } from '@/lib/date'
 import { formatData } from '@/lib/format'
 import { FRASI_FATHOM } from '@/lib/fathom/frasi'
-import { AVVISI_INSIGHT } from '@/lib/insight/frasi'
 import { FRASI_ERRORE } from '@/lib/instagram/report'
 import { statoToken } from '@/lib/instagram/stato-token'
 import { avvisaRateInRitardo, registraAvviso, type AvvisoDaRegistrare } from '@/lib/notifiche/avvisi'
@@ -19,15 +18,6 @@ const statoSchema = z.object({
     .object({
       presente: z.boolean(),
       scade_il: z.string().nullable(),
-      versione: z.string().nullable().optional(),
-      errore: z.string().nullable(),
-      errore_il: z.string().nullable(),
-    })
-    .nullable()
-    .optional(),
-  messenger: z
-    .object({
-      presente: z.boolean(),
       versione: z.string().nullable().optional(),
       errore: z.string().nullable(),
       errore_il: z.string().nullable(),
@@ -71,8 +61,8 @@ function rifiutataDi(frase: string, errore: string | null, erroreIl: string | nu
 
 /**
  * The alerts the connections call for (pure, tested): the Instagram token that
- * ends within 7 days, that is expired or that Meta refused; the Messenger Page
- * token and the Fathom key that were refused. The key says the event: the end
+ * ends within 7 days, that is expired or that Meta refused; the Fathom key that
+ * was refused. The key says the event: the end
  * date of the token (once), or the refused token or key (once per token: a
  * refusal the night keeps writing is not news again). All of them open Impostazioni › Chiavi e collegamenti.
  */
@@ -90,9 +80,9 @@ export function avvisiCollegamenti(stato: StatoCollegamenti, adesso: Date): Avvi
       avvisi.push({
         tipo: 'chiave_in_scadenza',
         titolo: `Il token di Instagram scade il ${formatData(giornoFine)}: rigeneralo in ${DOVE}`,
-        anteprima: `Mancano ${giorni === 1 ? '1 giorno' : `${giorni} giorni`}. Dopo non si leggono più i DM, i post e l’Insight.`,
+        anteprima: `Mancano ${giorni === 1 ? '1 giorno' : `${giorni} giorni`}. Dopo non si leggono più i DM e i post.`,
         dettagli: [
-          'Senza un token valido si fermano il tracciamento dei DM, la lettura dei post per il calendario dei contenuti e l’Insight.',
+          'Senza un token valido si fermano il tracciamento dei DM e la lettura dei post per il calendario dei contenuti.',
           'Meta › Alpha DM Reader › Instagram › Genera token: la guida passo passo è nella scheda Instagram.',
         ],
         link: LINK,
@@ -102,7 +92,7 @@ export function avvisiCollegamenti(stato: StatoCollegamenti, adesso: Date): Avvi
       avvisi.push({
         tipo: 'chiave_rifiutata',
         titolo: `Il token di Instagram è scaduto: generane uno nuovo in ${DOVE}`,
-        anteprima: `È scaduto il ${formatData(giornoFine)}: i DM, i post e l’Insight non si leggono più.`,
+        anteprima: `È scaduto il ${formatData(giornoFine)}: i DM e i post non si leggono più.`,
         dettagli: ['Meta › Alpha DM Reader › Instagram › Genera token, poi incollalo qui. La guida è nella scheda Instagram.'],
         link: LINK,
         chiave: `instagram-token-scaduto/${giornoFine}`,
@@ -111,25 +101,10 @@ export function avvisiCollegamenti(stato: StatoCollegamenti, adesso: Date): Avvi
       avvisi.push({
         tipo: 'chiave_rifiutata',
         titolo: `Instagram ha rifiutato il token: generane uno nuovo in ${DOVE}`,
-        anteprima: 'Succede quando cambia la password dell’account o Meta lo invalida: i DM, i post e l’Insight sono fermi.',
+        anteprima: 'Succede quando cambia la password dell’account o Meta lo invalida: i DM e i post sono fermi.',
         dettagli: ['Meta › Alpha DM Reader › Instagram › Genera token, poi incollalo qui. La guida è nella scheda Instagram.'],
         link: LINK,
         chiave: `instagram-token-rifiutato/${episodio(ig.versione, giornoRifiuto)}`,
-      })
-    }
-  }
-
-  const fb = stato.messenger
-  if (fb?.presente) {
-    const giorno = rifiutataDi(AVVISI_INSIGHT.messenger_token, fb.errore, fb.errore_il, adesso)
-    if (giorno) {
-      avvisi.push({
-        tipo: 'chiave_rifiutata',
-        titolo: `Meta ha rifiutato il token della Pagina di Messenger: incollane uno nuovo in ${DOVE}`,
-        anteprima: 'Le chat di Messenger non si leggono più nell’Insight finché non lo cambi.',
-        dettagli: ['Meta › Messenger › Impostazioni dell’API: la guida è nella scheda Messenger.'],
-        link: LINK,
-        chiave: `messenger-token-rifiutato/${episodio(fb.versione, giorno)}`,
       })
     }
   }
@@ -141,7 +116,7 @@ export function avvisiCollegamenti(stato: StatoCollegamenti, adesso: Date): Avvi
       avvisi.push({
         tipo: 'chiave_rifiutata',
         titolo: `Fathom ha rifiutato la chiave API: generane una nuova in ${DOVE}`,
-        anteprima: 'Le registrazioni delle call non si leggono e le analisi di Claude sulle call restano ferme.',
+        anteprima: 'Le registrazioni delle call non si leggono finché non la cambi.',
         dettagli: ['Fathom › My Settings › API Access › Generate Api Key: la guida è nella scheda Fathom.'],
         link: LINK,
         chiave: `fathom-chiave-rifiutata/${episodio(fa.versione, giorno)}`,

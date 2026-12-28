@@ -1,10 +1,8 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { z } from 'zod'
 
 import { messaggioErrore, negaSeNon } from '@/lib/auth/azioni'
-import { urlPassoCall } from '@/lib/call/lavori/config'
 import { provaChiave } from '@/lib/fathom/api'
 import { ErroreFathom } from '@/lib/fathom/frasi'
 import { pulisciChiave } from '@/lib/fathom/link'
@@ -15,8 +13,6 @@ export type Esito = { ok: true } | { ok: false; errore: string }
 /** The key saved; `prova` says whether Fathom answers with it (the key itself never comes back). */
 export type EsitoChiave = { ok: true; prova: 'risponde' | { errore: string } } | { ok: false; errore: string }
 
-const PAGINA = '/settings/fathom'
-// the key is pasted there since 1.38.0
 const CHIAVI = '/settings/chiavi'
 const CHIAVE_NON_VALIDA = 'Questa non sembra una chiave di Fathom: copiala di nuovo da Impostazioni › API Access.'
 const INCOLLATO_MAX = 2048
@@ -50,14 +46,7 @@ export async function salvaChiaveFathom(dati: unknown): Promise<EsitoChiave> {
     prova = { errore: errore.message }
     await db.rpc('fathom_segna_esito', { p_errore: errore.message })
   }
-  // the address the database posts the steps of the call work to (also after a restore on a new project)
-  try {
-    await db.rpc('call_imposta_url', { p_url: urlPassoCall() as never })
-  } catch (e) {
-    console.error('[fathom] indirizzo dei passi non scritto:', e instanceof Error ? e.name : 'errore')
-  }
   revalidatePath(CHIAVI)
-  revalidatePath(PAGINA)
   return { ok: true, prova }
 }
 
@@ -68,33 +57,5 @@ export async function togliChiaveFathom(): Promise<Esito> {
   const { error } = await supabase.rpc('fathom_togli_chiave')
   if (error) return { ok: false, errore: messaggioErrore(error, 'Chiave non tolta. Riprova.') }
   revalidatePath(CHIAVI)
-  revalidatePath(PAGINA)
-  return { ok: true }
-}
-
-/** The switch of the analysis of the recorded calls (the brief of the Spunti has none since 1.39.0: it is only on request). */
-export async function impostaInterruttoriCall(input: unknown): Promise<Esito> {
-  const negato = await negaSeNon(['admin'])
-  if (negato) return { ok: false, errore: negato }
-  const letto = z.object({ analisi: z.boolean() }).safeParse(input)
-  if (!letto.success) return { ok: false, errore: 'Richiesta non valida.' }
-  const supabase = await createClient()
-  const { error } = await supabase.rpc('call_imposta_interruttori', {
-    p_analisi: letto.data.analisi,
-  })
-  if (error) return { ok: false, errore: messaggioErrore(error, 'Impostazione non salvata. Riprova.') }
-  revalidatePath(PAGINA)
-  return { ok: true }
-}
-
-export async function impostaLimiteSpesaCall(input: unknown): Promise<Esito> {
-  const negato = await negaSeNon(['admin'])
-  if (negato) return { ok: false, errore: negato }
-  const letto = z.object({ usd: z.number().min(0).max(200) }).safeParse(input)
-  if (!letto.success) return { ok: false, errore: 'Scegli un limite tra 0 e 200 $.' }
-  const supabase = await createClient()
-  const { error } = await supabase.rpc('call_imposta_costo_max', { p_usd: letto.data.usd })
-  if (error) return { ok: false, errore: messaggioErrore(error, 'Limite non salvato. Riprova.') }
-  revalidatePath(PAGINA)
   return { ok: true }
 }

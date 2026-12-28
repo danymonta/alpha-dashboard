@@ -97,9 +97,8 @@ export const COMMENTO_GIORNATA = bilingue(
     ],
     commento: {
       titolo: 'How the day went',
-      descrizione:
-        'Marketing uses it to adapt the content. If the day has DMs or conversations, answer the first two questions (one tap each); the rest is optional.',
-      descrizioneAdmin: 'The setter’s answers about the day, for marketing. All optional.',
+      descrizione: 'A note about the day, if you like: what counts is the numbers above.',
+      descrizioneAdmin: 'The setter’s answers about the day. All optional.',
       facoltativo: 'optional',
       daCompletare: 'To complete',
       daCompletareSpiegazione:

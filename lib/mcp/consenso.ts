@@ -157,7 +157,6 @@ export const CONSENSO = {
   // The calendar: admin, video editor and marketing (azioni, azioneAdmin)
   azioni: [
     'leggere il calendario dei contenuti (reel e caroselli) con i testi delle sezioni, il profilo del cliente ideale e la guida di Dany ai contenuti',
-    'leggere gli ultimi spunti per i contenuti (temi a parole, senza nomi né cifre di persone)',
     'creare contenuti, cambiare proprietà e Status, scrivere script, didascalie e commenti',
   ],
   azioneAdmin: 'eliminare un contenuto, quando glielo chiedi tu',

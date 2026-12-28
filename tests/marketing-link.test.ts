@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 
-import { oscura } from '@/lib/marketing/analisi/oscura'
 import {
   FINE_NUDO,
   INIZIO_NUDO,
@@ -50,8 +49,4 @@ describe('i link delle sezioni', () => {
     expect(ripristinaIndirizzi(`a${INIZIO_NUDO}b`)).toBe('ab')
   })
 
-  it('le analisi tolgono ancora i link prima di Claude', () => {
-    const fuori = oscura('Vedi https://www.instagram.com/reel/ABC/ e www.esempio.it e [testo](https://esempio.it/x)', new Set())
-    expect(fuori).not.toMatch(/https?:|www\./)
-  })
 })

@@ -1,14 +1,11 @@
-import { BREVE_FASCIA } from '@/lib/marketing/analisi/cosa-fare'
-import { ETICHETTA_VERDETTO } from '@/lib/marketing/analisi/parole'
 import { ETICHETTA_TIPO_POST } from '@/lib/marketing/parole-post'
 import { ETICHETTA_PERIODO, ETICHETTA_PIANO_FILTRO, ETICHETTA_TIPO_FILTRO } from '@/lib/marketing/pubblicati/filtri'
 import { SENZA_NUMERI_INSTAGRAM } from '@/lib/marketing/pubblicati/parole'
 import { bilingue } from '@/lib/i18n/lingua'
 
 /**
- * «Pubblicati» (1.53.0): the page, its state lines, tiles, filters and table. Captions, contents'
- * Names and Claude's analysis stay as written; the reel's panel stays Italian for now. Views,
- * Reach, DM and the Notion labels are the same words in both languages.
+ * «Pubblicati» (1.53.0): the page, its state lines, filters and table. Captions and contents'
+ * Names stay as written; Views, Reach and the Notion labels are the same words in both languages.
  */
 export const PUBBLICATI = bilingue(
   {
@@ -17,11 +14,10 @@ export const PUBBLICATI = bilingue(
     erroreDescrizione: 'Non siamo riusciti a caricare i post di Instagram. Riprova fra un momento.',
     caricamento: 'Caricamento dei post di Instagram',
     descrizione: (account: string) =>
-      `I post e i reel ${account} con i loro numeri: cosa hanno fatto su Instagram, quanti lead sono arrivati dai DM e a quale contenuto del Piano editoriale corrispondono. Tocca una riga per l’analisi.`,
+      `I post e i reel ${account} con i loro numeri su Instagram e il contenuto del Piano editoriale a cui corrispondono.`,
     di: (nome: string) => `di ${nome}`,
     account: 'dell’account collegato',
     senzaNumeri: SENZA_NUMERI_INSTAGRAM,
-    senzaVerdetti: 'I verdetti e i confronti non si sono caricati: qui sotto i post con i loro numeri. Riprova fra un momento.',
     elenco: 'Post pubblicati',
     nessunoFallito: 'Nessun post da mostrare',
     nessunoLetto: 'Nessun post letto finora',
@@ -48,37 +44,6 @@ export const PUBBLICATI = bilingue(
     chiavi: 'Impostazioni › Chiavi e collegamenti',
     senzaDidascalie:
       'Instagram non dà le didascalie: la ricerca nella didascalia e il collegamento automatico hanno meno da cui partire.',
-    // the work of the analyses
-    situazione: {
-      attive:
-        'Claude lavora solo quando premi «Analizza»: l’analisi e il punteggio partono da lì. Di notte si trascrive solo il parlato dei reel nuovi.',
-      in_pausa_spesa: 'Le analisi sono in pausa: il limite di spesa del mese è raggiunto.',
-      ferme_chiave: 'Le analisi sono ferme: manca la chiave di Claude.',
-      spente:
-        'Claude lavora solo quando premi «Analizza»: l’analisi e il punteggio partono da lì. Le trascrizioni di notte sono spente.',
-    },
-    inCoda: (n: number) => (n === 1 ? ' 1 lavoro in coda.' : ` ${n} lavori in coda.`),
-    ultimoLavoro: (quando: string) => `Ultimo lavoro ${quando}`,
-    quandoOggi: (ora: string) => `oggi alle ${ora}`,
-    quandoIeri: (ora: string) => `ieri alle ${ora}`,
-    quandoIl: (giorno: string, ora: string) => `il ${giorno} alle ${ora}`,
-    senzaPermesso: (account: string) =>
-      `Instagram non dà ancora le statistiche dei post${account ? ` di ${account}` : ''}: i numeri arrivano quando l’admin rinnova il token con il permesso giusto.`,
-    // the tiles
-    tessere: {
-      reel: 'Reel del periodo',
-      views: 'Views a 3 giorni',
-      lead: 'Lead dai DM',
-      cambiare: 'Da cambiare',
-      nd: 'n/d',
-      nonCaricato: 'non caricato',
-      mediana: 'mediana dei reel',
-      inTarget: (n: string, nonContati: number) =>
-        `${n} in target nei primi 14 giorni${nonContati > 0 ? `; ${nonContati} reel non contati` : ''}`,
-      nessunContato: 'nessun reel contato ancora',
-      dicono: (n: number) => (n === 1 ? 'reel dice «Cambiare»' : 'reel dicono «Cambiare»'),
-      mostra: 'Mostra i reel',
-    },
     // the filters
     filtri: {
       aria: 'Filtri dei pubblicati',
@@ -89,7 +54,6 @@ export const PUBBLICATI = bilingue(
       periodi: ETICHETTA_PERIODO,
       tipi: ETICHETTA_TIPO_FILTRO,
       piani: ETICHETTA_PIANO_FILTRO,
-      cambiare: 'Solo i reel da cambiare',
       aggiorno: 'Aggiorno l’elenco…',
       togli: 'Togli i filtri',
       filtri: (n: number) => `Filtri${n > 0 ? ` (${n})` : ''}`,
@@ -112,27 +76,10 @@ export const PUBBLICATI = bilingue(
       saved: 'Salvati',
       shares: 'Condivisioni',
       commenti: 'Commenti',
-      dm: 'DM',
-      target: 'In target',
-      call: 'Call',
     },
     post: 'Post',
-    cosaFare: 'Cosa fare',
     caption: 'Post e reel pubblicati, dal più recente, con i loro numeri',
     limite: (n: string) => `Si vedono i ${n} post più recenti del periodo: restringi il periodo o usa i filtri per trovare gli altri.`,
-    // what to do with a reel
-    breve: {
-      ...BREVE_FASCIA,
-      eliminato: 'Non più su Instagram',
-      in_lavoro: 'Claude ci sta lavorando',
-      non_riuscita: 'Analisi non riuscita',
-      da_valutare: 'Da valutare',
-    },
-    verdetto: ETICHETTA_VERDETTO,
-    troppoPresto: 'Numeri: troppo presto',
-    nessunVerdetto: 'Numeri: nessun verdetto',
-    punteggio: (n: number) => `Punteggio ${n} su 100`,
-    dellaMediana: (rapporto: string) => `${rapporto} della mediana`,
   },
   {
     titolo: 'Published',
@@ -140,12 +87,11 @@ export const PUBBLICATI = bilingue(
     erroreDescrizione: 'We could not load the Instagram posts. Try again in a moment.',
     caricamento: 'Loading the Instagram posts',
     descrizione: (account: string) =>
-      `The posts and reels ${account} with their numbers: what they did on Instagram, how many leads came from the DMs and which content of the Content plan they match. Tap a row for the analysis.`,
+      `The posts and reels ${account} with their Instagram numbers and the content of the Content plan they match.`,
     di: (nome: string) => `of ${nome}`,
     account: 'of the connected account',
     senzaNumeri:
       'Views, Reach, Saves and Shares come from Instagram’s statistics: until Instagram gives them they stay «–» and the View Count of the Content plan is written by hand.',
-    senzaVerdetti: 'The verdicts and comparisons did not load: below, the posts with their numbers. Try again in a moment.',
     elenco: 'Published posts',
     nessunoFallito: 'No posts to show',
     nessunoLetto: 'No posts read so far',
@@ -170,34 +116,6 @@ export const PUBBLICATI = bilingue(
     ogniNotte: '. They update every night.',
     chiavi: 'Settings › Keys and connections',
     senzaDidascalie: 'Instagram does not give the captions: the caption search and the automatic link have less to go on.',
-    situazione: {
-      attive:
-        'Claude works only when you press «Analyse»: the analysis and the score start there. At night only the speech of new reels is transcribed.',
-      in_pausa_spesa: 'The analyses are paused: the month’s spending limit is reached.',
-      ferme_chiave: 'The analyses are stopped: Claude’s key is missing.',
-      spente: 'Claude works only when you press «Analyse»: the analysis and the score start there. The night transcriptions are off.',
-    },
-    inCoda: (n: number) => (n === 1 ? ' 1 job queued.' : ` ${n} jobs queued.`),
-    ultimoLavoro: (quando: string) => `Last job ${quando}`,
-    quandoOggi: (ora: string) => `today at ${ora}`,
-    quandoIeri: (ora: string) => `yesterday at ${ora}`,
-    quandoIl: (giorno: string, ora: string) => `on ${giorno} at ${ora}`,
-    senzaPermesso: (account: string) =>
-      `Instagram does not give the posts’ statistics yet${account ? ` for ${account}` : ''}: the numbers arrive when the admin renews the token with the right permission.`,
-    tessere: {
-      reel: 'Reels of the period',
-      views: 'Views at 3 days',
-      lead: 'Leads from DMs',
-      cambiare: 'To change',
-      nd: 'n/a',
-      nonCaricato: 'not loaded',
-      mediana: 'median of the reels',
-      inTarget: (n: string, nonContati: number) =>
-        `${n} on target in the first 14 days${nonContati > 0 ? `; ${nonContati} ${nonContati === 1 ? 'reel' : 'reels'} not counted` : ''}`,
-      nessunContato: 'no reel counted yet',
-      dicono: (n: number) => (n === 1 ? 'reel says «Change»' : 'reels say «Change»'),
-      mostra: 'Show the reels',
-    },
     filtri: {
       aria: 'Filters of the published posts',
       cerca: 'Search the caption',
@@ -207,7 +125,6 @@ export const PUBBLICATI = bilingue(
       periodi: { 30: 'Last 30 days', 90: 'Last 90 days', 180: 'Last 180 days' },
       tipi: { tutti: 'All types', reel: 'Reels', carosello: 'Carousels', foto: 'Photos' },
       piani: { tutti: 'All', nel_piano: 'In the plan', fuori: 'Not in the plan' },
-      cambiare: 'Only the reels to change',
       aggiorno: 'Updating the list…',
       togli: 'Remove the filters',
       filtri: (n: number) => `Filters${n > 0 ? ` (${n})` : ''}`,
@@ -229,29 +146,9 @@ export const PUBBLICATI = bilingue(
       saved: 'Saves',
       shares: 'Shares',
       commenti: 'Comments',
-      dm: 'DM',
-      target: 'On target',
-      call: 'Calls',
     },
     post: 'Post',
-    cosaFare: 'What to do',
     caption: 'Published posts and reels, newest first, with their numbers',
     limite: (n: string) => `The ${n} most recent posts of the period are shown: narrow the period or use the filters to find the others.`,
-    breve: {
-      pubblicare: 'Fine as it is',
-      pubblicare_dopo_ritocchi: 'Redo it with a few touches',
-      rifare_le_parti_deboli: 'Redo the weak parts',
-      riscrivere: 'Rewrite it',
-      scartare: 'Redo it from scratch',
-      eliminato: 'No longer on Instagram',
-      in_lavoro: 'Claude is working on it',
-      non_riuscita: 'Analysis failed',
-      da_valutare: 'To score',
-    },
-    verdetto: { spingere: 'Push', mantenere: 'Keep', cambiare: 'Change' },
-    troppoPresto: 'Numbers: too early',
-    nessunVerdetto: 'Numbers: no verdict',
-    punteggio: (n: number) => `Score ${n} out of 100`,
-    dellaMediana: (rapporto: string) => `${rapporto} of the median`,
   },
 )

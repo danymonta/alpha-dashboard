@@ -133,7 +133,6 @@ test('vendite: filtro per intervallo, i filtri tengono il periodo', async ({ pag
 
   // the filter form keeps the range
   await page.getByLabel('Tipo', { exact: true }).selectOption('nuovo')
-  await page.getByRole('button', { name: 'Filtra' }).click()
   await expect(page).toHaveURL(new RegExp(`/sales\\?da=${da}&a=${a}&tipo=nuovo`))
   await expect(tabella.getByRole('link', { name: `${nome} Incassi` })).toBeVisible()
 

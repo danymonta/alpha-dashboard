@@ -1,7 +1,6 @@
 import { LogOut } from 'lucide-react'
 import { Suspense } from 'react'
 
-import { PreferenzeAlfire } from '@/app/(app)/account/preferenze-alfire'
 import { ProfiloForm } from '@/app/(app)/account/profilo-form'
 import { SchedeAccount } from '@/app/(app)/account/schede'
 import { esci } from '@/app/auth/actions'
@@ -15,7 +14,6 @@ import { SceltaTema } from '@/components/tema/scelta-tema'
 import { RivediTutorial } from '@/components/tutorial/rivedi-tutorial'
 import { TestaTutorial } from '@/components/tutorial/testa-tutorial'
 import { Button } from '@/components/ui/button'
-import { alfireConfigurata, nomeModelloAlfire, nomeModelloVisione } from '@/lib/alfire/config'
 import { RUOLI_MCP, livelloPmEffettivo } from '@/lib/auth/roles'
 import { requireProfilo } from '@/lib/auth/session'
 import { getLingua } from '@/lib/i18n/server'
@@ -24,7 +22,7 @@ import { SHELL } from '@/lib/i18n/testi/shell'
 
 export const dynamic = 'force-dynamic'
 
-/** The person's own settings: profile, Alfire, account. Every role. */
+/** The person's own settings: profile, account. Every role. */
 export default async function AccountPage() {
   const profilo = await requireProfilo()
   const lingua = await getLingua()
@@ -41,13 +39,6 @@ export default async function AccountPage() {
             <SceltaTema />
             <SceltaLingua />
           </div>
-        }
-        alfire={
-          <PreferenzeAlfire
-            configurata={alfireConfigurata()}
-            modello={nomeModelloAlfire()}
-            modelloVisione={nomeModelloVisione()}
-          />
         }
         account={
           <div className="space-y-6">

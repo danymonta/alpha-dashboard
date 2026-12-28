@@ -107,8 +107,6 @@ test('il cliente di prova si registra dal link, rientra da /entra e resta nella 
     await cliente.goto(percorso)
     await expect(cliente, `${percorso} lo riporta al percorso`).toHaveURL(/\/percorso$/)
   }
-  const alfire = await cliente.request.post('/api/alfire', { data: {} })
-  expect(alfire.status()).toBe(403)
 
   // no password for a client, not even from his own session
   const sua = await sessioneClienteDb(email)

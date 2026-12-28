@@ -13,7 +13,8 @@ export const TRANSIZIONE_PAGINE = true
  * transitionTypes ['nav']): refreshes, saves, the overview's realtime, Suspense
  * reveals and Back carry no type and never animate. A layout never sees enter
  * and exit, only update (node_modules/next/dist/docs/01-app/02-guides/view-transitions.md).
- * "Riduci movimento" turns it off with every other animation.
+ * Never under a finger (useTipiNavigazione, 1.99.0): on a phone the snapshot costs more than
+ * the fade gives. "Riduci movimento" turns it off with every other animation.
  */
 export function TransizionePagina({ children }: { children: ReactNode }) {
   return (

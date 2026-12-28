@@ -2,8 +2,6 @@ import { NextResponse, type NextRequest } from 'next/server'
 
 import { inviaBackup } from '@/lib/backup/invia'
 import { sincronizzaCalendario } from '@/lib/calendario/leggi'
-import { settimanaDeiContenuti } from '@/lib/email/contenuti-settimana'
-import { inviaContenutiSettimana } from '@/lib/email/contenuti-settimana-invio'
 import { lunediDellaSettimana, oggiRoma } from '@/lib/date'
 import { emailConfigurata } from '@/lib/email/invia'
 import { settimanaDelRiepilogo } from '@/lib/email/riepilogo'
@@ -111,25 +109,6 @@ export async function GET(request: NextRequest) {
   esito.riepilogo = settimana
     ? await inviaRiepilogoSettimana({ db: admin, settimana, admin: admins, urlApp: publicEnv.appUrl })
     : 'solo il venerdì'
-
-  // Sunday in Rome (Dany, 22/10/2026): how the week of the contents went, Monday to today. A
-  // failure is logged and stops nothing.
-  const settimanaContenuti = settimanaDeiContenuti(oggi)
-  if (settimanaContenuti) {
-    try {
-      esito.contenuti_settimana = await inviaContenutiSettimana({
-        db: admin,
-        settimana: settimanaContenuti,
-        admin: admins,
-        urlApp: publicEnv.appUrl,
-      })
-    } catch (e) {
-      console.error('[giornaliero] contenuti della settimana', e instanceof Error ? e.name : 'errore')
-      esito.contenuti_settimana = 'non riuscito'
-    }
-  } else {
-    esito.contenuti_settimana = 'solo la domenica'
-  }
 
   // Monday in Rome: the weekly backup rides along
   if (lunediDellaSettimana(oggi) === oggi) {

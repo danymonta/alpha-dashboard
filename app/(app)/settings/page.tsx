@@ -15,7 +15,6 @@ import {
   Rocket,
   TriangleAlert,
   Users,
-  Video,
   type LucideIcon,
 } from 'lucide-react'
 import Link from 'next/link'
@@ -90,7 +89,6 @@ const GRUPPI: { gruppo: keyof Testi['gruppi']; voci: Voce[] }[] = [
           s.collegamentiDaSistemare > 0 ? { testo: t.problemi(s.collegamentiDaSistemare), tono: 'attenzione' } : null,
       },
       { href: '/settings/instagram', chiave: 'instagram', Icona: MessagesSquare },
-      { href: '/settings/fathom', chiave: 'fathom', Icona: Video },
     ],
   },
   {

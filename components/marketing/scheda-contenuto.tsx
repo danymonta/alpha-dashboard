@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronDown, ChevronUp, Ellipsis, ExternalLink, Link2, Maximize2, RotateCw, Sparkles, TriangleAlert, XIcon } from 'lucide-react'
+import { ChevronDown, ChevronUp, Ellipsis, ExternalLink, Link2, Maximize2, RotateCw, TriangleAlert, XIcon } from 'lucide-react'
 import Link from 'next/link'
 import type { Ref } from 'react'
 import { toast, type ExternalToast } from 'sonner'
@@ -24,7 +24,6 @@ import { SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { useTesti } from '@/components/i18n/lingua-provider'
 import { Skeleton } from '@/components/ui/skeleton'
 import { CONTENUTO } from '@/lib/i18n/testi/contenuto'
-import { hrefAnalisiReel } from '@/lib/marketing/analisi/pannello'
 import type { ContenutoElenco } from '@/lib/marketing/elenco'
 import { SEZIONI, sezioniVisibili, type SezioneContenuto as Sezione } from '@/lib/marketing/etichette'
 import { hrefContenuto, linkCondivisibile, type Vicini } from '@/lib/marketing/pannello'
@@ -137,7 +136,6 @@ export function SchedaContenuto({
   contenuto,
   sezioni,
   instagram,
-  idea = null,
   puoEliminare,
   titoloRef,
   navigazione,
@@ -150,8 +148,6 @@ export function SchedaContenuto({
   sezioni: StatoSezioni
   /** The block «Post su Instagram», read with the detail; null while the panel reads it. */
   instagram: DatiPost | null
-  /** Born from an idea of Claude (1.36.0): where it came from. */
-  idea?: { media_id: string } | null
   puoEliminare: boolean
   /** The panel: the title takes the focus when it opens. */
   titoloRef?: Ref<HTMLHeadingElement>
@@ -240,18 +236,6 @@ export function SchedaContenuto({
         )}
       >
         <ProprietaContenuto riga={contenuto} />
-
-        {idea ? (
-          <p className="flex items-start gap-1.5 text-sm text-muted-foreground" data-testid="nato-da-idea">
-            <Sparkles className="mt-0.5 size-4 shrink-0 text-[var(--brand-fire-flame)]" aria-hidden="true" />
-            <span>
-              {t.natoDaIdea}{' '}
-              <Link href={hrefAnalisiReel(idea.media_id)} className="underline underline-offset-4 hover:text-foreground">
-                {t.apriPubblicati}
-              </Link>
-            </span>
-          </p>
-        ) : null}
 
         {instagram ? (
           <PostDelContenuto

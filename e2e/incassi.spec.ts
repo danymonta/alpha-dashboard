@@ -74,7 +74,6 @@ test.describe('incassi dall’admin', () => {
     await expect(page.getByText(nome).filter({ visible: true })).toHaveCount(1)
 
     await page.getByLabel('Tipo').selectOption('upsell')
-    await page.getByRole('button', { name: 'Filtra' }).click()
     await expect(page).toHaveURL(/tipo=upsell/)
     await expect(page.getByText(nome).filter({ visible: true })).toHaveCount(0)
   })

@@ -70,12 +70,6 @@ const MIEI_TASK = { nome: 'miei-task', url: '/task' }
 const CHANGELOG = { nome: 'changelog', url: '/changelog' }
 // the notification center (1.41.0): every role has the page, the admin's has the seed notifications
 const NOTIFICHE = { nome: 'notifiche', url: '/notifiche' }
-// the recap of the DMs of the last 24 hours (1.35.0): the admin and the setter,
-// on the recaps of supabase/seeds/40_insight.sql
-const INSIGHT = [
-  { nome: 'insight', url: '/insight' },
-  { nome: 'insight-agenda', url: '/insight?canale=agenda' },
-]
 // the Marketing area (1.32.0): admin, video editor and marketing; the content
 // in its panel and the posts of Instagram from 1.33.0
 const CONTENUTI = [
@@ -83,13 +77,9 @@ const CONTENUTI = [
   { nome: 'contenuti-calendario', url: '/marketing/contenuti?vista=calendario' },
   { nome: 'contenuto', url: `/marketing/contenuti/${CONTENUTO_SEED}` },
   { nome: 'contenuto-pannello', url: `/marketing/contenuti?contenuto=${CONTENUTO_SEED}` },
-  // 25/10/2026: the published posts with their insights (they replace Post di Instagram and Analisi), the reel's panel
-  // of 1.36.0 on supabase/seeds/45_analisi_reel.sql, and the sheet of «Collega»
+  // the published posts with their numbers
   { nome: 'pubblicati', url: '/marketing/pubblicati' },
-  { nome: 'pubblicati-reel', url: '/marketing/pubblicati?reel=17900000000000001' },
   { nome: 'pubblicati-contenuto', url: `/marketing/pubblicati?contenuto=${CONTENUTO_SEED}` },
-  // 1.37.0: the weekly brief, on supabase/seeds/52_spunti.sql
-  { nome: 'spunti', url: '/marketing/spunti' },
 ]
 
 export const PAGINE: Record<RuoloSeed, { nome: string; url: string }[]> = {
@@ -108,11 +98,7 @@ export const PAGINE: Record<RuoloSeed, { nome: string; url: string }[]> = {
     { nome: 'onboarding-scheda', url: `/onboarding/${CLIENTE_ONBOARDING_SEED}` },
     { nome: 'rinnovi', url: '/rinnovi' },
     { nome: 'setting', url: '/setting' },
-    ...INSIGHT,
     { nome: 'closer', url: '/setting/closer' },
-    // 1.37.0: the recorded calls by source and by content, on the seeds of Fathom
-    { nome: 'closer-per-fonte', url: '/setting/closer?per=fonte' },
-    { nome: 'closer-per-contenuto', url: '/setting/closer?per=contenuto' },
     { nome: 'compila-giornata', url: '/setting/closer/giorno' },
     { nome: 'provvigioni', url: '/commissions' },
     { nome: 'costi', url: '/expenses' },
@@ -127,7 +113,6 @@ export const PAGINE: Record<RuoloSeed, { nome: string; url: string }[]> = {
     { nome: 'impostazioni-progetti', url: '/settings/progetti' },
     { nome: 'impostazioni-chiavi', url: '/settings/chiavi' },
     { nome: 'impostazioni-instagram', url: '/settings/instagram' },
-    { nome: 'impostazioni-fathom', url: '/settings/fathom' },
     { nome: 'impostazioni-onboarding', url: '/settings/onboarding' },
     { nome: 'impostazioni-onboarding-contenuti', url: '/settings/onboarding/contenuti' },
     // the business coach's page, which the admin opens too (1.58.0)
@@ -148,7 +133,6 @@ export const PAGINE: Record<RuoloSeed, { nome: string; url: string }[]> = {
     { nome: 'pipeline', url: '/leads' },
     { nome: 'le-mie-call', url: '/calls' },
     { nome: 'i-miei-numeri', url: '/my-numbers' },
-    ...INSIGHT,
     // the closer's numbers, read only (07/10/2026)
     { nome: 'closer', url: '/setting/closer' },
     // the seed setter is in no project: the empty state

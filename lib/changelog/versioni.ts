@@ -86,6 +86,108 @@ export const ETICHETTA_PUBBLICO: Record<Pubblico, string> = {
 /** Newest first. A new deploy goes on top. */
 export const VERSIONI: readonly Versione[] = [
   {
+    versione: '1.100.0',
+    data: '2026-12-28',
+    titolo: 'Più semplice, con i numeri che contano',
+    riassunto:
+      'Media mensile, churn e storico dal 2025 in Panoramica, una pagina sola per i DM, il recap vendite con tutto l’incassato. Via Alfire e i suggerimenti automatici.',
+    intestazionePer: ['admin'],
+    novita: [
+      {
+        testo:
+          'Panoramica: quanto entra in media ogni mese, a confronto con i 12 mesi prima, i clienti attivi, il churn e quanto vale in media un cliente. Sotto, «Mese per mese» da gennaio 2025.',
+        per: ['admin'],
+      },
+      {
+        testo:
+          'I clienti del foglio fatturato 2025 e 2026 sono nel gestionale con quello che hanno pagato, mese per mese. Chi non è più in percorso sta tra gli ex clienti.',
+        per: ['admin'],
+      },
+      {
+        testo:
+          'Scheda del cliente: «Pagamenti mese per mese», con ogni incasso, il mese e il percorso a cui appartiene.',
+        per: ['admin'],
+      },
+      {
+        testo:
+          'Setter è una pagina sola, dal DM alla call chiusa: DM, conversazioni, call prenotate, svolte e chiuse, con quanti passano da un passo all’altro, e i giorni da correggere sotto.',
+        per: ['admin'],
+      },
+      {
+        testo:
+          'Recap vendite: il cash è tutto quello che è entrato nel mese, diviso in nuovi clienti, rate, rinnovi e upsell, con la media mensile e il churn. Mai nomi, costi o margine.',
+        per: ['admin'],
+      },
+      {
+        testo:
+          'In Oggi restano i numeri: «Com’è andata la giornata» è facoltativo e sta chiuso sotto le conversazioni.',
+        per: ['setter'],
+      },
+      {
+        testo:
+          'Il Marketing ha due pagine, Piano editoriale e Pubblicati. Spunti, analisi dei reel e punteggi non ci sono più.',
+        per: ['marketing'],
+      },
+      {
+        testo:
+          'Alfire e l’Insight delle 24 ore non ci sono più: meno voci e pagine più leggere.',
+        per: ['tutti'],
+      },
+    ],
+  },
+  {
+    versione: '1.99.0',
+    data: '2026-12-27',
+    titolo: 'Tutto più veloce',
+    riassunto:
+      'Le pagine si aprono prima, il menu risponde appena lo tocchi e i filtri si applicano da soli.',
+    intestazionePer: ['tutti'],
+    novita: [
+      {
+        testo:
+          'Task, progetti e tempo si aprono molto prima: I miei task, che ci metteva anche 3 secondi, ora non ti fa più aspettare.',
+        per: ['progetti'],
+      },
+      {
+        testo:
+          'Anche Panoramica, Clienti, Vendite e Incassi leggono i dati molto più in fretta. I numeri e chi vede cosa restano gli stessi.',
+        per: ['admin'],
+      },
+      {
+        testo: 'La voce del menu che tocchi si accende subito, senza aspettare che la pagina sia pronta.',
+        per: ['tutti'],
+      },
+      {
+        testo: 'In Pipeline la ricerca segue quello che scrivi: niente più Invio, e la pagina non si ricarica.',
+        per: ['setter', 'closer'],
+      },
+      {
+        testo:
+          'Lo stesso in Clienti, e in Vendite tipo, setter e closer si applicano appena li scegli: il bottone «Filtra» non serve più.',
+        per: ['admin'],
+      },
+      {
+        testo: 'Nel Piano editoriale e in Pubblicati la ricerca segue quello che scrivi.',
+        per: ['marketing'],
+      },
+      {
+        testo:
+          'Sul telefono le pagine partono più in alto: la descrizione sotto il titolo sta in due righe (un tocco la apre) e il bottone principale sta accanto al titolo, quando ci sta.',
+        per: ['tutti'],
+      },
+    ],
+    correzioni: [
+      {
+        testo: 'Sul telefono, nella barra in basso, non si legge più in trasparenza il testo che ci scorre sotto.',
+        per: ['tutti'],
+      },
+      {
+        testo: 'Sull’iPhone i tocchi ravvicinati sui contatori non ingrandiscono più la pagina.',
+        per: ['tutti'],
+      },
+    ],
+  },
+  {
     versione: '1.98.0',
     data: '2026-12-25',
     titolo: 'L’onboarding dei clienti diventa un’app, con la salita in 3D',

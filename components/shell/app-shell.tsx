@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 
-import { AlfireProvider } from '@/components/alfire/alfire'
 import { IntroIngresso } from '@/components/brand/intro-ingresso'
 import { TimerProvider } from '@/components/pm/tempo/timer-provider'
 import { TutorialProvider } from '@/components/tutorial/tutorial'
@@ -20,8 +19,6 @@ type Props = {
   ruolo: AppRole
   nome: string
   foto: string | null
-  /** The model key is set (server env): otherwise Alfire explains what is missing. */
-  alfireConfigurata: boolean
   /** First sign-in after the invite: the guided tour starts by itself. */
   primoAccesso: boolean
   /** The person's own calls to record and setters' days to decide: badges on their items. */
@@ -49,7 +46,6 @@ export function AppShell({
   ruolo,
   nome,
   foto,
-  alfireConfigurata,
   primoAccesso,
   promemoria,
   promemoriaLetti,
@@ -62,7 +58,6 @@ export function AppShell({
   return (
     // the running timer (Projects area) is shown in the sidebar and the top bar
     <TimerProvider profiloId={profiloId}>
-      <AlfireProvider configurata={alfireConfigurata} ruolo={ruolo} nome={nome}>
       <TutorialProvider ruolo={ruolo} primoAccesso={primoAccesso}>
       <EsitiDaRegistrareProvider iniziale={promemoria} versione={promemoriaLetti} profiloId={profiloId} ruolo={ruolo}>
       <NotificheProvider iniziale={notificheNonLette} versione={promemoriaLetti}>
@@ -81,7 +76,6 @@ export function AppShell({
       </NotificheProvider>
       </EsitiDaRegistrareProvider>
       </TutorialProvider>
-      </AlfireProvider>
     </TimerProvider>
   )
 }

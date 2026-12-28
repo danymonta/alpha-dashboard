@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 
-import { riassuntoScrittura } from '@/lib/alfire/riassunto'
 import { differenze } from '@/lib/audit'
 import {
   alberoTask,
@@ -200,16 +199,6 @@ describe('persone assegnate', () => {
     expect(elencoNomi([])).toBe('')
   })
 
-  it('Alfire dice a chi assegna il nuovo task prima di farlo', () => {
-    expect(
-      riassuntoScrittura('task', { azione: 'aggiungi', titolo: 'Copertina', progetto: 'Reel', assegnatari: ['io', 'Sara Editor'] })
-        .dettagli,
-    ).toEqual(['Progetto: Reel', 'Assegnato a: te e Sara Editor'])
-    expect(riassuntoScrittura('task', { azione: 'aggiungi', titolo: 'Copertina', progetto: 'Reel' }).dettagli).toEqual([
-      'Progetto: Reel',
-      'Senza assegnatario',
-    ])
-  })
 })
 
 describe('riordino', () => {

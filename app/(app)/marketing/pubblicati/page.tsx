@@ -1,10 +1,6 @@
 import { AlertTriangle, Images, SearchX } from 'lucide-react'
 
 import { LinkBottone } from '@/components/link-bottone'
-import { PannelloReel, type DettaglioReelIniziale } from '@/components/marketing/analisi/pannello-reel'
-import { RigaSituazione } from '@/components/marketing/analisi/situazione'
-import { Tessere } from '@/components/marketing/analisi/tessere'
-import { ValutaTutti } from '@/components/marketing/analisi/valuta-tutti'
 import { AggiornaDaInstagram } from '@/components/marketing/instagram/aggiorna-da-instagram'
 import { OpzioniProvider } from '@/components/marketing/opzioni-contesto'
 import { PannelloContenuti, type DettaglioIniziale } from '@/components/marketing/pannello-contenuto'
@@ -19,17 +15,13 @@ import { requireRuolo } from '@/lib/auth/session'
 import { oggiRoma } from '@/lib/date'
 import { getLingua } from '@/lib/i18n/server'
 import { PUBBLICATI } from '@/lib/i18n/testi/pubblicati'
-import { RICHIESTE_AL_GIORNO } from '@/lib/marketing/analisi/costi'
-import { leggiDettaglioReel } from '@/lib/marketing/analisi/dettaglio'
-import { leggiPermesso, leggiRichiesteRimaste, leggiRiepilogo, leggiSituazione } from '@/lib/marketing/analisi/elenco'
-import { eMediaId } from '@/lib/marketing/analisi/pannello'
 import { leggiDettaglioContenuto } from '@/lib/marketing/dettaglio'
 import { COLONNE_ELENCO } from '@/lib/marketing/elenco'
 import { leggiConteggiOpzioni, leggiOpzioni } from '@/lib/marketing/letture'
 import { PARAMETRO_CONTENUTO } from '@/lib/marketing/pannello'
 import { eliminaContenuti } from '@/lib/marketing/permessi'
-import { POST_MAX, leggiPubblicatiConRipiego } from '@/lib/marketing/pubblicati/elenco'
-import { filtriDaParametri, PARAMETRO_REEL, sonoFiltriPredefiniti } from '@/lib/marketing/pubblicati/filtri'
+import { POST_MAX, leggiPubblicati } from '@/lib/marketing/pubblicati/elenco'
+import { filtriDaParametri, sonoFiltriPredefiniti } from '@/lib/marketing/pubblicati/filtri'
 import { isUuid } from '@/lib/progetti'
 import { createClient } from '@/lib/supabase/server'
 
@@ -40,21 +32,16 @@ const CONTENUTI_LIBERI_MAX = 500
 
 /** Who starts "Aggiorna da Instagram" (Dany, 09/10/2026); the video editor reads the posts every morning. */
 const RUOLI_AGGIORNA = ['admin', 'marketing']
-/** Who asks for an analysis (Dany, 09/10/2026): the admin and marketing; the video editor reads. */
-const RUOLI_ANALIZZA = ['admin', 'marketing']
 
 function primo(valore: string | string[] | undefined): string | undefined {
   return Array.isArray(valore) ? valore[0] : valore
 }
 
 /**
- * «Pubblicati» (Dany, 25/10/2026: «una sezione di contenuti pubblicati dove vedo bene gli insight»; it replaces
- * «Post di Instagram» and «Analisi»): one row per post or reel of the account, from Instagram, with what it did
- * (views, reach, saves, shares, comments), the leads that came from it (DMs, in target, calls booked), its score,
- * and the content of the Piano editoriale it is linked to (or one discreet «Collega»). A tap on a row opens the
- * reel's panel (the analysis, the transcript, what to do); the content's Name opens the content's panel. The
- * posts link themselves when the URL of a content is pasted in the plan (and the run does the safe ones): nobody
- * has to link a post. The admin, the video editor and marketing; everything read with the session (RLS).
+ * «Pubblicati»: one row per post or reel of the account with what Instagram counted (views, reach, saves, shares,
+ * comments) and the content of the Piano editoriale it is linked to, or one discreet «Collega». The scores, the
+ * verdicts and Claude's analysis are gone (Dany, 27/12/2026: «tutta la parte dei contenuti suggeriti … è diventata
+ * inutile»). The admin, the video editor and marketing; everything read with the session (RLS).
  */
 export default async function PubblicatiPage({
   searchParams,
@@ -63,24 +50,15 @@ export default async function PubblicatiPage({
 }) {
   const profilo = await requireRuolo(RUOLI_MARKETING)
   const puoAggiornare = RUOLI_AGGIORNA.includes(profilo.ruolo)
-  const puoAnalizzare = RUOLI_ANALIZZA.includes(profilo.ruolo)
   const sp = await searchParams
   const lingua = await getLingua()
   const t = PUBBLICATI[lingua]
   const filtri = filtriDaParametri(sp)
-  const reelRichiesto = primo(sp[PARAMETRO_REEL])
-  const reelId = eMediaId(reelRichiesto) ? reelRichiesto : null
   const contenutoRichiesto = primo(sp[PARAMETRO_CONTENUTO])
   const contenutoId = isUuid(contenutoRichiesto) ? contenutoRichiesto : null
   const supabase = await createClient()
 
-  // the two panels' details, in parallel with the list; a failed read is the panel's own error, never the page's
-  const dettaglioReel: Promise<DettaglioReelIniziale> = reelId
-    ? leggiDettaglioReel(supabase, reelId).then(
-        (dettaglio) => ({ id: reelId, dettaglio }),
-        () => ({ id: reelId, errore: true as const }),
-      )
-    : Promise.resolve(null)
+  // the content panel's detail, in parallel with the list; a failed read is the panel's own error
   const dettaglioContenuto: Promise<DettaglioIniziale> = contenutoId
     ? leggiDettaglioContenuto(supabase, contenutoId).then(
         (dettaglio) => ({ id: contenutoId, dettaglio }),
@@ -88,24 +66,14 @@ export default async function PubblicatiPage({
       )
     : Promise.resolve(null)
 
-  // The tiles are the part that needs the comparison of the reels: if they cannot be read the page still shows the
-  // posts (and the verdicts could not be read either: it says so), instead of the error of the whole page.
-  const [{ righe, senzaVerdetti }, riepilogo, situazione, permesso, stato, reelDettaglio, contenutoDettaglio, restanoOggi, opzioni, conteggi, liberi] =
+  const [righe, stato, contenutoDettaglio, opzioni, conteggi, liberi] =
     await Promise.all([
-      leggiPubblicatiConRipiego(supabase, filtri),
-      leggiRiepilogo(supabase, filtri).catch((e) => {
-        console.error('[pubblicati] tessere non lette:', e instanceof Error ? e.message : 'errore')
-        return null
-      }),
-      leggiSituazione(supabase),
-      leggiPermesso(supabase).catch(() => null),
+      leggiPubblicati(supabase, filtri),
       supabase
         .from('instagram_contenuti_stato')
         .select('account_username, ultimo_giro_il, ultimo_giro_esito, ultimo_giro_motivo, ultimo_giro_letti, campi, ultimo_errore')
         .maybeSingle(),
-      dettaglioReel,
       dettaglioContenuto,
-      leggiRichiesteRimaste(supabase),
       leggiOpzioni(supabase),
       leggiConteggiOpzioni(supabase),
       // the contents «Collega» offers (and the content panel's rows)
@@ -144,10 +112,6 @@ export default async function PubblicatiPage({
   const predefiniti = sonoFiltriPredefiniti(filtri)
   // no post at all on the page and nothing read by the last run (none yet, or it failed)
   const nessunPostLetto = righe.length === 0 && predefiniti && (!s?.ultimo_giro_il || fallito)
-  // the reels of this list that Claude has not scored, the most recent first
-  const daValutare = righe
-    .filter((r) => r.media_id && (r.reel === true || r.media_type === 'VIDEO') && !r.eliminato && r.punteggio_totale === null && r.analisi_stato !== 'in_coda' && r.analisi_stato !== 'in_corso')
-    .map((r) => r.media_id as string)
   // Instagram did not give the statistics: the numbers stay «–», and the page says why
   const senzaStatistiche = righe.length > 0 && righe.every((r) => r.metriche_stato !== 'lette')
 
@@ -155,7 +119,6 @@ export default async function PubblicatiPage({
     <OpzioniProvider opzioni={opzioni} conteggi={conteggi} puoEliminare={eliminaContenuti(profilo.ruolo)}>
       <ProviderCollega contenuti={contenutiLiberi} puoScrivere>
         <PannelloContenuti righe={righeContenuti} iniziale={contenutoDettaglio} puoEliminare={eliminaContenuti(profilo.ruolo)}>
-          <PannelloReel righe={righe} iniziale={reelDettaglio} puoAnalizzare={puoAnalizzare} puoScrivere>
             <div className="space-y-6">
               <IntestazionePagina
                 titolo={t.titolo}
@@ -165,13 +128,6 @@ export default async function PubblicatiPage({
 
               <div className="space-y-1.5">
                 <StatoGiroInstagram stato={s} oggi={oggi} puoAggiornare={puoAggiornare} admin={profilo.ruolo === 'admin'} lingua={lingua} />
-                <RigaSituazione
-                  situazione={situazione}
-                  oggi={oggi}
-                  permesso={permesso}
-                  accountStatistiche={nomeAccount ?? undefined}
-                  lingua={lingua}
-                />
                 {senzaStatistiche ? (
                   <p className="flex items-start gap-1.5 text-sm text-muted-foreground" data-testid="pubblicati-senza-statistiche">
                     <AlertTriangle className="mt-0.5 size-4 shrink-0 text-status-warning" aria-hidden />
@@ -180,18 +136,7 @@ export default async function PubblicatiPage({
                 ) : null}
               </div>
 
-              <Tessere r={riepilogo} filtri={filtri} lingua={lingua} />
-
-              {senzaVerdetti ? (
-                <p className="flex items-start gap-2 text-sm text-muted-foreground" role="status" data-testid="pubblicati-senza-verdetti">
-                  <AlertTriangle className="mt-0.5 size-4 shrink-0 text-status-warning" aria-hidden />
-                  <span>{t.senzaVerdetti}</span>
-                </p>
-              ) : null}
-
-              <FiltriPubblicatiVista filtri={filtri}>
-                {puoAnalizzare ? <ValutaTutti mediaIds={daValutare} restano={restanoOggi} limiteGiorno={RICHIESTE_AL_GIORNO} /> : null}
-              </FiltriPubblicatiVista>
+              <FiltriPubblicatiVista filtri={filtri} />
 
               <section aria-labelledby="titolo-pubblicati" className="@container space-y-3" data-testid="elenco-pubblicati">
                 <h2 id="titolo-pubblicati" className="sr-only">
@@ -236,7 +181,6 @@ export default async function PubblicatiPage({
                 )}
               </section>
             </div>
-          </PannelloReel>
         </PannelloContenuti>
       </ProviderCollega>
     </OpzioniProvider>

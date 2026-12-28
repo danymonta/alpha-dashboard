@@ -7,8 +7,6 @@ import {
   FolderKanban,
   Handshake,
   LayoutDashboard,
-  Lightbulb,
-  MessageCircleWarning,
   ListChecks,
   Megaphone,
   MessagesSquare,
@@ -74,13 +72,6 @@ export type VoceNav = {
    * notifica «tracciamento setter da approvare»").
    */
   daApprovare?: true
-  /**
-   * The item carries the number of the setter's own days from 08/10/2026
-   * still without the required comment of the day (Dany, 08/10/2026: "deve
-   * lui sempre lasciare un commento della giornata"): only on his "Oggi",
-   * never to the admin (CLAUDE.md section 17).
-   */
-  commenti?: true
 }
 
 // The Projects area, the same for every role (CLAUDE.md section 3)
@@ -101,24 +92,16 @@ const NOVITA: VoceNav = { href: '/changelog', etichetta: 'Novità', Icona: Megap
 // their insights); the old addresses redirect to it (proxy.ts).
 const CONTENUTI: VoceNav = { href: '/marketing/contenuti', etichetta: 'Piano editoriale', Icona: Clapperboard }
 const PUBBLICATI: VoceNav = { href: '/marketing/pubblicati', etichetta: 'Pubblicati', Icona: ChartNoAxesCombined }
-const SPUNTI: VoceNav = { href: '/marketing/spunti', etichetta: 'Spunti', Icona: Lightbulb }
-const VOCI_MARKETING: VoceNav[] = [CONTENUTI, PUBBLICATI, SPUNTI]
-// The objections of the sales calls as topics (27/10/2026): the admin only, the call analyses are his.
-const DALLE_CALL: VoceNav = { href: '/marketing/dalle-call', etichetta: 'Dalle call', Icona: MessageCircleWarning }
+const VOCI_MARKETING: VoceNav[] = [CONTENUTI, PUBBLICATI]
 
 // Setter and Closer, two items instead of the old "Setting" with two tabs
 // (Dany, 07/10/2026): the URLs stay, many links and Alfire use them. "Setter"
-// lights only on itself and on its Insight tab, "Closer" also on its day
-// (/setting/closer/giorno). The Insight of the last 24 hours is not an item
-// any more (1.38.0): it is a tab of "Setter" for the admin and of "Oggi" for
-// the setter, on /insight (CLAUDE.md section 29).
+// lights only on itself, "Closer" also on its day (/setting/closer/giorno).
 const SETTER: VoceNav = {
   href: '/setting',
   etichetta: 'Setter',
   Icona: MessagesSquare,
   esatto: true,
-  // its tabs: «Contatti» (1.76.0) and «Insight 24h»
-  attivaAnche: ['/setting/contatti', '/insight'],
   daApprovare: true,
 }
 const CLOSER: VoceNav = { href: '/setting/closer', etichetta: 'Closer', Icona: Handshake }
@@ -190,7 +173,7 @@ const NAV: Record<AppRole, NavRuolo> = {
         // closer's numbers (07/10/2026)
         voci: [SETTER, { ...CLOSER, esiti: true }, { href: '/commissions', etichetta: 'Provvigioni', Icona: Percent }],
       },
-      { titolo: 'Marketing', voci: [...VOCI_MARKETING, DALLE_CALL] },
+      { titolo: 'Marketing', voci: VOCI_MARKETING },
       // his own time and, in the "Team" tab, everyone's (29/09/2026)
       { titolo: 'Progetti', voci: [PROGETTI, MIEI_TASK, { ...TEMPO, etichetta: 'Tempo' }] },
       {
@@ -213,17 +196,8 @@ const NAV: Record<AppRole, NavRuolo> = {
       {
         titolo: 'Il mio lavoro',
         voci: [
-          // his days from Instagram still to decide, as cards on top of the page (08/10/2026),
-          // his days still without the required comment (08/10/2026) and the recap of the DMs
-          // of the last 24 hours as its second tab (1.38.0)
-          {
-            href: '/today',
-            etichetta: 'Oggi',
-            Icona: ClipboardList,
-            daApprovare: true,
-            commenti: true,
-            attivaAnche: ['/insight'],
-          },
+          // his days from Instagram still to decide, as cards on top of the page (08/10/2026)
+          { href: '/today', etichetta: 'Oggi', Icona: ClipboardList, daApprovare: true },
           { href: '/calls/new', etichetta: 'Nuova call', Icona: CalendarPlus },
           { href: '/calls', etichetta: 'Le mie call', Icona: Phone, esatto: true },
           { href: '/leads', etichetta: 'Pipeline', Icona: SquareKanban },
@@ -323,11 +297,6 @@ export function testoDaApprovare(numero: number, lingua: Lingua = 'it'): string 
   return SHELL[lingua].daApprovare(numero)
 }
 
-/** "1 commento da scrivere", "3 commenti da scrivere". */
-export function testoCommenti(numero: number, lingua: Lingua = 'it'): string {
-  return SHELL[lingua].commenti(numero)
-}
-
 /** The label of an item in a language (lib/i18n/testi/shell.ts): the Italian one is the key. */
 export function etichettaVoce(voce: VoceNav, lingua: Lingua): string {
   return SHELL[lingua].voci[voce.etichetta] ?? voce.etichetta
@@ -344,18 +313,14 @@ export type Promemoria = {
   esiti: number
   /** The setters' days from Instagram still to decide (the setter's own; every setter's for the admin). */
   daApprovare: number
-  /** The setter's own days still without the required comment (the setter only). */
-  commenti: number
 }
 
-export const NESSUN_PROMEMORIA: Promemoria = { esiti: 0, daApprovare: 0, commenti: 0 }
+export const NESSUN_PROMEMORIA: Promemoria = { esiti: 0, daApprovare: 0 }
 
 /**
  * The accessible name of an item with its badge, "Le mie call, 2 esiti da
  * registrare", "Setter, 1 giornata da approvare", "Altro, 2 esiti da
- * registrare, 1 giornata da approvare", "Oggi, 1 giornata da approvare, 2
- * commenti da scrivere"; undefined
- * without one (the visible label is the name).
+ * registrare, 1 giornata da approvare"; undefined without one (the visible label is the name).
  */
 export function nomeConPromemoria(
   etichetta: string,
@@ -365,7 +330,6 @@ export function nomeConPromemoria(
   const parti = [
     promemoria.esiti > 0 ? testoEsiti(promemoria.esiti, lingua) : null,
     promemoria.daApprovare > 0 ? testoDaApprovare(promemoria.daApprovare, lingua) : null,
-    promemoria.commenti > 0 ? testoCommenti(promemoria.commenti, lingua) : null,
   ].filter((parte) => parte !== null)
   return parti.length > 0 ? `${etichetta}, ${parti.join(', ')}` : undefined
 }
@@ -385,7 +349,6 @@ export function promemoriaDellaVoce(voce: VoceNav, promemoria: Promemoria): Prom
   return {
     esiti: esitiDellaVoce(voce, promemoria.esiti),
     daApprovare: voce.daApprovare && promemoria.daApprovare > 0 ? promemoria.daApprovare : 0,
-    commenti: voce.commenti && promemoria.commenti > 0 ? promemoria.commenti : 0,
   }
 }
 
@@ -398,13 +361,12 @@ export function promemoriaDiAltro(voci: VoceNav[], promemoria: Promemoria): Prom
   return {
     esiti: Math.max(0, ...delleVoci.map((p) => p.esiti)),
     daApprovare: Math.max(0, ...delleVoci.map((p) => p.daApprovare)),
-    commenti: Math.max(0, ...delleVoci.map((p) => p.commenti)),
   }
 }
 
 /** The digit on the badge: the counts an item carries add up, its name says each. */
 export function totalePromemoria(promemoria: Promemoria): number {
-  return promemoria.esiti + promemoria.daApprovare + promemoria.commenti
+  return promemoria.esiti + promemoria.daApprovare
 }
 
 function sotto(pathname: string, prefisso: string): boolean {

@@ -6,9 +6,6 @@ import { ModificaCall } from '@/app/(app)/calls/modifica-call'
 import { PromemoriaCalendar } from '@/app/(app)/calls/promemoria-calendar'
 import { RegistraEsito } from '@/app/(app)/calls/registra-esito'
 import { SpostaCall } from '@/app/(app)/calls/sposta-call'
-import { AnalisiCall } from '@/components/call/analisi-call'
-import { DallaCall } from '@/components/call/dalla-call'
-import { PerformanceCall } from '@/components/call/performance-call'
 import { RegistrazioneCall } from '@/components/call/registrazione-call'
 import { StatoCall } from '@/components/call/stato-call'
 import { LinkBottone } from '@/components/link-bottone'
@@ -26,16 +23,7 @@ import { ONBOARDING } from '@/lib/i18n/testi/onboarding'
 import type { Database } from '@/lib/supabase/database.types'
 import { chiedeMotivo } from '@/lib/validation/esito'
 import { REGISTRAZIONE_OBBLIGATORIA_DAL } from '@/lib/validation/registrazione'
-import {
-  COLONNE_ANALISI,
-  COLONNE_DALLA_CALL,
-  COLONNE_VALUTAZIONE,
-  type AnalisiVista,
-  type DallaCallVista,
-  type RegistrazioneVista,
-  type ValutazioneVista,
-} from '@/lib/call/analisi/vista'
-import { normalizzaLink } from '@/lib/fathom/link'
+import type { RegistrazioneVista } from '@/lib/fathom/vista'
 
 type Enums = Database['public']['Enums']
 
@@ -59,15 +47,14 @@ export const CAMPI_CALL =
  * the database keeps him from changing them. The setter's note goes the other
  * way: he writes it, the closer reads it.
  */
-export const CAMPI_CALL_CLOSER = `${CAMPI_CALL}, link_registrazione, performance, pitch:call_pitch(importo_proposto), ha_vendita:call_ha_vendita, registrazione:call_registrazioni(stato, recording_id, link_verificato, durata_secondi), analisi:call_analisi(${COLONNE_ANALISI}), valutazione:call_valutazioni(${COLONNE_VALUTAZIONE}), spunti:call_spunti_setter(spunti)`
+export const CAMPI_CALL_CLOSER = `${CAMPI_CALL}, link_registrazione, performance, pitch:call_pitch(importo_proposto), ha_vendita:call_ha_vendita, registrazione:call_registrazioni(stato, recording_id, link_verificato, durata_secondi)`
 
 /**
- * The setter's query adds what he reads of the analysis («Dalla call»: the lead, never the recording,
- * the performance or the closer's valuation) and his own suggestions. He does not receive
+ * The setter's query: he does not receive
  * link_registrazione nor performance (1.37.0): the Fathom link could show the whole call, price
  * included, and the performance is how the closer led it.
  */
-export const CAMPI_CALL_SETTER = `${CAMPI_CALL}, dalla_call:call_analisi_setter(${COLONNE_DALLA_CALL}), spunti:call_spunti_setter(spunti)`
+export const CAMPI_CALL_SETTER = CAMPI_CALL
 
 export type CallVista = {
   id: string
@@ -90,14 +77,6 @@ export type CallVista = {
   prodotto_proposto_id: string | null
   /** What Fathom answered for the link, or «non registrata»: the closer's query only. */
   registrazione?: RegistrazioneVista | null
-  /** Claude's analysis, the closer's query only. */
-  analisi?: AnalisiVista | null
-  /** How the call was led: only the closer who led it (RLS), the closer's query only. */
-  valutazione?: ValutazioneVista | null
-  /** «Dalla call»: the setter's query only. */
-  dalla_call?: DallaCallVista | null
-  /** Suggestions on the DMs: the call's setter only (RLS). */
-  spunti?: { spunti: string[] } | null
   /** Where the call was before its last move ("Spostata dal …"), and how many moves. */
   spostata_dal: string | null
   volte_spostata: number
@@ -431,33 +410,16 @@ export function SchedaCall({
         </div>
       ) : null}
 
-      {/* the recording, Claude's analysis and how the call was led: the closer and the admin; the setter reads «Dalla call» */}
+      {/* the recording: the closer and the admin, never the setter */}
       {vista === 'closer' ? (
-        <>
-          <RegistrazioneCall
-            callId={call.id}
-            nomeLead={nome}
-            link={call.link_registrazione ?? null}
-            registrazione={call.registrazione ?? null}
-            svolta={call.stato === 'svolta' && chiedeRegistrazioneEsito(call.esito)}
-            oggi={oggi}
-          />
-          <AnalisiCall
-            callId={call.id}
-            analisi={call.analisi ?? null}
-            analizzabile={call.stato === 'svolta' && Boolean(call.esito) && analizzabileDa(call)}
-            esito={call.esito}
-            motivoSalvato={call.obiezione_principale ?? null}
-            link={call.link_registrazione ?? null}
-          />
-          {call.valutazione ? (
-            <PerformanceCall callId={call.id} valutazione={call.valutazione} performanceSalvata={call.performance ?? null} />
-          ) : null}
-          {/* the admin who is also the call's setter reads his own suggestions (RLS gives no other row) */}
-          {call.spunti?.spunti?.length ? <SpuntiDelSetter spunti={call.spunti.spunti} lingua={lingua} /> : null}
-        </>
-      ) : call.dalla_call ? (
-        <DallaCall dalla={call.dalla_call} spunti={call.spunti?.spunti ?? null} lingua={lingua} />
+        <RegistrazioneCall
+          callId={call.id}
+          nomeLead={nome}
+          link={call.link_registrazione ?? null}
+          registrazione={call.registrazione ?? null}
+          svolta={call.stato === 'svolta' && chiedeRegistrazioneEsito(call.esito)}
+          oggi={oggi}
+        />
       ) : null}
 
       {/* the closer reads what the setter wrote with the call's pencil */}
@@ -486,26 +448,4 @@ function TestoCall({ etichetta, testo, testId }: { etichetta: string; testo: str
 
 function chiedeRegistrazioneEsito(esito: string | null): boolean {
   return esito === 'chiusa' || esito === 'follow_up' || esito === 'persa'
-}
-
-/** A held call with a Fathom link and a registration row: the one Claude can analyse. */
-function analizzabileDa(call: CallVista): boolean {
-  if (!call.link_registrazione || call.registrazione?.stato !== 'collegata') return false
-  const n = normalizzaLink(call.link_registrazione)
-  return n.ok && n.fathom
-}
-
-function SpuntiDelSetter({ spunti, lingua }: { spunti: string[]; lingua: Lingua }) {
-  const t = CALL[lingua]
-  return (
-    <div className="mt-1 pl-[4.25rem] text-sm" data-testid="spunti-per-te">
-      <h5 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{t.spuntiTitolo}</h5>
-      <ul lang="it" className="mt-0.5 list-disc space-y-0.5 pl-5">
-        {spunti.map((s, i) => (
-          <li key={i}>{s}</li>
-        ))}
-      </ul>
-      <p className="text-xs text-muted-foreground">{t.spuntiSoloTu}</p>
-    </div>
-  )
 }

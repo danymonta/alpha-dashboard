@@ -2,7 +2,6 @@ import 'server-only'
 
 import type { Lingua } from '@/lib/i18n/lingua'
 import { IMPOSTAZIONI } from '@/lib/i18n/testi/impostazioni'
-import { insightConfigurato } from '@/lib/insight/config'
 import { FRASI_ERRORE } from '@/lib/instagram/report'
 import { statoToken } from '@/lib/instagram/stato-token'
 import { leggiImpostazioni, leggiMancaPerAprire } from '@/lib/onboarding/letture'
@@ -88,10 +87,6 @@ export async function leggiStatoImpostazioni(db: Db, lingua: Lingua): Promise<St
       daSistemare.push({ testo, href: '/settings/chiavi' })
       collegamentiDaSistemare += 1
     }
-  }
-  if (!insightConfigurato()) {
-    daSistemare.push({ testo: t.claudeManca, href: '/settings/chiavi' })
-    collegamentiDaSistemare += 1
   }
 
   return { areaAperta, contenutiDaCompletare, collegamentiDaSistemare, daSistemare }

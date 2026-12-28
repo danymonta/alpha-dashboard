@@ -13,18 +13,13 @@ import {
 import {
   CAMPI_OBBLIGATORI,
   COMMENTO,
-  COMMENTO_CHIESTO_DAL,
   COMMENTO_OBBLIGATORIO,
-  COMMENTO_OBBLIGATORIO_DAL,
-  FILTRO_ATTIVITA,
-  FILTRO_COMMENTO_MANCANTE,
   LIVELLI_IN_TARGET,
   LIVELLI_QUALITA,
   SCALA_IN_TARGET,
   SCALA_QUALITA,
   SCALE_COMMENTO,
   TESTI_COMMENTO,
-  MARKETING,
   MOTIVO_NON_CHIUSURA,
   NOTE_CLOSER,
   NOTE_SETTER,
@@ -106,7 +101,7 @@ describe('il commento del setter sulla giornata: lo schema', () => {
   })
 })
 
-describe('«Da completare»: la giornata con attività chiede le due scale', () => {
+describe('la giornata con attività', () => {
   const vuota = { dm_outbound: 0, dm_inbound: 0, follow_up: 0, conversazioni: 0 }
 
   it('attività: DM totali > 0 o conversazioni > 0', () => {
@@ -115,12 +110,6 @@ describe('«Da completare»: la giornata con attività chiede le due scale', () 
     expect(giornataConAttivita({ ...vuota, dm_inbound: 3 })).toBe(true)
     expect(giornataConAttivita({ ...vuota, follow_up: 2 })).toBe(true)
     expect(giornataConAttivita({ ...vuota, conversazioni: 5 })).toBe(true)
-  })
-
-  it('con attività e una scala mancante: da completare', () => {
-    expect(commentoDaCompletare({ ...vuota, dm_outbound: 10 })).toBe(true)
-    expect(commentoDaCompletare({ ...vuota, conversazioni: 4, lead_in_target: 'pochi' })).toBe(true)
-    expect(commentoDaCompletare({ ...vuota, follow_up: 1, qualita_conversazioni: 'buone', lead_in_target: null })).toBe(true)
   })
 
   it('senza attività non si chiede niente, anche senza risposte', () => {
@@ -135,18 +124,6 @@ describe('«Da completare»: la giornata con attività chiede le due scale', () 
     ).toBe(false)
   })
 
-  it('un report compilato prima che le domande esistessero non è mai «da completare»', () => {
-    const conDm = { ...vuota, dm_outbound: 12 }
-    expect(COMMENTO_CHIESTO_DAL).toBe('2026-09-30')
-    // created on 29/09 at 23:30 in Rome (21:30 UTC): before
-    expect(commentoDaCompletare(conDm, '2026-09-29T21:30:00Z')).toBe(false)
-    // created on 30/09 at 00:30 in Rome (22:30 UTC of the 29th): asked, whatever day it reports
-    expect(commentoDaCompletare(conDm, '2026-09-29T22:30:00Z')).toBe(true)
-    expect(commentoDaCompletare(conDm, '2026-10-02T08:00:00Z')).toBe(true)
-    // not saved yet: asked
-    expect(commentoDaCompletare(conDm, null)).toBe(true)
-    expect(commentoDaCompletare(conDm)).toBe(true)
-  })
 })
 
 describe('le parole del commento stanno in un solo posto', () => {
@@ -186,7 +163,6 @@ describe('le parole del commento stanno in un solo posto', () => {
     const testi = [
       COMMENTO.descrizione,
       COMMENTO.daCompletareSpiegazione,
-      MARKETING.setting.nessunTesto,
       ...SCALE_COMMENTO.flatMap((s) => [s.domanda, s.spiegazione ?? '']),
       ...TESTI_COMMENTO.flatMap((t) => [t.domanda, t.placeholder]),
     ]
@@ -209,7 +185,6 @@ describe('le parole del commento stanno in un solo posto', () => {
     // the database checks 2000 characters on calls.note_closer
     expect(NOTE_CLOSER.troppoLungo).toBe('Al massimo 2000 caratteri')
     expect(ESITO_DEL_CLOSER).toMatch(/esito.*motivo di non chiusura.*note aggiuntive.*closer/i)
-    expect(MARKETING.call.descrizione).toMatch(/note aggiuntive/)
   })
 
   it('il commento sta con le conversazioni, prima delle call', () => {
@@ -221,15 +196,21 @@ describe('le parole del commento stanno in un solo posto', () => {
   })
 })
 
-describe('il commento obbligatorio dall’08/10/2026 (Dany: «deve lui sempre lasciare un commento della giornata»)', () => {
-  const vuota = { dm_outbound: 0, dm_inbound: 0, follow_up: 0, conversazioni: 0 }
+describe('il commento della giornata: facoltativo dal 27/12/2026 (era obbligatorio dall’08/10)', () => {
   const completo = { lead_in_target: 'pochi', qualita_conversazioni: 'medie', cosa_frenava: 'Ci devono pensare' }
 
-  it('da quel giorno in poi, per il giorno del report e non per quando è salvato', () => {
-    expect(COMMENTO_OBBLIGATORIO_DAL).toBe('2026-10-08')
-    expect(commentoObbligatorio('2026-10-07')).toBe(false)
-    expect(commentoObbligatorio('2026-10-08')).toBe(true)
-    expect(commentoObbligatorio('2027-01-01')).toBe(true)
+  it('nessun giorno lo chiede più: né Oggi, né la decisione sulla proposta di Instagram', () => {
+    const giorno = { dm_outbound: 53, dm_inbound: 4, follow_up: 16, conversazioni: 21 }
+    for (const data of ['2026-10-07', '2026-10-08', '2026-12-27', '2027-01-01']) {
+      expect(commentoObbligatorio(data), data).toBe(false)
+      expect(commentoMancante(giorno, data), data).toBe(false)
+      expect(statoCommento(giorno, data), data).toBeNull()
+      expect(
+        decisioneChiedeCommento(data, { ...giorno, call_proposte: 4, discovery_prenotate: 2 }, { lead_in_target: null, qualita_conversazioni: null, cosa_frenava: null }),
+        data,
+      ).toBe(false)
+    }
+    expect(commentoDaCompletare({ ...giorno })).toBe(false)
   })
 
   it('le tre risposte: lead in target, qualità delle conversazioni e cosa frenava i lead', () => {
@@ -261,45 +242,6 @@ describe('il commento obbligatorio dall’08/10/2026 (Dany: «deve lui sempre la
       9, 10, 11, 12, 13, 32, 160, 5760, 8192, 8193, 8194, 8195, 8196, 8197, 8198, 8199, 8200, 8201, 8202, 8232, 8233,
       8239, 8287, 12288, 65279,
     ])
-  })
-
-  it('manca solo nei giorni con DM o conversazioni, senza una delle tre risposte', () => {
-    expect(commentoMancante({ ...vuota, dm_outbound: 5 }, '2026-10-08')).toBe(true)
-    expect(commentoMancante({ ...vuota, conversazioni: 2, lead_in_target: 'pochi', qualita_conversazioni: 'buone' }, '2026-10-08')).toBe(true)
-    expect(commentoMancante({ ...vuota, follow_up: 1, ...completo }, '2026-10-08')).toBe(false)
-    // no activity: nothing required
-    expect(commentoMancante(vuota, '2026-10-08')).toBe(false)
-    // a day before: never required
-    expect(commentoMancante({ ...vuota, dm_outbound: 5 }, '2026-10-07')).toBe(false)
-  })
-
-  it('lo stato del giorno: «manca» dall’08/10, «da completare» prima, con la regola di prima', () => {
-    expect(statoCommento({ ...vuota, dm_inbound: 3 }, '2026-10-08')).toBe('manca')
-    // the two scales alone are not enough any more
-    expect(statoCommento({ ...vuota, dm_inbound: 3, lead_in_target: 'pochi', qualita_conversazioni: 'buone' }, '2026-10-08')).toBe('manca')
-    expect(statoCommento({ ...vuota, dm_inbound: 3, ...completo }, '2026-10-09')).toBeNull()
-    // before: the two scales, asked only on a report created from 30/09
-    expect(statoCommento({ ...vuota, dm_inbound: 3 }, '2026-10-07')).toBe('da_completare')
-    expect(statoCommento({ ...vuota, dm_inbound: 3, lead_in_target: 'pochi', qualita_conversazioni: 'buone' }, '2026-10-07')).toBeNull()
-    expect(statoCommento({ ...vuota, dm_inbound: 3 }, '2026-09-20', '2026-09-20T10:00:00Z')).toBeNull()
-    // from 08/10 the created_at does not matter: the day does
-    expect(statoCommento({ ...vuota, dm_inbound: 3 }, '2026-10-08', '2026-09-20T10:00:00Z')).toBe('manca')
-  })
-
-  it('i filtri del conteggio sono la stessa regola: attività, poi una delle tre risposte che manca', () => {
-    expect(FILTRO_ATTIVITA.split(',')).toEqual(['dm_outbound.gt.0', 'dm_inbound.gt.0', 'follow_up.gt.0', 'conversazioni.gt.0'])
-    expect(FILTRO_COMMENTO_MANCANTE.split(',').map((f) => f.split('.')[0])).toEqual([...CAMPI_OBBLIGATORI])
-  })
-
-  it('la decisione sulla proposta di Instagram chiede il commento con i numeri dopo la decisione', () => {
-    const instagram = { dm_outbound: 53, dm_inbound: 4, follow_up: 16, conversazioni: 21, call_proposte: 4, discovery_prenotate: 2 }
-    const zero = { dm_outbound: 0, dm_inbound: 0, follow_up: 0, conversazioni: 0, call_proposte: 3, discovery_prenotate: 1 }
-    const nessuna = { lead_in_target: null, qualita_conversazioni: null, cosa_frenava: null }
-    expect(decisioneChiedeCommento('2026-10-08', instagram, nessuna)).toBe(true)
-    expect(decisioneChiedeCommento('2026-10-08', instagram, completo)).toBe(false)
-    // only calls: no DM activity, nothing required
-    expect(decisioneChiedeCommento('2026-10-08', zero, nessuna)).toBe(false)
-    expect(decisioneChiedeCommento('2026-10-07', instagram, nessuna)).toBe(false)
   })
 
   it('lo schema del passo: le tre risposte date, il testo non vuoto, solo per il setter', () => {

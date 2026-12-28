@@ -1,12 +1,12 @@
 'use client'
 
 import { ChevronDown, ChevronLeft } from 'lucide-react'
-import { usePathname } from 'next/navigation'
 import { useEffect, useId, useRef } from 'react'
 
 import { useLingua } from '@/components/i18n/lingua-provider'
 import { LogoFuoco } from '@/components/brand/logo-fuoco'
 import { ConteggioPromemoria } from '@/components/shell/conteggio-esiti'
+import { usePercorsoMostrato } from '@/components/shell/destinazione'
 import { usePromemoria } from '@/components/shell/esiti-da-registrare'
 import { useSidebar } from '@/components/shell/contenitore-shell'
 import { LinkNav } from '@/components/shell/link-nav'
@@ -35,7 +35,8 @@ type Props = {
 }
 
 export function Sidebar({ ruolo, nome, foto, onboarding = false }: Props) {
-  const pathname = usePathname()
+  // the item just clicked lights up at once, before its page arrives (1.99.0)
+  const pathname = usePercorsoMostrato()
   // shrunk to a column of icons (the choice lives in a cookie, per device)
   const { ridotta, inverti, gruppiChiusi, alternaGruppo } = useSidebar()
   // the person's own calls to record and days to decide (zero where the role has none)

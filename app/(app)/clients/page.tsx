@@ -1,9 +1,10 @@
-import { CirclePause, Search, Users } from 'lucide-react'
+import { CirclePause, Users } from 'lucide-react'
 
 import { ElencoClienti } from '@/components/cliente/elenco-clienti'
 import { StatoClienteBadge, type StatoCliente } from '@/components/cliente/stato-cliente'
+import { CampoRicerca, FormFiltri } from '@/components/pagina/form-filtri'
 import { IntestazionePagina } from '@/components/pagina/intestazione'
-import { IndicatoreLink, LinkRiga } from '@/components/shell/link-riga'
+import { IndicatoreLink, LinkRiga, NumeroFiltro } from '@/components/shell/link-riga'
 import { StatoVuoto } from '@/components/stati/stato-vuoto'
 import { requireRuolo } from '@/lib/auth/session'
 import {
@@ -51,11 +52,13 @@ export default async function ClientiPage({
   // counts of the cards come from SQL, one head request each: the same function that lists them
   const conteggioVista = (v: VistaTabella) =>
     supabase.rpc('clienti_elenco', { p_stati: STATI_VISTA[v] }, { head: true, count: 'exact' })
-  const [attivi, sospesi, chiusi, tutti] = await Promise.all([
+  // the rows of a tab start together with the counts, never after them (1.99.0)
+  const [attivi, sospesi, chiusi, tutti, dellaVista] = await Promise.all([
     conteggioVista('attivi'),
     conteggioVista('sospesi'),
     conteggioVista('chiusi'),
     supabase.from('v_clienti').select('client_id', { count: 'exact', head: true }),
+    vista === 'tutti' ? null : supabase.rpc('clienti_elenco', { p_stati: STATI_VISTA[vista] }),
   ])
   if (attivi.error || sospesi.error || chiusi.error || tutti.error) throw new Error(t.errore)
   const conteggi: Record<Vista, number> = {
@@ -83,7 +86,7 @@ export default async function ClientiPage({
             )}
           >
             {ETICHETTA_VISTA[v]}
-            <span className="num text-xs opacity-80">{conteggi[v]}</span>
+            <NumeroFiltro>{conteggi[v]}</NumeroFiltro>
           </LinkRiga>
         )
       })}
@@ -97,8 +100,8 @@ export default async function ClientiPage({
     />
   )
 
-  if (vista !== 'tutti') {
-    const { data, error } = await supabase.rpc('clienti_elenco', { p_stati: STATI_VISTA[vista] })
+  if (vista !== 'tutti' && dellaVista) {
+    const { data, error } = dellaVista
     if (error) throw new Error(t.errore)
     // the generated types make every column non-null: the nullable ones are typed by hand
     const righe = ordinaElenco(data as unknown as RigaElenco[], vista)
@@ -139,10 +142,10 @@ export default async function ClientiPage({
   }
 
   // counts per status come from SQL, one head request each
-  const perStato = await Promise.all(
-    STATI.map((s) => supabase.from('v_clienti').select('client_id', { count: 'exact', head: true }).eq('stato', s)),
-  )
-  const { data: clienti, error } = await query
+  const [{ data: clienti, error }, ...perStato] = await Promise.all([
+    query,
+    ...STATI.map((s) => supabase.from('v_clienti').select('client_id', { count: 'exact', head: true }).eq('stato', s)),
+  ])
   if (error || perStato.some((r) => r.error)) throw new Error(t.errore)
 
   const chip = (valore: StatoCliente | null, etichetta: string, n: number | null) => {
@@ -164,7 +167,7 @@ export default async function ClientiPage({
         )}
       >
         {etichetta}
-        <span className="num text-xs opacity-80">{n ?? 0}</span>
+        <NumeroFiltro>{n ?? 0}</NumeroFiltro>
       </LinkRiga>
     )
   }
@@ -179,20 +182,12 @@ export default async function ClientiPage({
         {STATI.map((s, i) => chip(s, ETICHETTE[lingua].statoCliente[s], perStato[i].count))}
       </nav>
 
-      <form method="get" role="search" className="relative max-w-md">
+      <FormFiltri percorso="/clients" role="search" className="relative max-w-md">
         <input type="hidden" name="vista" value="tutti" />
         {filtro ? <input type="hidden" name="stato" value={filtro} /> : null}
         <label htmlFor="cerca-cliente" className="sr-only">{t.cerca}</label>
-        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-        <input
-          id="cerca-cliente"
-          name="q"
-          defaultValue={ricerca}
-          placeholder={t.cercaPlaceholder}
-          autoComplete="off"
-          className="h-11 w-full rounded-pillola border border-input bg-input/30 pr-3 pl-9 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
-        />
-      </form>
+        <CampoRicerca id="cerca-cliente" valore={ricerca} placeholder={t.cercaPlaceholder} />
+      </FormFiltri>
 
       {clienti.length === 0 ? (
         <StatoVuoto

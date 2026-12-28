@@ -14,7 +14,7 @@ import { useLingua } from '@/components/i18n/lingua-provider'
 import { CALL } from '@/lib/i18n/testi/call'
 import { traduciErrore } from '@/lib/i18n/testi/errori-economics'
 import { FATHOM_TESTI, REGISTRAZIONE_TESTI } from '@/lib/i18n/testi/esito'
-import type { RegistrazioneVista } from '@/lib/call/analisi/vista'
+import type { RegistrazioneVista } from '@/lib/fathom/vista'
 import { normalizzaLink } from '@/lib/fathom/link'
 import type { SceltaRegistrazioneInput } from '@/lib/validation/registrazione'
 

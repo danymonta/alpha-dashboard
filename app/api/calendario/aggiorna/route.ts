@@ -10,7 +10,7 @@ export const maxDuration = 60
 const NO_STORE = { 'Cache-Control': 'private, no-store' }
 
 /**
- * «Aggiorna dal calendario» of Setter › Contatti (1.76.0): reads the calendar «Dany Discovery Call» now.
+ * «Aggiorna dal calendario» of Setter (1.76.0): reads the calendar «Dany Discovery Call» now.
  * Admin only, checked with the session before the service role is created. A POST route and never a
  * server action (it waits for Google). Only the outcome and the number of events come back.
  */

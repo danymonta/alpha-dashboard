@@ -46,49 +46,6 @@ test('la Panoramica riaperta con un clic mostra quello che è cambiato mentre er
   await expect.poll(() => margine.textContent(), { timeout: 15_000 }).not.toBe(prima)
 })
 
-test('dopo una scrittura di Alfire le pagine viste da poco mostrano il dato nuovo', async ({ page }) => {
-  test.skip(!process.env.E2E_ALFIRE_FINTO, 'serve il modello finto: vedi e2e/llm-finto.mjs')
-  await dbLocale().from('expenses').delete().like('descrizione', 'E2EAlfire%')
-  await accedi(page, 'admin')
-  await vaiCon(page, '/expenses')
-  await expect(page.getByText('E2EAlfire Canva')).toHaveCount(0)
-  await vaiCon(page, '/payments')
-
-  await page.getByRole('button', { name: 'Chatta con Alfire' }).click()
-  const pannello = page.getByTestId('alfire')
-  await pannello.getByLabel('Scrivi ad Alfire').fill('Registra un costo di Canva da 12,99')
-  await pannello.getByLabel('Scrivi ad Alfire').press('Enter')
-  const scheda = pannello.getByTestId('alfire-conferma')
-  await scheda.getByRole('button', { name: 'Conferma' }).click()
-  await expect(pannello.getByText('Fatto: costo.')).toBeVisible()
-  await page.keyboard.press('Escape')
-  await expect(pannello).toBeHidden()
-
-  // Costi was seen less than 30 s ago: without rivalidaTutto it would come back old
-  await vaiCon(page, '/expenses')
-  await expect(page.getByText('E2EAlfire Canva').first()).toBeVisible()
-  await dbLocale().from('expenses').delete().like('descrizione', 'E2EAlfire%')
-})
-
-test('Alfire si apre al primo tocco e la conversazione resta cambiando pagina', async ({ page }) => {
-  test.skip(!process.env.E2E_ALFIRE_FINTO, 'serve il modello finto: vedi e2e/llm-finto.mjs')
-  await accedi(page, 'admin')
-  await page.getByRole('button', { name: 'Chatta con Alfire' }).click()
-  const pannello = page.getByTestId('alfire')
-  await expect(pannello).toBeVisible()
-  // the focus is inside the panel, as before the chat was downloaded on demand
-  await expect.poll(() => pannello.evaluate((el) => el.contains(document.activeElement))).toBe(true)
-
-  await pannello.getByRole('button', { name: 'Quanto ho incassato questo mese, e quanto è rinnovo?' }).click()
-  await expect(pannello.getByText('Questo mese hai incassato 6.950,00 €.')).toBeVisible()
-  await page.keyboard.press('Escape')
-  await expect(pannello).toBeHidden()
-
-  await vaiCon(page, '/clients')
-  await page.getByRole('button', { name: 'Chatta con Alfire' }).click()
-  await expect(page.getByTestId('alfire').getByText('Questo mese hai incassato 6.950,00 €.')).toBeVisible()
-})
-
 test.describe('con «Riduci movimento»', () => {
   test.use({ reducedMotion: 'reduce', viewport: { width: 390, height: 844 } })
 

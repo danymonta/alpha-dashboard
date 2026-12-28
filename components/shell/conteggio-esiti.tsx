@@ -55,7 +55,6 @@ export function ConteggioPromemoria({
   const tipi = [
     promemoria.esiti > 0 ? 'conteggio-esiti' : null,
     promemoria.daApprovare > 0 ? 'conteggio-da-approvare' : null,
-    promemoria.commenti > 0 ? 'conteggio-commenti' : null,
   ].filter((tipo) => tipo !== null)
   const testId = tipi.length > 1 ? 'conteggio-altro' : (tipi[0] ?? 'conteggio-esiti')
   return <ConteggioEsiti numero={totalePromemoria(promemoria)} attiva={attiva} testId={testId} className={className} />

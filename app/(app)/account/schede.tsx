@@ -7,11 +7,11 @@ import { useTesti } from '@/components/i18n/lingua-provider'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ACCOUNT } from '@/lib/i18n/testi/account'
 
-const SCHEDE = [{ valore: 'profilo' }, { valore: 'alfire' }, { valore: 'account' }] as const
+const SCHEDE = [{ valore: 'profilo' }, { valore: 'account' }] as const
 
 type Scheda = (typeof SCHEDE)[number]['valore']
 
-/** The open tab lives in the URL (?scheda=alfire): shareable, survives a refresh. */
+/** The open tab lives in the URL (?scheda=account): shareable, survives a refresh. */
 export function SchedeAccount(contenuti: Record<Scheda, ReactNode>) {
   const router = useRouter()
   const params = useSearchParams()

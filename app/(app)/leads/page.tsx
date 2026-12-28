@@ -1,11 +1,12 @@
-import { CalendarPlus, Search, SquareKanban } from 'lucide-react'
-import Link from 'next/link'
+import { CalendarPlus, SquareKanban } from 'lucide-react'
 import { Suspense } from 'react'
 
 import { StatoLeadArea, type Suggerimento } from '@/app/(app)/leads/stato-lead'
 import { PrenotateCalendly, ScheletroPrenotate } from '@/components/calendario/prenotate-calendly'
 import { LinkBottone } from '@/components/link-bottone'
+import { CampoRicerca, FormFiltri } from '@/components/pagina/form-filtri'
 import { IntestazionePagina } from '@/components/pagina/intestazione'
+import { LinkRiga, NumeroFiltro } from '@/components/shell/link-riga'
 import { StatoVuoto } from '@/components/stati/stato-vuoto'
 import { requireRuolo } from '@/lib/auth/session'
 import { oggiRoma } from '@/lib/date'
@@ -106,12 +107,6 @@ export default async function PipelinePage({
     return query
   }
 
-  const [aperti, ...perStato] = await Promise.all([
-    conta(APERTI),
-    ...STATI_LEAD.map((s) => conta([s])),
-  ])
-  const conteggi = Object.fromEntries(STATI_LEAD.map((s, i) => [s, perStato[i].count ?? 0]))
-
   let query = supabase
     .from('leads')
     .select(
@@ -126,7 +121,13 @@ export default async function PipelinePage({
     query = query.or(`nome.ilike.%${termine}%,instagram_handle.ilike.%${termine}%`)
   }
 
-  const { data: leads, error } = await query
+  // the leads start together with the counts, never after them (1.99.0)
+  const [{ data: leads, error }, aperti, ...perStato] = await Promise.all([
+    query,
+    conta(APERTI),
+    ...STATI_LEAD.map((s) => conta([s])),
+  ])
+  const conteggi = Object.fromEntries(STATI_LEAD.map((s, i) => [s, perStato[i].count ?? 0]))
   if (error) throw new Error(t.errore)
   const adesso = adessoMs()
 
@@ -164,7 +165,7 @@ export default async function PipelinePage({
           if (f.valore !== 'aperti') qs.set('stato', f.valore)
           if (ricerca) qs.set('q', ricerca)
           return (
-            <Link
+            <LinkRiga
               key={f.valore}
               href={`/leads${qs.size ? `?${qs}` : ''}`}
               aria-current={attivo ? 'page' : undefined}
@@ -176,27 +177,19 @@ export default async function PipelinePage({
               )}
             >
               {f.etichetta}
-              <span className="num text-xs opacity-80">{f.n}</span>
-            </Link>
+              <NumeroFiltro>{f.n}</NumeroFiltro>
+            </LinkRiga>
           )
         })}
       </nav>
 
-      <form method="get" role="search" className="relative">
+      <FormFiltri percorso="/leads" role="search" className="relative">
         {filtro !== 'aperti' ? <input type="hidden" name="stato" value={filtro} /> : null}
         <label htmlFor="cerca-lead" className="sr-only">
           {t.cerca}
         </label>
-        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-        <input
-          id="cerca-lead"
-          name="q"
-          defaultValue={ricerca}
-          placeholder={t.cerca}
-          autoComplete="off"
-          className="h-11 w-full rounded-pillola border border-input bg-input/30 pr-3 pl-9 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
-        />
-      </form>
+        <CampoRicerca id="cerca-lead" valore={ricerca} placeholder={t.cerca} />
+      </FormFiltri>
 
       {leads.length === 0 ? (
         <StatoVuoto

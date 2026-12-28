@@ -206,7 +206,7 @@ select pg_temp.come('0b0b0000-0000-4000-8000-000000000031');
 -- his own functions answer about him: 113_percorso_cliente.sql checks them
 do $$ begin perform pg_temp.chiama_tutto('attivo', array['percorso_cliente', 'percorso_avanza', 'consenso_dai', 'video_progresso',
   'questionario_cliente', 'questionario_salva', 'questionario_invia', 'allegato_prepara', 'allegato_togli',
-  'campo_base_cliente', 'aula_lezione_completa', 'aula_video_progresso']); end $$;
+  'campo_base_cliente', 'classifica_cliente', 'aula_lezione_completa', 'aula_video_progresso']); end $$;
 reset role;
 set local request.jwt.claims to '{}';
 select is(

@@ -2,19 +2,12 @@ import { CircleCheck, Clock, TriangleAlert } from 'lucide-react'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
-import { BloccoAnalisi } from '@/app/(app)/settings/instagram/blocco-analisi'
-import { BloccoInsight } from '@/app/(app)/settings/instagram/blocco-insight'
 import {
   NuovaEsclusione,
   RicalcolaIeri,
   RigaEsclusione,
   SceltaSetterInstagram,
 } from '@/app/(app)/settings/instagram/instagram-client'
-import {
-  NuovaEsclusioneMessenger,
-  RigaEsclusioneMessenger,
-  type ChatMessenger,
-} from '@/app/(app)/settings/instagram/messenger-client'
 import { quando } from '@/app/(app)/settings/instagram/quando'
 import { IntestazionePagina } from '@/components/pagina/intestazione'
 import { requireRuolo } from '@/lib/auth/session'
@@ -24,11 +17,7 @@ import { getLingua } from '@/lib/i18n/server'
 import { CHIAVI } from '@/lib/i18n/testi/chiavi'
 import { IMPOSTAZIONI, traduciImpostazioni } from '@/lib/i18n/testi/impostazioni'
 import { INSTAGRAM_IMPOSTAZIONI } from '@/lib/i18n/testi/instagram-impostazioni'
-import { insightConfigurato } from '@/lib/insight/config'
 import { statoToken } from '@/lib/instagram/stato-token'
-import { leggiPermesso, leggiSituazione } from '@/lib/marketing/analisi/elenco'
-import { trascrizioneAttiva } from '@/lib/marketing/trascrizione'
-import { leggiStatoInsightAdmin } from '@/lib/insight/stato'
 import { FRASI_ERRORE } from '@/lib/instagram/report'
 import { createClient } from '@/lib/supabase/server'
 
@@ -84,57 +73,6 @@ async function caricaInstagram(t: (typeof INSTAGRAM_IMPOSTAZIONI)['it']['pagina'
   }
 }
 
-type CollegamentoMessenger = {
-  pagina_nome: string | null
-  token_aggiornato_il: string | null
-  ultimo_errore: string | null
-  ultimo_errore_il: string | null
-}
-type EsclusoMessenger = { utente_id: string; nome: string; motivo: string | null }
-
-/**
- * Messenger and the Insight (1.35.0, CLAUDE.md section 29), with the admin's
- * session: the Page (whether its token is in Vault, never the token), the
- * excluded Messenger chats, the latest chats with a name to pick from
- * (insight_chat_messenger, C14: insight_chat itself is read by no session),
- * and insight_stato() as the admin sees it.
- */
-async function caricaMessengerEInsight(t: (typeof INSTAGRAM_IMPOSTAZIONI)['it']['pagina']) {
-  const supabase = await createClient()
-  const [collegamento, token, esclusi, chat, stato] = await Promise.all([
-    supabase
-      .from('messenger_collegamento')
-      .select('pagina_nome, token_aggiornato_il, ultimo_errore, ultimo_errore_il')
-      .maybeSingle(),
-    // whether the Page token is there, never its value; never pagina_nome alone (C40)
-    supabase.rpc('messenger_token_presente'),
-    supabase.from('messenger_esclusi').select('utente_id, nome, motivo').order('nome'),
-    supabase.rpc('insight_chat_messenger'),
-    supabase.rpc('insight_stato'),
-  ])
-  if (collegamento.error || token.error || esclusi.error || chat.error || stato.error) {
-    throw new Error(t.erroreMessenger)
-  }
-  const righeChat: unknown[] = Array.isArray(chat.data) ? chat.data : []
-  // the reel analysis (1.36.0): never stops the page, a read that fails is «non si legge adesso»
-  const [situazione, permesso] = await Promise.all([leggiSituazione(supabase), leggiPermesso(supabase).catch(() => null)])
-  return {
-    situazione,
-    permesso,
-    messenger: (collegamento.data ?? null) as CollegamentoMessenger | null,
-    tokenMessenger: token.data === true,
-    esclusiMessenger: (esclusi.data ?? []) as EsclusoMessenger[],
-    chatMessenger: righeChat.filter(
-      (c): c is ChatMessenger =>
-        typeof c === 'object' &&
-        c !== null &&
-        typeof (c as ChatMessenger).utente_id === 'string' &&
-        typeof (c as ChatMessenger).nome === 'string',
-    ),
-    stato: leggiStatoInsightAdmin(stato.data),
-  }
-}
-
 function Voce({ etichetta, children }: { etichetta: string; children: ReactNode }) {
   return (
     <div className="grid gap-0.5 py-2 sm:grid-cols-[10rem_1fr] sm:gap-3">
@@ -151,11 +89,7 @@ export default async function InstagramPage() {
   const K = CHIAVI[lingua]
   const { formatData } = formato(lingua)
   const tr = (testo: string) => traduciImpostazioni(testo, lingua)
-  const [{ collegamento, tokenPresente, esclusi, persone, scelto, post }, insight] = await Promise.all([
-    caricaInstagram(t),
-    caricaMessengerEInsight(t),
-  ])
-  const { messenger, tokenMessenger, esclusiMessenger, chatMessenger, stato, situazione, permesso } = insight
+  const { collegamento, tokenPresente, esclusi, persone, scelto, post } = await caricaInstagram(t)
   const adesso = adessoMs()
   const oggi = oggiRoma(new Date(adesso))
   const ieri = aggiungiGiorni(oggi, -1)
@@ -332,7 +266,6 @@ export default async function InstagramPage() {
         )}
       </section>
 
-      {/* #chat-escluse: the Insight links here, «Gestisci le chat escluse» (C42) */}
       <section id="chat-escluse" aria-labelledby="titolo-esclusi" className="scroll-mt-4 space-y-3 rounded-xl bg-card p-4">
         <div className="space-y-1">
           <h2 id="titolo-esclusi" className="text-sm font-medium">
@@ -381,57 +314,6 @@ export default async function InstagramPage() {
           }
         />
       </section>
-
-      <section id="messenger" aria-labelledby="titolo-messenger" className="scroll-mt-4 space-y-2 rounded-xl bg-card p-4">
-        <h2 id="titolo-messenger" className="text-sm font-medium">
-          {t.messenger}
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          {t.statoMessenger(tokenMessenger, messenger?.pagina_nome ?? null)}{' '}
-          {t.messengerDescrizione}{' '}
-          <Link href="/settings/chiavi#messenger" className="underline underline-offset-4 hover:text-foreground">
-            {t.chiaviECollegamenti}
-          </Link>
-          .
-        </p>
-      </section>
-
-      <section
-        id="chat-messenger-escluse"
-        aria-labelledby="titolo-esclusi-messenger"
-        className="scroll-mt-4 space-y-3 rounded-xl bg-card p-4"
-      >
-        <div className="space-y-1">
-          <h2 id="titolo-esclusi-messenger" className="text-sm font-medium">
-            {t.escluseMessenger}
-          </h2>
-          <p className="text-sm text-muted-foreground">{t.escluseMessengerDescrizione}</p>
-        </div>
-        {esclusiMessenger.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-border px-3 py-4 text-center text-sm text-muted-foreground">
-            {t.nessunaEsclusaMessenger}
-          </p>
-        ) : (
-          <ul className="divide-y divide-border" data-testid="messenger-esclusi">
-            {esclusiMessenger.map((e) => (
-              <RigaEsclusioneMessenger key={e.utente_id} utenteId={e.utente_id} nome={e.nome} motivo={e.motivo} />
-            ))}
-          </ul>
-        )}
-        <NuovaEsclusioneMessenger chat={chatMessenger} />
-      </section>
-
-      <BloccoInsight stato={stato} configurato={insightConfigurato()} adesso={adesso} oggi={oggi} lingua={lingua} />
-
-      <BloccoAnalisi
-        situazione={situazione}
-        claudeConfigurato={insightConfigurato()}
-        voceConfigurata={trascrizioneAttiva()}
-        statisticheAttive={permesso === null ? null : permesso}
-        adesso={adesso}
-        oggi={oggi}
-        lingua={lingua}
-      />
     </div>
   )
 }
