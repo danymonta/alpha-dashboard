@@ -144,7 +144,7 @@ test('il marketing atterra sul Piano editoriale: in cima quello con la Post Date
   // the sidebar groups the area under «Marketing» with its three pages as items (1.38.0; «Pubblicati» replaced «Post di
   // Instagram» and «Analisi» on 25/10/2026), each lit on its own page, none with a number
   const gruppoMarketing = nav.getByRole('group', { name: 'Marketing' })
-  await expect(gruppoMarketing.getByRole('link')).toHaveText(['Piano editoriale', 'Pubblicati', 'Spunti'])
+  await expect(gruppoMarketing.getByRole('link')).toHaveText(['Piano editoriale', 'Pubblicati'])
   // the tabs of the area (1.33.0): «Piano editoriale» here, «Pubblicati» next to it
   const schede = page.getByRole('navigation', { name: 'Sezioni del Marketing' })
   await expect(schede.getByRole('link', { name: 'Piano editoriale', exact: true })).toHaveAttribute('aria-current', 'page')

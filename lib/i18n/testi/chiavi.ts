@@ -54,7 +54,7 @@ const GUIDE_EN: Record<ChiaveId, GuidaChiave> = {
       'Scroll down to «Integrate calendar» and copy the «Secret address in iCal format» (it ends with basic.ics and contains «private-»). Not the public address.',
     ],
     doveIncollarla: 'In the «Secret iCal address» field below, then «Save the address». It is saved in the Vault and never shown again.',
-    comeCapireCheFunziona: 'The app reads the calendar right away and says how many calls it read. In Setter › Contacts appears «Calendar read» with the time; it reads it again every morning and every evening, and there you have «Refresh from the calendar».',
+    comeCapireCheFunziona: 'The app reads the calendar right away and says how many calls it read. In Setter appears «Calendar read» with the time; it reads it again every morning and every evening, and there you have «Refresh from the calendar».',
     seScade: 'The secret address does not expire. If you reset it in Google (or Google stops giving it) the reading fails and the error shows here: the booked calls stay the ones already read. Copy the new address and paste it again.',
   },
   google: {

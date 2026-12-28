@@ -86,6 +86,56 @@ export const ETICHETTA_PUBBLICO: Record<Pubblico, string> = {
 /** Newest first. A new deploy goes on top. */
 export const VERSIONI: readonly Versione[] = [
   {
+    versione: '1.100.0',
+    data: '2026-12-28',
+    titolo: 'Più semplice, con i numeri che contano',
+    riassunto:
+      'Media mensile, churn e storico dal 2025 in Panoramica, una pagina sola per i DM, il recap vendite con tutto l’incassato. Via Alfire e i suggerimenti automatici.',
+    intestazionePer: ['admin'],
+    novita: [
+      {
+        testo:
+          'Panoramica: quanto entra in media ogni mese, a confronto con i 12 mesi prima, i clienti attivi, il churn e quanto vale in media un cliente. Sotto, «Mese per mese» da gennaio 2025.',
+        per: ['admin'],
+      },
+      {
+        testo:
+          'I clienti del foglio fatturato 2025 e 2026 sono nel gestionale con quello che hanno pagato, mese per mese. Chi non è più in percorso sta tra gli ex clienti.',
+        per: ['admin'],
+      },
+      {
+        testo:
+          'Scheda del cliente: «Pagamenti mese per mese», con ogni incasso, il mese e il percorso a cui appartiene.',
+        per: ['admin'],
+      },
+      {
+        testo:
+          'Setter è una pagina sola, dal DM alla call chiusa: DM, conversazioni, call prenotate, svolte e chiuse, con quanti passano da un passo all’altro, e i giorni da correggere sotto.',
+        per: ['admin'],
+      },
+      {
+        testo:
+          'Recap vendite: il cash è tutto quello che è entrato nel mese, diviso in nuovi clienti, rate, rinnovi e upsell, con la media mensile e il churn. Mai nomi, costi o margine.',
+        per: ['admin'],
+      },
+      {
+        testo:
+          'In Oggi restano i numeri: «Com’è andata la giornata» è facoltativo e sta chiuso sotto le conversazioni.',
+        per: ['setter'],
+      },
+      {
+        testo:
+          'Il Marketing ha due pagine, Piano editoriale e Pubblicati. Spunti, analisi dei reel e punteggi non ci sono più.',
+        per: ['marketing'],
+      },
+      {
+        testo:
+          'Alfire e l’Insight delle 24 ore non ci sono più: meno voci e pagine più leggere.',
+        per: ['tutti'],
+      },
+    ],
+  },
+  {
     versione: '1.99.0',
     data: '2026-12-27',
     titolo: 'Tutto più veloce',

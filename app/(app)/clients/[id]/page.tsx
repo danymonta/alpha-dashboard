@@ -6,7 +6,7 @@ import { ChiusuraCliente, NonRinnova } from '@/app/(app)/clients/[id]/chiusura-c
 import { InterrompiPercorso } from '@/app/(app)/clients/[id]/interrompi-percorso'
 import { ModificaCliente } from '@/app/(app)/clients/[id]/modifica-cliente'
 import { Sospendi, SospensioneCliente } from '@/app/(app)/clients/[id]/sospensione-cliente'
-import { StoricoPercorsi, type Percorso } from '@/app/(app)/clients/[id]/storico-percorsi'
+import { PagamentiCliente, StoricoPercorsi, type Percorso } from '@/app/(app)/clients/[id]/storico-percorsi'
 import { CartellaDrive } from '@/components/cliente/cartella-drive'
 import { AggancioOnboarding } from '@/components/onboarding/aggancio'
 import { StatoClienteBadge } from '@/components/cliente/stato-cliente'
@@ -304,6 +304,8 @@ export default async function SchedaClientePage({ params }: { params: Promise<{ 
           ) : null}
         </dl>
       </section>
+
+      <PagamentiCliente percorsi={percorsi} lingua={lingua} />
 
       <section className="space-y-2">
         <h2 className="px-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">

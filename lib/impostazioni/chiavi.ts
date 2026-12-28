@@ -65,7 +65,7 @@ export const GUIDE_CHIAVI: Record<ChiaveId, GuidaChiave> = {
       'Scendi fino a «Integra il calendario» e copia l’«Indirizzo segreto in formato iCal» (finisce con basic.ics e contiene «private-»). Non l’indirizzo pubblico.',
     ],
     doveIncollarla: 'Nel campo «Indirizzo segreto iCal» qui sotto, poi «Salva l’indirizzo». Si salva nel Vault e non si mostra più.',
-    comeCapireCheFunziona: 'L’app legge il calendario subito e dice quante call ha letto. In Setter › Contatti compare «Calendario letto» con l’ora; ogni mattina e ogni sera si rilegge da solo, e lì c’è «Aggiorna dal calendario».',
+    comeCapireCheFunziona: 'L’app legge il calendario subito e dice quante call ha letto. In Setter compare «Calendario letto» con l’ora; ogni mattina e ogni sera si rilegge da solo, e lì c’è «Aggiorna dal calendario».',
     seScade: 'L’indirizzo segreto non scade. Se lo reimposti in Google (o Google smette di darlo) la lettura fallisce e qui compare l’errore: le prenotate restano quelle già lette. Copia l’indirizzo nuovo e incollalo di nuovo.',
   },
   google: {

@@ -78,7 +78,7 @@ describe('percorsi del tutorial', () => {
       expect(PERCORSI[ruolo].some((p) => p.id.includes('contenuti')), ruolo).toBe(false)
     }
     // coach, nutrizione and dev keep the Projects tour as it was
-    expect(PERCORSI.coach).toHaveLength(8)
+    expect(PERCORSI.coach).toHaveLength(7)
   })
 
   it('«I miei task» è «la tua pagina di tutti i giorni» solo per chi ci atterra', () => {

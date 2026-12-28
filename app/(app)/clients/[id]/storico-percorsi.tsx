@@ -299,3 +299,40 @@ export function StoricoPercorsi({
     </ol>
   )
 }
+
+/**
+ * How much the client paid and in which month (Dany, 27/12/2026): every payment of every programme in
+ * one list, the most recent first. The sum is the value on top of the page (SQL).
+ */
+export function PagamentiCliente({ percorsi, lingua = 'it' }: { percorsi: Percorso[]; lingua?: Lingua }) {
+  const { formatData, formatEuro, formatMese } = formato(lingua)
+  const etichette = etichettePercorsi(percorsi, lingua)
+  const pagamenti = percorsi
+    .flatMap((p) => p.rate.map((r) => ({ ...r, percorso: etichette.get(p.id), rate: p.rate.length })))
+    .filter((r) => r.incassato_il !== null && (r.stato === 'incassata' || r.stato === 'rimborsata'))
+    .sort((a, b) => (b.incassato_il ?? '').localeCompare(a.incassato_il ?? '') || b.numero_rata - a.numero_rata)
+  if (pagamenti.length === 0) return null
+  return (
+    <section className="space-y-2" aria-labelledby="titolo-pagamenti">
+      <h2 id="titolo-pagamenti" className="px-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+        {CLIENTI[lingua].pagamenti(pagamenti.length)}
+      </h2>
+      <ul className="divide-y divide-border rounded-xl bg-card px-3" data-testid="pagamenti-cliente">
+        {pagamenti.map((r) => (
+          <li key={r.id} className="flex min-h-11 items-center justify-between gap-3 py-2">
+            <span className="min-w-0">
+              <span className="block text-sm first-letter:uppercase">{formatMese(`${(r.incassato_il as string).slice(0, 7)}-01`)}</span>
+              <span className="num block text-xs text-muted-foreground">
+                {r.percorso}
+                {r.rate > 1 ? ` · ${CLIENTI[lingua].rataDi(r.numero_rata, r.rate)}` : ''} · {formatData(r.incassato_il)}
+              </span>
+            </span>
+            <span className={cn('num shrink-0 text-sm font-medium', r.stato === 'rimborsata' && 'text-status-warning')}>
+              {formatEuro(r.importo_incassato)}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

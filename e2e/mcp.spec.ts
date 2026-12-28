@@ -68,7 +68,6 @@ const STRUMENTI_CALENDARIO = [
   'leggi_contenuto',
   'modifica_contenuto',
   'scrivi_sezione',
-  'spunti_contenuti',
 ]
 /** Projects, tasks, notes and one's own time (22/10/2026): every role. */
 const STRUMENTI_PROGETTI = [
@@ -290,14 +289,6 @@ test('il marketing collega Claude: consenso, token e strumenti sul calendario', 
     expect(testoGuida).toContain('Tono di voce di Dany')
     expect(testoGuida).not.toMatch(/euro|€|rate da/i)
     expect(datiRisultato<{ guida: string }>(await mcp.callTool({ name: 'guida_contenuti', arguments: { parte: 'punteggio' } })).guida).toContain('Tabelle pesi')
-
-    // the weekly brief (1.37.0): read only, the themes in words, never a name or a figure of money
-    const spunti = await mcp.callTool({ name: 'spunti_contenuti', arguments: {} })
-    expect(spunti.isError, testoRisultato(spunti)).toBeFalsy()
-    const brief = datiRisultato<{ in_breve: string; idee: { name: string; script: { hook: string } }[] }>(spunti)
-    expect(brief.in_breve.length).toBeGreaterThan(0)
-    expect(brief.idee.length).toBeGreaterThan(0)
-    expect(JSON.stringify(brief)).not.toMatch(/€|Loris|Dany/)
 
     const oggi = oggiRoma()
     const creato = await mcp.callTool({
