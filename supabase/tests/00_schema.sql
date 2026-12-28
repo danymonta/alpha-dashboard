@@ -207,6 +207,10 @@ select results_eq(
      order by 1 $$,
   $$ select x collate "C" from unnest(array[
        'aggiorna_mio_profilo', 'aggiorna_stato_lead', 'aggiungi_rata', 'andamento_business', 'anteprima_eliminazione',
+       -- the admin's reads that read as their owner (1.100.1): legge_come_admin() is their first statement
+       'avanzamento_obiettivi', 'cash_mensile', 'clienti_conteggi', 'clienti_elenco', 'da_incassare',
+       'metriche_per_fonte', 'metriche_periodo', 'metriche_setting', 'oggi_team', 'previsione_cassa',
+       'provvigioni_per_vendita', 'provvigioni_riepilogo',
        -- the client's home base (1.83.0): the client's (cliente_corrente(), 42501 for an OAuth token) and the
        -- team's (campo_base_vede: false for an OAuth token, so 42501)
        'aula_lezione_completa', 'aula_video_progresso', 'campo_base_cliente', 'campo_base_team', 'campo_base_vede',
