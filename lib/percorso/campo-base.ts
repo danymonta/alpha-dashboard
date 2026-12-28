@@ -92,10 +92,16 @@ export type CallVicina = { tipo: 'onboarding' | 'checkpoint'; giorno: string; or
 export type RigaClassifica = {
   posizione: number
   nome: string
+  /** The workouts of his programme done in the month's weeks, out of `previsti` (1.101.0). */
   allenamenti: number
+  previsti: number
+  /** The days with the daily check-in, out of `giorni`. */
   tracciamenti: number
-  questionari: number
+  giorni: number
   settimaneComplete: number
+  settimane: number
+  /** Complete weeks in a row at the end of his last week. */
+  serie: number
   punti: number
   /** The client's own row (his name and the initial of his surname, when only one row matches). */
   mia: boolean
@@ -263,9 +269,12 @@ export function leggiClassifica(valore: unknown): ClassificaCliente | null {
         posizione,
         nome,
         allenamenti: numero(r.allenamenti),
+        previsti: numero(r.previsti),
         tracciamenti: numero(r.tracciamenti),
-        questionari: numero(r.questionari),
+        giorni: numero(r.giorni),
         settimaneComplete: numero(r.settimane_complete),
+        settimane: numero(r.settimane),
+        serie: numero(r.serie),
         punti: numero(r.punti),
         mia: r.mia === true,
       },

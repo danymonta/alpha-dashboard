@@ -86,6 +86,39 @@ export const ETICHETTA_PUBBLICO: Record<Pubblico, string> = {
 /** Newest first. A new deploy goes on top. */
 export const VERSIONI: readonly Versione[] = [
   {
+    versione: '1.101.0',
+    data: '2026-12-28',
+    titolo: 'Classifica sulla costanza',
+    riassunto: 'I punti degli allievi ora premiano chi rispetta il proprio programma, non chi ha più allenamenti. Il podio è in 3D e la barra del telefono è in vetro.',
+    intestazioneTeam: {
+      titolo: 'Barra del telefono in vetro',
+      riassunto: 'La barra in basso sul telefono è più leggera e scorre sotto la pagina in cui sei.',
+    },
+    intestazionePer: ['tutti'],
+    novita: [
+      {
+        per: ['admin'],
+        testo:
+          'Classifica allievi: ogni settimana vale fino a 100 punti per tutti, 70 per gli allenamenti previsti dal programma e 30 per il giornaliero. Due allenamenti su due valgono quanto quattro su quattro.',
+      },
+      {
+        per: ['admin'],
+        testo:
+          'La serie: ogni settimana completa di fila aggiunge 10 punti, poi 20, 30 e al massimo 40. Fatta almeno a metà la serie resta ferma, sotto la metà riparte da zero.',
+      },
+      {
+        per: ['admin'],
+        testo:
+          'Podio in 3D con le medaglie d’oro, d’argento e di bronzo, nella tua pagina e nella Community degli allievi: si gira con un dito, un tocco fa ruotare la medaglia. Per ogni allievo vedi la serie e quanto ha fatto del suo programma.',
+      },
+      {
+        per: ['tutti'],
+        testo: 'Sul telefono la barra in basso è in vetro, con una goccia che scorre sotto la pagina in cui sei.',
+      },
+    ],
+    correzioni: [],
+  },
+  {
     versione: '1.100.1',
     data: '2026-12-28',
     titolo: 'Le pagine tornano a caricarsi',

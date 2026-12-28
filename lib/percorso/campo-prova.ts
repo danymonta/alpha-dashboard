@@ -147,9 +147,11 @@ export function campoDiProva(
       mese: opzioni.giornoCheckup.slice(0, 7),
       aggiornato_il: null,
       righe: [
-        { posizione: 1, nome: 'Luca R.', allenamenti: 12, tracciamenti: 24, questionari: 2, settimane_complete: 4, punti: 258, mia: false },
-        { posizione: 2, nome: `${(opzioni.nome || 'Mario').split(' ')[0]} P.`, allenamenti: 10, tracciamenti: 18, questionari: 1, settimane_complete: 3, punti: 201, mia: true },
-        { posizione: 3, nome: 'Andrea B.', allenamenti: 8, tracciamenti: 10, questionari: 1, settimane_complete: 2, punti: 145, mia: false },
+        { posizione: 1, nome: 'Luca R.', allenamenti: 8, previsti: 8, tracciamenti: 28, giorni: 28, settimane_complete: 4, settimane: 4, serie: 4, punti: 460, mia: false },
+        { posizione: 2, nome: `${(opzioni.nome || 'Mario').split(' ')[0]} P.`, allenamenti: 12, previsti: 12, tracciamenti: 24, giorni: 28, settimane_complete: 4, settimane: 4, serie: 4, punti: 443, mia: true },
+        { posizione: 3, nome: 'Andrea B.', allenamenti: 11, previsti: 12, tracciamenti: 21, giorni: 28, settimane_complete: 3, settimane: 4, serie: 3, punti: 377, mia: false },
+        { posizione: 4, nome: 'Paolo G.', allenamenti: 6, previsti: 8, tracciamenti: 20, giorni: 28, settimane_complete: 2, settimane: 4, serie: 2, punti: 306, mia: false },
+        { posizione: 5, nome: 'Marco F.', allenamenti: 5, previsti: 12, tracciamenti: 9, giorni: 28, settimane_complete: 0, settimane: 4, serie: 0, punti: 155, mia: false },
       ],
     },
   }

@@ -102,6 +102,8 @@ on conflict (username) do nothing;
 -- the students' leaderboard (1.93.0)
 insert into public.classifica_mensile (mese, coachplus_client_id, nome_visualizzato, punti)
 values ('2024-01-01', 96601, 'Prova T.', 10) on conflict (mese, coachplus_client_id) do nothing;
+insert into public.classifica_settimane (settimana, coachplus_client_id, nome_visualizzato, previsti, fatti, giornalieri)
+values ('2024-01-01', 96601, 'Prova T.', 2, 2, 7) on conflict (coachplus_client_id, settimana) do nothing;
 insert into public.classifica_esclusi (coachplus_client_id, nota) values (96602, 'Prova del test 66')
 on conflict (coachplus_client_id) do nothing;
 insert into public.promemoria_percorso (client_id, tipo, data_fine, esito)

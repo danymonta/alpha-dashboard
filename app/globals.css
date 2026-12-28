@@ -29,6 +29,9 @@
   --medaglia-bronzo-chiaro: #eeb27a;
   --medaglia-bronzo-scuro: #9a5524;
   --medaglia-testo: #2a1d05;
+  /* the stone of the 3D podium and the flame of a streak (1.101.0) */
+  --podio-pietra: #43212a;
+  --fiamma-serie: #ff9a2c;
   --alpha-bg: #121214;
   --alpha-surface: #1c1c1e;
   --alpha-surface-2: #242427;
@@ -263,6 +266,7 @@
   --ambiente-3: color-mix(in srgb, var(--alpha-gold) 9%, transparent);
   --scheda-luce: rgb(255 255 255 / 0);
   --menu-fondo: color-mix(in srgb, var(--alpha-surface) 86%, transparent);
+  --fiamma-serie: #9c3a06;
   --lente-fondo: color-mix(in srgb, #fffdf8 70%, transparent);
   --lente-orlo-chiaro: rgb(255 255 255 / 1);
   --lente-orlo-scuro: rgb(26 23 20 / 0.1);
@@ -401,18 +405,6 @@ body::before {
     var(--vetro-ombra);
 }
 
-/* The phone's bar (1.99.0): the same glass, dense enough that the text scrolling under it is
-   never read through the labels. */
-@utility vetro-barra {
-  background-color: color-mix(in srgb, var(--alpha-surface) 90%, transparent);
-  -webkit-backdrop-filter: blur(22px) saturate(170%);
-  backdrop-filter: blur(22px) saturate(170%);
-  box-shadow:
-    inset 0 1px 0 var(--vetro-luce),
-    inset 0 0 0 1px var(--vetro-bordo),
-    var(--vetro-ombra);
-}
-
 /* A control answers the finger the moment it is pressed (1.99.0). */
 @utility tocco {
   transition: transform 120ms ease-out, opacity 120ms ease-out, background-color 150ms, color 150ms;
@@ -440,24 +432,58 @@ body::before {
     inset 0 0 0 1px var(--vetro-bordo);
 }
 
-/* the podium of the students' leaderboard (1.96.0): a card tinted with its medal */
-.podio-oro,
-.podio-argento,
-.podio-bronzo {
-  background-image: linear-gradient(180deg, color-mix(in srgb, var(--podio) 22%, transparent), transparent 75%);
-  border: 1px solid color-mix(in srgb, var(--podio) 45%, transparent);
+/* The students' leaderboard (1.101.0). Its stage is dark in both themes, like the climb: the metal
+   of the medals needs a dark room to shine. */
+.palco-podio {
+  --foreground: #f6f1ec;
+  --muted-foreground: #b3a9a7;
+  --muted: rgb(255 255 255 / 0.1);
+  --primary-foreground: #fff4ec;
+  --fiamma-serie: var(--brand-fire-flame);
+  color: var(--foreground);
+  background:
+    radial-gradient(52% 46% at 50% 34%, color-mix(in srgb, var(--medaglia-oro-scuro) 26%, transparent), transparent 74%),
+    radial-gradient(90% 46% at 50% 62%, color-mix(in srgb, var(--brand-fire-ember) 24%, transparent), transparent 72%),
+    linear-gradient(178deg, #1a1116 0%, #2c141a 56%, #150e11 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    inset 0 0 0 1px rgb(255 255 255 / 0.07),
+    0 24px 48px -26px rgb(0 0 0 / 0.8);
 }
-.podio-oro {
-  --podio: var(--medaglia-oro-scuro);
-  box-shadow: 0 0 26px -8px color-mix(in srgb, var(--medaglia-oro-scuro) 70%, transparent);
+/* the flat podium, until the 3D one is ready or where it cannot be */
+.plinto {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--podio-pietra) 78%, white), var(--podio-pietra));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
 }
-.podio-argento {
-  --podio: var(--medaglia-argento-scuro);
+/* the streak: the flame is lit from the second complete week in a row */
+.serie-accesa {
+  color: var(--fiamma-serie);
+  background-color: color-mix(in srgb, var(--fiamma-serie) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fiamma-serie) 32%, transparent);
 }
-.podio-bronzo {
-  --podio: var(--medaglia-bronzo-scuro);
+.riga-classifica {
+  background-color: var(--carta-fondo);
+  box-shadow:
+    inset 0 1px 0 var(--vetro-luce),
+    inset 0 0 0 1px var(--vetro-bordo);
 }
-
+.riga-mia {
+  background-color: color-mix(in srgb, var(--primary) 24%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--alpha-bordeaux-light) 80%, transparent),
+    0 0 26px -10px var(--glow-primario);
+}
+.barra-costanza {
+  background-color: color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+.barra-costanza > span {
+  background-image: linear-gradient(90deg, var(--alpha-bordeaux-light), var(--brand-fire-ember));
+}
+@keyframes barra-costanza-cresce {
+  from {
+    transform: scaleX(0);
+  }
+}
 /* the one gold number of a screen, lit from within */
 @utility glow-oro {
   text-shadow: 0 0 28px var(--glow-oro);
@@ -645,6 +671,23 @@ body::before {
   }
 }
 
+/* The same bar in the team's app (1.101.0, Dany: «anche non solo lato cliente integra il liquid
+   glass nella barra sotto da smartphone»): a denser glass, because the pages under it are full of
+   numbers, and the page fading out below it. */
+.dock-team {
+  --lente-fondo: color-mix(in srgb, var(--alpha-surface) 76%, transparent);
+  bottom: var(--dock-basso);
+}
+/* a sibling of the bar, not a part of it: inside a backdrop-filter «fixed» is measured on the bar */
+.sfuma-barra {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 20;
+  height: calc(var(--dock-basso) + 2.25rem);
+  pointer-events: none;
+  background: linear-gradient(0deg, var(--background) 22%, transparent);
+}
+
 /* «Riduci trasparenza»: solid surfaces, no frost */
 @media (prefers-reduced-transparency: reduce) {
   .vetro-lente,
@@ -658,8 +701,7 @@ body::before {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  .vetro,
-  .vetro-barra {
+  .vetro {
     background-color: var(--card);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -764,6 +806,11 @@ body::before {
   }
   .campo-brace {
     animation: campo-brace 6s ease-in-out infinite;
+  }
+  /* the bars of the leaderboard fill up behind their row */
+  .barra-costanza > span {
+    transform-origin: left;
+    animation: barra-costanza-cresce 700ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--ritardo-campo, 0ms) + 120ms) backwards;
   }
 }
 

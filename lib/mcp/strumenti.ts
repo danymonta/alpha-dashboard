@@ -1075,8 +1075,8 @@ function strumentiEconomics(): Strumento[] {
 
 /**
  * The students' leaderboard (1.93.0, CLAUDE.md section 34): the admin writes a
- * month from the numbers Claude reads on CoachPlus, and reads it back. Only
- * counts and points: the schemas and the SQL function refuse any other field.
+ * finished week from the numbers Claude reads on CoachPlus, and reads the month
+ * back. Only counts, the points are the database's: the schemas and the SQL function refuse any other field.
  */
 function strumentiClassifica(): Strumento[] {
   return [
@@ -1084,7 +1084,7 @@ function strumentiClassifica(): Strumento[] {
       nome: 'aggiorna_classifica',
       titolo: 'Aggiorna la classifica degli allievi',
       descrizione:
-        'Sostituisce la classifica di un mese (AAAA-MM) con la lista degli allievi: per ognuno coachplus_client_id, nome_visualizzato (nome e iniziale del cognome, come «Stefano T.»), allenamenti, tracciamenti, questionari, settimane_complete e punti, e nient’altro. Le righe salvate prima per quel mese si cancellano, quelle nuove prendono l’ora di adesso. Gli esclusi (account di prova, team, chi ha chiesto di non comparire) non si salvano. Restituisce quante righe ha salvato.',
+        'Scrive una settimana finita (il suo lunedì, AAAA-MM-GG, dal 30/11/2026) della classifica degli allievi: per ognuno coachplus_client_id, nome_visualizzato (nome e iniziale del cognome, come «Stefano T.»), previsti (gli allenamenti del suo programma in quella settimana), fatti e giornalieri (i giorni con il giornaliero compilato), e nient’altro. Sostituisce la stessa settimana se c’era già. Serie, punti e classifica del mese li calcola il gestionale: mai scriverli. Gli esclusi (account di prova, team, chi ha chiesto di non comparire) non si salvano.',
       input: scl.aggiornaClassificaSchema,
       lettura: false,
       idempotente: true,
@@ -1095,7 +1095,7 @@ function strumentiClassifica(): Strumento[] {
       nome: 'leggi_classifica',
       titolo: 'Leggi la classifica degli allievi',
       descrizione:
-        'La classifica salvata di un mese (AAAA-MM), dai punti più alti, con posizione, coachplus_client_id, nome visualizzato, allenamenti, tracciamenti, questionari, settimane complete, punti e quando è stata aggiornata. Serve a controllare un aggiornamento.',
+        'La classifica salvata di un mese (AAAA-MM), dai punti più alti, con posizione, coachplus_client_id, nome visualizzato, allenamenti fatti sui previsti, giornalieri sui giorni, settimane complete, serie, punti e quando è stata aggiornata. Serve a controllare un aggiornamento.',
       input: scl.leggiClassificaSchema,
       lettura: true,
       idempotente: true,

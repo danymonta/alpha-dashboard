@@ -1,13 +1,14 @@
 -- La classifica degli allievi (1.93.0, 20261213090000_classifica_allievi.sql): the admin replaces a month with
 -- classifica_aggiorna (from Claude, with the numbers of CoachPlus, or from a web session) and reads it back.
--- Checked here: only the fields of the list enter (never weight, measures, photos, notes or answers), the month
--- is replaced, the excluded are skipped and removed, the filter admits only the admin's two paths, Claude's
+-- Since 1.101.0 (20261229090000) a finished week is written, planned and done, and the database gives streak,
+-- points and month. Checked here: two of two is worth four of four, the streak, only the fields of the list enter
+-- (never weight, measures, photos, notes or answers), the week is replaced, the excluded are skipped and removed, the filter admits only the admin's two paths, Claude's
 -- token deletes nothing directly and never reads the excluded, every other role gets nothing.
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path to extensions, public;
 
-select plan(34);
+select plan(44);
 
 -- Fixtures (as postgres). Seed: admin 1111, setter 2222, closer 3333.
 insert into auth.oauth_clients (id, client_name, registration_type, client_type, redirect_uris,
@@ -79,51 +80,98 @@ select is(pg_temp.filtro('/classifica_esclusi', 'GET'), '42501', 'admin da Claud
 
 select pg_temp.filtro('/rpc/classifica_aggiorna', 'POST');
 select is(
-  public.classifica_aggiorna('2026-11', '[
-    {"coachplus_client_id": 101, "nome_visualizzato": "Stefano T.", "allenamenti": 12, "tracciamenti": 20, "questionari": 4, "settimane_complete": 4, "punti": 88.5},
-    {"coachplus_client_id": 102, "nome_visualizzato": "Marco R.", "allenamenti": 8, "tracciamenti": 10, "questionari": 3, "settimane_complete": 2, "punti": 50},
-    {"coachplus_client_id": 999, "nome_visualizzato": "Prova C.", "allenamenti": 1, "tracciamenti": 1, "questionari": 1, "settimane_complete": 1, "punti": 1}
+  public.classifica_aggiorna('2026-11-30', '[
+    {"coachplus_client_id": 101, "nome_visualizzato": "Due D.", "previsti": 2, "fatti": 2, "giornalieri": 7},
+    {"coachplus_client_id": 102, "nome_visualizzato": "Quattro Q.", "previsti": 4, "fatti": 4, "giornalieri": 7},
+    {"coachplus_client_id": 103, "nome_visualizzato": "Meta M.", "previsti": 4, "fatti": 2, "giornalieri": 0},
+    {"coachplus_client_id": 104, "nome_visualizzato": "Fermo F.", "previsti": 3, "fatti": 0, "giornalieri": 0},
+    {"coachplus_client_id": 999, "nome_visualizzato": "Prova C.", "previsti": 1, "fatti": 1, "giornalieri": 1}
   ]') - 'aggiornato_il',
-  '{"mese": "2026-11", "salvate": 2, "escluse": 1}'::jsonb,
-  'aggiorna: salva gli allievi, salta l''escluso'
+  '{"settimana": "2026-11-30", "mese": "2026-12", "salvate": 4, "escluse": 1, "in_classifica": 3}'::jsonb,
+  'aggiorna: salva la settimana, salta l''escluso, chi ha zero punti non entra'
 );
+select pg_temp.filtro('/classifica_mensile', 'GET');
+select results_eq(
+  $$ select nome_visualizzato, allenamenti, previsti, tracciamenti, giorni, settimane_complete, settimane, serie, punti::int
+     from public.classifica_mensile where mese = '2026-12-01' order by punti desc, nome_visualizzato $$,
+  $$ values ('Due D.'::text, 2, 2, 7, 7, 1, 1, 1, 100), ('Quattro Q.', 4, 4, 7, 7, 1, 1, 1, 100), ('Meta M.', 2, 4, 0, 7, 0, 1, 0, 35) $$,
+  'due su due vale quanto quattro su quattro'
+);
+select pg_temp.filtro('/rpc/classifica_aggiorna', 'POST');
+select public.classifica_aggiorna('2026-12-07', '[
+    {"coachplus_client_id": 101, "nome_visualizzato": "Due D.", "previsti": 2, "fatti": 5, "giornalieri": 7},
+    {"coachplus_client_id": 102, "nome_visualizzato": "Quattro Q.", "previsti": 4, "fatti": 2, "giornalieri": 0},
+    {"coachplus_client_id": 103, "nome_visualizzato": "Meta M.", "previsti": 4, "fatti": 4, "giornalieri": 0}]');
+select public.classifica_aggiorna('2026-12-14', '[
+    {"coachplus_client_id": 101, "nome_visualizzato": "Due D.", "previsti": 2, "fatti": 0, "giornalieri": 0},
+    {"coachplus_client_id": 102, "nome_visualizzato": "Quattro Q.", "previsti": 4, "fatti": 4, "giornalieri": 0},
+    {"coachplus_client_id": 104, "nome_visualizzato": "Fermo F.", "previsti": 3, "fatti": 1, "giornalieri": 0}]');
+select pg_temp.filtro('/classifica_mensile', 'GET');
+select results_eq(
+  $$ select nome_visualizzato, allenamenti, previsti, settimane, serie, punti::int
+     from public.classifica_mensile where mese = '2026-12-01' order by punti desc $$,
+  $$ values ('Quattro Q.'::text, 10, 12, 3, 2, 215), ('Due D.', 4, 6, 3, 0, 210), ('Meta M.', 6, 8, 2, 1, 105), ('Fermo F.', 1, 6, 2, 0, 23) $$,
+  'la serie: la settimana dopo una piena vale 10 in più, a metà resta ferma, sotto la metà riparte, gli allenamenti in più non contano'
+);
+select pg_temp.filtro('/rpc/classifica_aggiorna', 'POST');
 select is(
-  (public.classifica_aggiorna('2026-11', '[
-    {"coachplus_client_id": 103, "nome_visualizzato": "Luca B.", "allenamenti": 2, "tracciamenti": 2, "questionari": 1, "settimane_complete": 1, "punti": 10}
+  (public.classifica_aggiorna('2026-12-07', '[
+    {"coachplus_client_id": 101, "nome_visualizzato": "Due D.", "fatti": 1, "giornalieri": 7}
   ]') ->> 'salvate')::int,
   1,
-  'aggiorna di nuovo: il mese è sostituito'
+  'la settimana riscritta: i previsti già salvati restano, chi non è nella lista ne esce'
 );
+select pg_temp.filtro('/classifica_mensile', 'GET');
+select results_eq(
+  $$ select nome_visualizzato, allenamenti, previsti, punti::int from public.classifica_mensile
+     where mese = '2026-12-01' and coachplus_client_id in (101, 103) order by 1 $$,
+  $$ values ('Due D.'::text, 3, 6, 165), ('Meta M.', 2, 4, 35) $$,
+  'il mese si ricalcola dalle settimane'
+);
+select pg_temp.filtro('/rpc/classifica_aggiorna', 'POST');
 select throws_ok(
-  $$ select public.classifica_aggiorna('2026-11', '[{"coachplus_client_id": 104, "nome_visualizzato": "X Y.", "allenamenti": 1, "tracciamenti": 1, "questionari": 1, "settimane_complete": 1, "punti": 1, "peso": 80}]') $$,
+  $$ select public.classifica_aggiorna('2026-12-14', '[{"coachplus_client_id": 104, "nome_visualizzato": "X Y.", "previsti": 1, "fatti": 1, "giornalieri": 1, "peso": 80}]') $$,
   '22023', 'Allievo 1: il campo «peso» non è ammesso nella classifica.',
   'un campo fuori dalla lista è rifiutato'
 );
 select throws_ok(
-  $$ select public.classifica_aggiorna('2026-11', '[{"coachplus_client_id": 104, "nome_visualizzato": "X Y.", "allenamenti": 1, "tracciamenti": 1, "questionari": 1, "settimane_complete": 1}]') $$,
-  '22023', 'Allievo 1: manca il campo «punti».',
-  'un campo che manca è rifiutato'
+  $$ select public.classifica_aggiorna('2026-12-14', '[{"coachplus_client_id": 104, "nome_visualizzato": "X Y.", "previsti": 1, "fatti": 1, "giornalieri": 1, "punti": 500}]') $$,
+  '22023', 'Allievo 1: il campo «punti» non è ammesso nella classifica.',
+  'i punti non si scrivono: li calcola il database'
 );
 select throws_ok(
-  $$ select public.classifica_aggiorna('2026-11', '[{"coachplus_client_id": 104, "nome_visualizzato": "X Y.", "allenamenti": 1.5, "tracciamenti": 1, "questionari": 1, "settimane_complete": 1, "punti": 1}]') $$,
-  '22023', 'Allievo 1: «allenamenti» è un numero intero.',
+  $$ select public.classifica_aggiorna('2026-12-14', '[{"coachplus_client_id": 777, "nome_visualizzato": "X Y.", "fatti": 1, "giornalieri": 1}]') $$,
+  '22023', 'Allievo 1: manca il campo «previsti».',
+  'i previsti servono per una settimana nuova'
+);
+select throws_ok(
+  $$ select public.classifica_aggiorna('2026-12-14', '[{"coachplus_client_id": 104, "nome_visualizzato": "X Y.", "previsti": 3, "fatti": 1.5, "giornalieri": 1}]') $$,
+  '22023', 'Allievo 1: «fatti» è un numero intero.',
   'un conteggio con la virgola è rifiutato'
 );
 select throws_ok(
-  $$ select public.classifica_aggiorna('2026-11', '[
-    {"coachplus_client_id": 104, "nome_visualizzato": "X Y.", "allenamenti": 1, "tracciamenti": 1, "questionari": 1, "settimane_complete": 1, "punti": 1},
-    {"coachplus_client_id": 104, "nome_visualizzato": "X Y.", "allenamenti": 1, "tracciamenti": 1, "questionari": 1, "settimane_complete": 1, "punti": 1}]') $$,
+  $$ select public.classifica_aggiorna('2026-12-14', '[{"coachplus_client_id": 104, "nome_visualizzato": "X Y.", "previsti": 3, "fatti": 1, "giornalieri": 8}]') $$,
+  '22023', null, 'più di sette giornalieri sono rifiutati'
+);
+select throws_ok(
+  $$ select public.classifica_aggiorna('2026-12-14', '[
+    {"coachplus_client_id": 104, "nome_visualizzato": "X Y.", "previsti": 1, "fatti": 1, "giornalieri": 1},
+    {"coachplus_client_id": 104, "nome_visualizzato": "X Y.", "previsti": 1, "fatti": 1, "giornalieri": 1}]') $$,
   '22023', null, 'lo stesso allievo due volte è rifiutato'
 );
-select throws_ok($$ select public.classifica_aggiorna('2026-13', '[]') $$, '22023', null, 'un mese che non esiste è rifiutato');
+select throws_ok($$ select public.classifica_aggiorna('2026-12-08', '[]') $$, '22023', 'La settimana si indica con il suo lunedì.', 'solo un lunedì');
+select throws_ok($$ select public.classifica_aggiorna('2026-02-30', '[]') $$, '22023', null, 'un giorno che non esiste è rifiutato');
+select throws_ok($$ select public.classifica_aggiorna('2026-11-23', '[]') $$, '22023', null, 'niente settimane prima di dicembre');
+select throws_ok(
+  format('select public.classifica_aggiorna(%L, %L)', date_trunc('week', public.oggi())::date, '[]'), '22023',
+  'Questa settimana non è ancora finita: si scrive dal lunedì dopo.', 'la settimana in corso aspetta');
+select is((select count(*)::int from public.classifica_settimane where settimana = '2026-12-07'), 1, 'dentro la funzione il token legge le settimane');
 
 select pg_temp.filtro('/classifica_mensile', 'GET');
-select results_eq(
-  $$ select coachplus_client_id, nome_visualizzato, punti from public.classifica_mensile where mese = '2026-11-01' $$,
-  $$ values (103::bigint, 'Luca B.'::text, 10.00::numeric(10, 2)) $$,
-  'il token legge il mese salvato'
-);
-select is(pg_temp.righe($$ delete from public.classifica_mensile where mese = '2026-11-01' $$), 0,
+select is((select count(*)::int from public.classifica_settimane), 0, 'fuori dalla funzione il token non legge le settimane');
+select is(pg_temp.filtro('/classifica_settimane', 'GET'), '42501', 'admin da Claude: le settimane non sono nel filtro');
+select pg_temp.filtro('/classifica_mensile', 'GET');
+select is(pg_temp.righe($$ delete from public.classifica_mensile where mese = '2026-12-01' $$), 0,
   'il token non elimina niente fuori da aggiorna_classifica');
 select is((select count(*)::int from public.classifica_esclusi), 0, 'il token non legge gli esclusi');
 
@@ -138,10 +186,10 @@ select is(pg_temp.filtro('/rpc/classifica_aggiorna', 'POST'), '42501', 'setter d
 reset role;
 select pg_temp.web('22222222-2222-4222-8222-222222222222');
 select throws_ok(
-  $$ select public.classifica_aggiorna('2026-11', '[{"coachplus_client_id": 105, "nome_visualizzato": "X Y.", "allenamenti": 1, "tracciamenti": 1, "questionari": 1, "settimane_complete": 1, "punti": 1}]') $$,
+  $$ select public.classifica_aggiorna('2026-12-14', '[{"coachplus_client_id": 105, "nome_visualizzato": "X Y.", "previsti": 1, "fatti": 1, "giornalieri": 1}]') $$,
   '42501', 'La classifica la aggiorna solo l''admin.', 'il setter non aggiorna'
 );
-select is((select count(*)::int from public.classifica_mensile), 0, 'il setter non legge la classifica');
+select is((select count(*)::int from public.classifica_mensile) + (select count(*)::int from public.classifica_settimane), 0, 'il setter non legge la classifica');
 
 reset role;
 select pg_temp.web('33333333-3333-4333-8333-333333333333');
@@ -152,9 +200,10 @@ select is((select count(*)::int from public.classifica_mensile), 0, 'il closer n
 -- ---------------------------------------------------------------------------
 reset role;
 select pg_temp.web('11111111-1111-4111-8111-111111111111');
-select is((select count(*)::int from public.classifica_mensile where mese = '2026-11-01'), 1, 'l''admin legge la classifica');
+select is((select count(*)::int from public.classifica_mensile where mese = '2026-12-01'), 4, 'l''admin legge la classifica');
 insert into public.classifica_esclusi (coachplus_client_id, nota) values (103, 'Ha chiesto di non comparire');
-select is((select count(*)::int from public.classifica_mensile where coachplus_client_id = 103), 0,
+select is((select count(*)::int from public.classifica_mensile where coachplus_client_id = 103)
+  + (select count(*)::int from public.classifica_settimane where coachplus_client_id = 103), 0,
   'escluderlo toglie subito le sue righe');
 select throws_ok(
   $$ update public.classifica_mensile set punti = 1 $$, '42501', null,
@@ -211,9 +260,9 @@ select is(
 reset role;
 select pg_temp.web('11111111-1111-4111-8111-111111111111');
 select throws_ok(
-  $$ select public.classifica_aggiorna('2026-11', '[
-    {"coachplus_client_id": 1, "nome_visualizzato": "Andrea B.", "allenamenti": 1, "tracciamenti": 0, "questionari": 0, "settimane_complete": 0, "punti": 10},
-    {"coachplus_client_id": 2, "nome_visualizzato": "andrea  b.", "allenamenti": 1, "tracciamenti": 0, "questionari": 0, "settimane_complete": 0, "punti": 10}
+  $$ select public.classifica_aggiorna('2026-12-14', '[
+    {"coachplus_client_id": 1, "nome_visualizzato": "Andrea B.", "previsti": 1, "fatti": 1, "giornalieri": 0},
+    {"coachplus_client_id": 2, "nome_visualizzato": "andrea  b.", "previsti": 1, "fatti": 1, "giornalieri": 0}
   ]'::jsonb) $$,
   '22023', null, 'due allievi con lo stesso nome: rifiutati');
 

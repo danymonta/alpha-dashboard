@@ -1,14 +1,10 @@
 'use client'
 
 import {
-  CalendarCheck,
   CalendarDays,
   CircleCheck,
-  ClipboardList,
-  Dumbbell,
   ExternalLink,
   MessageCircle,
-  NotebookPen,
   PlayCircle,
   ScrollText,
   Trophy,
@@ -19,21 +15,18 @@ import { ListaBlocchi } from '@/components/percorso/blocchi'
 import { BarraModulo, CopertinaModulo } from '@/components/percorso/campo-base/aula'
 import { VaiA } from '@/components/percorso/campo-base/navigazione'
 import { MarkdownCliente } from '@/components/percorso/markdown-cliente'
-import { MedagliaSvg } from '@/components/classifica/medaglia'
+import { ClassificaVista } from '@/components/classifica/classifica-vista'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { etichettaGiorno, formatOra, nomeGiorno, oggiRoma } from '@/lib/date'
 import { formatData, formatMese, formatNumero } from '@/lib/format'
+import { CLASSIFICA } from '@/lib/i18n/testi/classifica'
 import type { BloccoPercorso } from '@/lib/percorso/blocchi'
 import {
   chiusoPerche,
-  medagliaDi,
-  podioClassifica,
   prossimaLezione,
   type CampoBase,
   type CheckupCliente,
   type ClassificaCliente,
-  type Medaglia,
-  type RigaClassifica,
 } from '@/lib/percorso/campo-base'
 import { TESTI_CAMPO as T } from '@/lib/percorso/testi-campo'
 import { cn } from '@/lib/utils'
@@ -252,39 +245,7 @@ function quandoAggiornata(iso: string): string {
   return `${etichettaGiorno(oggiRoma(d)).toLowerCase()} alle ${formatOra(d)}`
 }
 
-const NOME_MEDAGLIA: Record<Medaglia, string> = { oro: 'oro', argento: 'argento', bronzo: 'bronzo' }
-
-/** The four counts of a podium card, as icons with numbers (the words are for screen readers). */
-function ConteggiPodio({ r }: { r: RigaClassifica }) {
-  const voci = [
-    { Icona: Dumbbell, n: r.allenamenti },
-    { Icona: NotebookPen, n: r.tracciamenti },
-    { Icona: ClipboardList, n: r.questionari },
-    { Icona: CalendarCheck, n: r.settimaneComplete },
-  ]
-  return (
-    <>
-      <span className="sr-only">
-        {T.classificaDettaglio({
-          allenamenti: r.allenamenti,
-          tracciamenti: r.tracciamenti,
-          questionari: r.questionari,
-          settimane: r.settimaneComplete,
-        })}
-      </span>
-      <span className="grid grid-cols-2 gap-x-2 gap-y-1 text-xs text-muted-foreground tabular-nums" aria-hidden="true">
-        {voci.map(({ Icona, n }, i) => (
-          <span key={i} className="flex items-center gap-1">
-            <Icona className="size-3.5" />
-            {n}
-          </span>
-        ))}
-      </span>
-    </>
-  )
-}
-
-/** The students' leaderboard of the month (1.94.0; podium with medals 1.96.0). */
+/** The students' leaderboard of the month (1.94.0; on constancy, with the 3D podium, 1.101.0). */
 function Classifica({ classifica }: { classifica: ClassificaCliente | null }) {
   if (!classifica) {
     return (
@@ -297,100 +258,18 @@ function Classifica({ classifica }: { classifica: ClassificaCliente | null }) {
       </Scheda>
     )
   }
-  const mese = formatMese(`${classifica.mese}-01`)
-  const { podio, resto, classico } = podioClassifica(classifica.righe)
-  // drawn 2-1-3 when the podium is exactly first, second and third; the order of the list stays 1-2-3
-  const ordine = (posizione: number) => (!classico ? '' : posizione === 1 ? 'order-2' : posizione === 2 ? 'order-1' : 'order-3')
   return (
     <Scheda testId="classifica">
       <div className="space-y-1">
         <h3 className="flex items-center gap-2 font-heading text-lg font-semibold tracking-tight">
           <Trophy className="size-5 text-[var(--medaglia-oro-scuro)]" aria-hidden="true" />
-          {T.classificaTitolo(mese)}
+          {T.classificaTitolo(formatMese(`${classifica.mese}-01`))}
         </h3>
         {classifica.aggiornatoIl ? (
           <p className="text-sm text-muted-foreground">{T.classificaAggiornata(quandoAggiornata(classifica.aggiornatoIl))}</p>
         ) : null}
       </div>
-      {podio.length > 0 ? (
-        <ol
-          className={cn('grid gap-2', podio.length === 1 ? 'grid-cols-1' : podio.length === 2 ? 'grid-cols-2' : 'grid-cols-3', classico && 'items-end')}
-          aria-label={T.classificaPodio}
-          data-testid="classifica-podio"
-        >
-          {podio.map((r) => {
-            const medaglia = medagliaDi(r.posizione) as Medaglia
-            const primo = r.posizione === 1
-            return (
-              <li
-                key={`${r.posizione}-${r.nome}`}
-                className={cn(
-                  `podio-${medaglia} flex min-w-0 flex-col items-center gap-1.5 rounded-xl px-2 pb-3 text-center`,
-                  ordine(r.posizione),
-                  classico && primo ? 'pt-5' : 'pt-3',
-                  r.mia && 'ring-2 ring-primary',
-                )}
-                aria-current={r.mia ? 'true' : undefined}
-                data-medaglia={medaglia}
-              >
-                <span className="sr-only">{T.classificaMedaglia(r.posizione, NOME_MEDAGLIA[medaglia])}</span>
-                <MedagliaSvg medaglia={medaglia} posizione={r.posizione} grande={primo} />
-                <span className="w-full truncate text-sm font-semibold">{r.nome}</span>
-                {r.mia ? (
-                  <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">{T.classificaTu}</span>
-                ) : null}
-                <span className={cn('font-heading font-bold tabular-nums', primo ? 'text-xl' : 'text-lg')}>
-                  {formatNumero(r.punti)}
-                  <span className="ml-1 text-xs font-medium text-muted-foreground">{T.classificaPuntiBreve}</span>
-                </span>
-                <ConteggiPodio r={r} />
-              </li>
-            )
-          })}
-        </ol>
-      ) : null}
-      {resto.length > 0 ? (
-        <ol className="divide-y divide-border/60" aria-label={T.classificaResto} data-testid="classifica-resto">
-          {resto.map((r) => (
-            <li
-              key={`${r.posizione}-${r.nome}`}
-              className={cn('flex items-start gap-3 py-3', r.mia && '-mx-3 rounded-xl border border-primary/40 bg-primary/10 px-3')}
-              aria-current={r.mia ? 'true' : undefined}
-            >
-              <span
-                className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground tabular-nums"
-                aria-label={T.classificaPosizione(r.posizione)}
-              >
-                {r.posizione}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="flex flex-wrap items-center gap-x-2 font-medium">
-                  <span className="truncate">{r.nome}</span>
-                  {r.mia ? (
-                    <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">{T.classificaTu}</span>
-                  ) : null}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {T.classificaDettaglio({
-                    allenamenti: r.allenamenti,
-                    tracciamenti: r.tracciamenti,
-                    questionari: r.questionari,
-                    settimane: r.settimaneComplete,
-                  })}
-                </p>
-              </div>
-              <span className="shrink-0 text-right text-sm font-semibold tabular-nums">{T.classificaPunti(formatNumero(r.punti))}</span>
-            </li>
-          ))}
-        </ol>
-      ) : null}
-      <p className="text-xs text-muted-foreground">{T.classificaRegole}</p>
-      <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground" aria-hidden="true">
-        <span className="flex items-center gap-1"><Dumbbell className="size-3.5" />{T.classificaLegenda.allenamenti}</span>
-        <span className="flex items-center gap-1"><NotebookPen className="size-3.5" />{T.classificaLegenda.giornalieri}</span>
-        <span className="flex items-center gap-1"><ClipboardList className="size-3.5" />{T.classificaLegenda.questionari}</span>
-        <span className="flex items-center gap-1"><CalendarCheck className="size-3.5" />{T.classificaLegenda.settimane}</span>
-      </p>
+      <ClassificaVista righe={classifica.righe} t={CLASSIFICA.it.vista} formatNumero={formatNumero} />
     </Scheda>
   )
 }
