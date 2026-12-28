@@ -3825,6 +3825,11 @@ isOneToOne: false
 "cliente_corrente":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"clienti_conteggi":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "clienti": number,"con_percorso": number,"stato": Database["public"]['Enums']["client_status"]
+            }[]
+                           },
 "clienti_elenco":
 { Args: { "p_stati"?: (Database["public"]['Enums']["client_status"])[] }; Returns: {
               "cartella_url": string,"chiuso_il": string,"client_id": string,"cognome": string,"contratto_url": string,"da_incassare": number,"data_fine": string,"data_inizio": string,"in_ritardo": number,"incassato": number,"ltv": number,"mese": number,"mesi_totali": number,"metodi": (string)[],"nome": string,"numero_percorso": number,"prodotto": string,"prossima_scadenza": string,"prossimo_importo": number,"rate": Json,"rate_incassate": number,"rate_totali": number,"sale_id": string,"settimana": number,"settimane_totali": number,"sospeso_il": string,"stato": Database["public"]['Enums']["client_status"],"tipo": Database["public"]['Enums']["sale_type"],"valore_contratto": number

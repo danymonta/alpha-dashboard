@@ -49,23 +49,22 @@ export default async function ClientiPage({
   const supabase = await createClient()
   const oggi = oggiRoma()
 
-  // counts of the cards come from SQL, one head request each: the same function that lists them
-  const conteggioVista = (v: VistaTabella) =>
-    supabase.rpc('clienti_elenco', { p_stati: STATI_VISTA[v] }, { head: true, count: 'exact' })
-  // the rows of a tab start together with the counts, never after them (1.99.0)
-  const [attivi, sospesi, chiusi, tutti, dellaVista] = await Promise.all([
-    conteggioVista('attivi'),
-    conteggioVista('sospesi'),
-    conteggioVista('chiusi'),
-    supabase.from('v_clienti').select('client_id', { count: 'exact', head: true }),
+  // the counts of the tabs and of the filters in one call, together with the rows of the tab (1.100.1):
+  // asking the list once per tab filled the database when a few pages opened in a row
+  const [riepilogo, dellaVista] = await Promise.all([
+    supabase.rpc('clienti_conteggi'),
     vista === 'tutti' ? null : supabase.rpc('clienti_elenco', { p_stati: STATI_VISTA[vista] }),
   ])
-  if (attivi.error || sospesi.error || chiusi.error || tutti.error) throw new Error(t.errore)
+  if (riepilogo.error) throw new Error(t.errore)
+  const perStato = new Map(riepilogo.data.map((r) => [r.stato, r]))
+  // a tab lists only the clients with a programme, as clienti_elenco does
+  const conPercorso = (v: VistaTabella) =>
+    STATI_VISTA[v].reduce((n, s) => n + (perStato.get(s)?.con_percorso ?? 0), 0)
   const conteggi: Record<Vista, number> = {
-    attivi: attivi.count ?? 0,
-    sospesi: sospesi.count ?? 0,
-    chiusi: chiusi.count ?? 0,
-    tutti: tutti.count ?? 0,
+    attivi: conPercorso('attivi'),
+    sospesi: conPercorso('sospesi'),
+    chiusi: conPercorso('chiusi'),
+    tutti: riepilogo.data.reduce((n, r) => n + r.clienti, 0),
   }
 
   const schede = (
@@ -141,12 +140,8 @@ export default async function ClientiPage({
     query = query.or(`nome.ilike.%${termine}%,cognome.ilike.%${termine}%,instagram_handle.ilike.%${termine}%`)
   }
 
-  // counts per status come from SQL, one head request each
-  const [{ data: clienti, error }, ...perStato] = await Promise.all([
-    query,
-    ...STATI.map((s) => supabase.from('v_clienti').select('client_id', { count: 'exact', head: true }).eq('stato', s)),
-  ])
-  if (error || perStato.some((r) => r.error)) throw new Error(t.errore)
+  const { data: clienti, error } = await query
+  if (error) throw new Error(t.errore)
 
   const chip = (valore: StatoCliente | null, etichetta: string, n: number | null) => {
     const qs = new URLSearchParams({ vista: 'tutti' })
@@ -179,7 +174,7 @@ export default async function ClientiPage({
 
       <nav aria-label={t.filtraStato} className="flex flex-wrap gap-2">
         {chip(null, t.tuttiStati, conteggi.tutti)}
-        {STATI.map((s, i) => chip(s, ETICHETTE[lingua].statoCliente[s], perStato[i].count))}
+        {STATI.map((s) => chip(s, ETICHETTE[lingua].statoCliente[s], perStato.get(s)?.clienti ?? 0))}
       </nav>
 
       <FormFiltri percorso="/clients" role="search" className="relative max-w-md">

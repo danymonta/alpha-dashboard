@@ -86,6 +86,25 @@ export const ETICHETTA_PUBBLICO: Record<Pubblico, string> = {
 /** Newest first. A new deploy goes on top. */
 export const VERSIONI: readonly Versione[] = [
   {
+    versione: '1.100.1',
+    data: '2026-12-28',
+    titolo: 'Le pagine tornano a caricarsi',
+    riassunto: 'Clienti e le altre pagine con i numeri chiedono molto meno lavoro al database.',
+    intestazionePer: ['admin'],
+    novita: [],
+    correzioni: [
+      {
+        testo:
+          'Clienti non si apriva quando si passava in fretta da una pagina all’altra, e rallentava anche il resto. Ora la pagina chiede i dati una volta sola.',
+        per: ['admin'],
+      },
+      {
+        testo: 'Panoramica, Incassi, Setter e Provvigioni leggono i numeri con meno lavoro. I numeri sono gli stessi.',
+        per: ['admin'],
+      },
+    ],
+  },
+  {
     versione: '1.100.0',
     data: '2026-12-28',
     titolo: 'Più semplice, con i numeri che contano',

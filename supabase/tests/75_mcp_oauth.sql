@@ -738,6 +738,12 @@ begin
   perform pg_temp.prova('instagram_imposta_token', $q$ select public.instagram_imposta_token('IGAAprovaDaClaude0123456789abcdefghij')::text $q$);
   perform pg_temp.prova('instagram_togli_token', $q$ select public.instagram_togli_token()::text $q$);
   perform pg_temp.prova('andamento_business', $q$ select public.andamento_business(null)::text $q$);
+  -- the admin's reads of 1.100.1: legge_come_admin() refuses first
+  perform pg_temp.prova('clienti_conteggi', $q$ select count(*)::text from public.clienti_conteggi() $q$);
+  perform pg_temp.prova('clienti_elenco', $q$ select count(*)::text from public.clienti_elenco() $q$);
+  perform pg_temp.prova('da_incassare', $q$ select count(*)::text from public.da_incassare() $q$);
+  perform pg_temp.prova('oggi_team', $q$ select count(*)::text from public.oggi_team() $q$);
+  perform pg_temp.prova('provvigioni_riepilogo', $q$ select count(*)::text from public.provvigioni_riepilogo() $q$);
   perform pg_temp.prova('instagram_token_presente', $q$ select public.instagram_token_presente()::text $q$);
   perform pg_temp.prova('is_admin', $q$ select public.is_admin()::text $q$);
   perform pg_temp.prova('legge_come_admin', $q$ select public.legge_come_admin()::text $q$);
@@ -890,10 +896,13 @@ select is(
     'checkup_elimina 42501',
     'checkup_salva 42501',
     'classifica_cliente 42501',
+    'clienti_conteggi 42501',
+    'clienti_elenco 42501',
     'collega_registrazione 42501',
     'commenti_setter_periodo 42501',
     'consenso_dai 42501',
     'current_role ok:null',
+    'da_incassare 42501',
     'da_incassare_closer 42501',
     'decidi_performance 42501',
     'elimina_call 42501',
@@ -947,6 +956,7 @@ select is(
     'miei_numeri_periodo 42501',
     'motivi_non_chiusura_periodo 42501',
     'nuovo_cliente 42501',
+    'oggi_team 42501',
     'onboarding_allegato_apri 42501',
     'onboarding_call_conferma 42501',
     'onboarding_call_esito 42501',
@@ -988,6 +998,7 @@ select is(
     'previsione_cassa 42501',
     'promemoria_percorso_interrotto 42501',
     'provvigioni_per_vendita 42501',
+    'provvigioni_riepilogo 42501',
     'puo_usare_mcp ok:false',
     'questionario_cliente 42501',
     'questionario_invia 42501',
