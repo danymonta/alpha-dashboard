@@ -33,7 +33,6 @@ export const TARGET_DI_PAGINA = [
   'mio-task',
   'card-progetto',
   'elenco-contenuti',
-  'scheda-insight',
 ] as const
 
 /** What each role does, as the tour and the admin's preview menu call it. */
@@ -79,9 +78,6 @@ const PROFILO_ADMIN: PassoTutorial = {
     'Tocca la tua foto: dal menu apri il tuo profilo e le Impostazioni (team, prodotti, provvigioni, percorso dei clienti, chiavi), ed esci.',
 }
 
-function alfire(testo: string): PassoTutorial {
-  return { id: 'alfire', titolo: 'Alfire, la nostra AI', testo, target: ['alfire'] }
-}
 
 /**
  * The Marketing area, the content calendar (1.32.0): the video editor and
@@ -137,7 +133,6 @@ function soloProgetti(
       testo: 'Qui ritrovi il tempo che hai registrato, giorno per giorno, e aggiungi i minuti dimenticati. Lo vedi tu e chi gestisce il progetto.',
       target: nav('/tempo'),
     },
-    alfire('Chiedile quali task hai aperti o di segnarne uno come fatto, anche col vocale. Scrive solo dopo la tua conferma.'),
     PROFILO,
   ]
 }
@@ -159,7 +154,7 @@ export const PERCORSI: Record<AppRole, PassoTutorial[]> = {
       id: 'nuova-vendita',
       pagina: '/sales',
       titolo: 'Nuova vendita',
-      testo: 'Da qui registri una vendita: prodotto o percorso su misura, piano rate, setter e closer. Oppure dilla ad Alfire.',
+      testo: 'Da qui registri una vendita: prodotto o percorso su misura, piano rate, setter e closer.',
       target: ['nuova-vendita'],
     },
     tocca('/payments', 'vai-incassi', 'Incassi', 'Tocca «Incassi».'),
@@ -174,7 +169,7 @@ export const PERCORSI: Record<AppRole, PassoTutorial[]> = {
       // Setter and Closer instead of "Setting" (07/10/2026): his outcomes are recorded every day
       id: 'closer',
       titolo: 'Closer',
-      testo: 'In cima le tue call ancora senza esito, da registrare ogni giorno; sotto i numeri del closer giorno per giorno. Accanto, «Setter» con i report dei setter e, nella scheda «Insight 24h», il recap dei DM.',
+      testo: 'In cima le tue call ancora senza esito, da registrare ogni giorno; sotto i numeri del closer giorno per giorno. Accanto, «Setter» con i DM, le conversazioni e le call prenotate.',
       target: nav('/setting/closer', 'nav-altro'),
     },
     {
@@ -183,7 +178,6 @@ export const PERCORSI: Record<AppRole, PassoTutorial[]> = {
       testo: 'Chi finisce il percorso a breve e chi l’ha finito da poco, con il messaggio WhatsApp pronto e “Registra rinnovo”.',
       target: nav('/rinnovi', 'nav-altro'),
     },
-    alfire('Chiedile i numeri o dille cosa registrare, anche col vocale: “Loris ha pagato 2.500 € in contanti”. Scrive solo dopo la tua conferma.'),
     {
       id: 'testa',
       titolo: 'Testa il tutorial',
@@ -208,15 +202,6 @@ export const PERCORSI: Record<AppRole, PassoTutorial[]> = {
       titolo: 'Si salva da solo',
       testo: 'Qui vedi quando è stato salvato: nessun tasto “invia” da ricordare. Ci metti meno di un minuto.',
       target: ['oggi-salvato'],
-    },
-    {
-      // the recap of the DMs of the last 24 hours is the second tab of Oggi (1.38.0): it lives on /today,
-      // so the step follows the two steps of Oggi and is not a "tocca qui"
-      id: 'insight',
-      pagina: '/today',
-      titolo: 'Insight 24h',
-      testo: 'Qui sopra, nella scheda «Insight 24h»: ogni sera i DM del giorno letti da Claude, con chi aspetta una risposta e il messaggio da copiare.',
-      target: ['scheda-insight'],
     },
     tocca('/calls/new', 'vai-nuova-call', 'Nuova call', 'Tocca «Nuova call».'),
     {
@@ -245,7 +230,6 @@ export const PERCORSI: Record<AppRole, PassoTutorial[]> = {
       testo: 'Come vanno le call di tutti i setter, giorno per giorno: svolte, chiuse, show rate, cash e revenue, dagli esiti che registra il closer.',
       target: nav('/setting/closer', 'nav-altro'),
     },
-    alfire('Chiedile come stai andando o dille “aggiungi 20 DM al report di oggi”, anche col vocale. Scrive solo dopo la tua conferma.'),
     PROFILO,
   ],
   closer: [
@@ -272,7 +256,6 @@ export const PERCORSI: Record<AppRole, PassoTutorial[]> = {
       testo: 'Le vendite che hai chiuso, con le rate e gli incassi.',
       target: ['elenco-vendite'],
     },
-    alfire('Chiedile le call di oggi o di spostarne una, anche col vocale. Scrive solo dopo la tua conferma.'),
     PROFILO,
   ],
   coach: soloProgetti(

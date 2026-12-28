@@ -32,7 +32,7 @@ const TITOLARE: {
 }
 
 /** Change both together when the text changes. */
-const ULTIMO_AGGIORNAMENTO = { iso: '2026-11-13', testo: '13 novembre 2026' }
+const ULTIMO_AGGIORNAMENTO = { iso: '2026-12-27', testo: '27 dicembre 2026' }
 
 const TITOLO = 'Informativa privacy · Percorso Alpha'
 const DESCRIZIONE =
@@ -194,73 +194,27 @@ const SEZIONI: Sezione[] = [
       <>
         <p>
           Percorso Alpha usa le API di Meta (Instagram e Facebook), con le autorizzazioni concesse all’account di
-          Percorso Alpha, collegate a un assistente di intelligenza artificiale, Claude di Anthropic. L’assistente ci
-          aiuta a leggere e organizzare i messaggi e le statistiche e a preparare le risposte.
+          Percorso Alpha, per contare i messaggi e per leggere i post pubblicati e i loro numeri.
         </p>
         <p>
           Ogni notte il nostro gestionale conta anche i messaggi diretti del giorno prima dell’account di Percorso Alpha,
           per precompilare il report giornaliero di chi gestisce i messaggi: ne conserva solo i totali del giorno (per
           esempio quante conversazioni e quante call proposte), mai il testo, e non passa i messaggi a nessuna
           intelligenza artificiale. Per questo conteggio non conserviamo il tuo username, salvo quando escludiamo la tua
-          chat (per esempio perché sei già un cliente). Il riepilogo descritto qui sotto, invece, usa il testo.
+          chat (per esempio perché sei già un cliente).
         </p>
         <p>
           Ogni notte il gestionale legge anche l’elenco dei post e dei reel pubblicati dall’account (didascalia, data,
-          link e copertina, con il numero di mi piace e di commenti) per collegarli al calendario dei contenuti; non legge
-          i commenti né chi ha messo mi piace. Le didascalie e i numeri dei post più recenti entrano anche nel riepilogo
-          dei messaggi diretti descritto qui sotto.
+          link e copertina, con i loro numeri: visualizzazioni, salvataggi, condivisioni, mi piace e commenti) per
+          collegarli al calendario dei contenuti; non legge i commenti né chi ha messo mi piace, e non manda niente di
+          questo a un’intelligenza artificiale.
         </p>
         <p>
-          <strong className="font-semibold">Analisi dei reel.</strong> Per i reel pubblicati dall’account il gestionale
-          legge anche i numeri del reel (visualizzazioni, salvataggi, condivisioni, tempo di visione) e, per i reel più
-          recenti, ne scarica il video per il tempo della lettura e lo cancella subito: non lo conserva. Dal video ricava
-          alcuni fotogrammi e la traccia audio. I fotogrammi, la didascalia e la trascrizione del parlato vengono inviati ad
-          Anthropic PBC (Stati Uniti) per un’analisi che dice come è fatto il reel, gli dà un punteggio di qualità e dice
-          cosa pubblicare dopo; l’analisi parte solo quando una persona del team la chiede su quel reel. La traccia audio
-          viene inviata a Groq (Stati Uniti) per essere trascritta e non viene conservata. Il gestionale conserva il testo
-          della trascrizione, la scheda scritta da Claude, il punteggio e i numeri del reel. In queste analisi non entrano messaggi né
-          nomi: dei contatti arrivati dai messaggi diretti Claude riceve solo conteggi e, se il nostro team lo consente,
-          il testo delle note interne del team sui contatti (cosa frenava i contatti, i motivi per cui una call non si è
-          chiusa), ripulito dei nomi, dei recapiti e delle cifre, e mai i testi dei messaggi.
-        </p>
-        <p>
-          <strong className="font-semibold">Analisi delle call.</strong> Quando una call con te si fa in video e viene
+          <strong className="font-semibold">Call registrate.</strong> Quando una call con te si fa in video e viene
           registrata con Fathom (Stati Uniti), chi l’ha tenuta incolla nel gestionale il link della registrazione. Il
-          gestionale trova la registrazione su Fathom e, per ogni call registrata, ne legge la trascrizione e la invia ad
-          Anthropic PBC (Stati Uniti), fornitore del modello Claude, per un’analisi: com’è andata la call, se la persona
-          era in linea con quella a cui ci rivolgiamo, quali dubbi ha espresso, una proposta del motivo per cui non ha
-          deciso e un giudizio su come è stata condotta, che legge solo chi l’ha condotta. Prima dell’invio togliamo dal
-          testo i nomi, i recapiti, le cifre e i link. Il gestionale non conserva la registrazione né la trascrizione: la
-          trascrizione si rilegge da Fathom solo quando una persona del team la apre. Conserva l’analisi scritta da
-          Claude, senza nomi, senza cifre e senza dati sulla salute. Se durante la call racconti qualcosa sulla tua
-          salute, può essere presente nella trascrizione che Anthropic riceve per l’analisi: chiediamo a Claude di non
-          riportarlo e il gestionale toglie dal testo salvato ogni frase che ne parla. Non vogliamo analizzare le
-          conversazioni con i minorenni: se il testo lo fa capire, l’analisi si ferma e non viene salvata. Se non vuoi
-          che una call venga registrata o analizzata, dillo all’inizio della call o scrivici: la call si segna come non
-          registrata.
-        </p>
-        <p>
-          <strong className="font-semibold">Spunti per i contenuti.</strong> Quando una persona del team lo chiede, Claude
-          scrive, per il team dei contenuti, un riepilogo di temi, obiezioni e domande ricorrenti dei contatti, incrociando i nostri reel, i
-          conteggi dei messaggi diretti, le note interne del team e i temi delle analisi delle call. Riceve solo testo già
-          ripulito di nomi, recapiti e cifre, mai trascrizioni né messaggi, e gli spunti che scrive non contengono
-          nomi né frasi di singole persone.
-        </p>
-        <p>
-          <strong className="font-semibold">Riepilogo dei messaggi diretti.</strong> Ogni giorno il gestionale legge
-          anche i messaggi diretti dell’account Instagram di Percorso Alpha e della sua Pagina Facebook (Messenger):
-          le conversazioni delle ultime 24 ore e quelle ferme da qualche giorno (fino a 14) per cui può servire un
-          messaggio di riattivazione, con gli ultimi messaggi di ciascuna (al massimo 25, degli ultimi 30 giorni); al
-          primo avvio, o dopo giorni in cui non ha girato, rilegge anche le conversazioni dei 14 giorni precedenti. Legge
-          il nome, lo username e il numero di follower di chi scrive, per preparare un riepilogo per il nostro team: chi
-          aspetta una risposta, cosa chiede, quale messaggio scrivere, da quale nostro post o reel è arrivato. Per l’analisi il testo dei messaggi viene inviato ad Anthropic PBC (Stati Uniti),
-          fornitore del modello di intelligenza artificiale Claude, che lo tratta per nostro conto secondo i suoi termini
-          commerciali: non lo usa per addestrare i suoi modelli e lo conserva per un periodo limitato. Il gestionale
-          conserva il riepilogo e i messaggi letti per al massimo 30 giorni e non tiene mai messaggi più vecchi di 30
-          giorni; delle chat che non riguardano il nostro servizio non conserva i messaggi. Conserva inoltre, senza nomi
-          né testi, quanti contatti arrivano da ciascun nostro post o reel, per capire quali contenuti funzionano. Non
-          manda mai messaggi a nome tuo. Le chat che escludiamo (per esempio quelle con i nostri clienti) non vengono
-          conservate né analizzate.
+          gestionale non conserva la registrazione né la trascrizione: le rilegge da Fathom solo quando una persona del
+          team le apre, e non le passa a nessuna intelligenza artificiale. Se non vuoi che una call venga registrata, dillo
+          all’inizio della call o scrivici: la call si segna come non registrata.
         </p>
         <p>
           Il team può collegare il proprio account Claude (Anthropic) al calendario dei contenuti e ai progetti del
@@ -373,11 +327,7 @@ const SEZIONI: Sezione[] = [
           </li>
           <li>
             <strong className="font-semibold">Anthropic</strong> (Stati Uniti): l’assistente di intelligenza
-            artificiale Claude, anche per l’analisi delle call registrate;
-          </li>
-          <li>
-            <strong className="font-semibold">Groq</strong> (Stati Uniti): l’assistente interno del nostro gestionale e la
-            trascrizione dell’audio dei nostri reel;
+            artificiale Claude, quando una persona del team collega il proprio account al gestionale;
           </li>
           <li>
             <strong className="font-semibold">Vercel</strong>: l’hosting del gestionale;
@@ -423,7 +373,7 @@ const SEZIONI: Sezione[] = [
     contenuto: (
       <>
         <p>
-          Alcuni fornitori, tra cui Anthropic, Groq, Vercel, Resend, Google, Fathom e Meta, hanno sede negli Stati Uniti o
+          Alcuni fornitori, tra cui Anthropic, Vercel, Resend, Google, Fathom e Meta, hanno sede negli Stati Uniti o
           possono trattare i dati fuori dallo Spazio economico europeo. In questi casi il trasferimento avviene solo con
           le garanzie previste dal GDPR: una decisione di adeguatezza della Commissione europea, come quella per le
           società aderenti all’EU-U.S. Data Privacy Framework, oppure le clausole contrattuali standard approvate dalla
@@ -445,25 +395,8 @@ const SEZIONI: Sezione[] = [
           conversazione e al massimo 24 mesi dall’ultimo contatto. Poi li cancelliamo o li rendiamo anonimi.
         </li>
         <li>
-          <strong className="font-semibold">Riepilogo dei messaggi diretti</strong>: il riepilogo e i messaggi letti per
-          prepararlo, al massimo 30 giorni; poi si cancellano da soli.
-        </li>
-        <li>
-          <strong className="font-semibold">Contatti per contenuto</strong>: solo numeri (quanti contatti al giorno
-          arrivano da un nostro post o reel), senza nomi né testi: li conserviamo per l’analisi dei contenuti.
-        </li>
-        <li>
-          <strong className="font-semibold">Analisi dei reel</strong>: il testo del parlato, la scheda e il punteggio di
-          Claude e i numeri di ogni reel, finché il reel è nel nostro archivio dei contenuti; il video e l’audio non si conservano.
-        </li>
-        <li>
-          <strong className="font-semibold">Analisi delle call</strong>: l’analisi scritta da Claude, senza nomi, cifre
-          né dati sulla salute, al massimo 24 mesi dalla call; la registrazione e la trascrizione restano su Fathom,
-          secondo le sue impostazioni, e il gestionale non le conserva.
-        </li>
-        <li>
-          <strong className="font-semibold">Spunti per i contenuti</strong>: i riepiloghi, senza nomi, al
-          massimo 26 settimane.
+          <strong className="font-semibold">Call registrate</strong>: la registrazione e la trascrizione restano su
+          Fathom, secondo le sue impostazioni, e il gestionale non le conserva.
         </li>
         <li>
           <strong className="font-semibold">Dati dei clienti</strong>: per tutta la durata del rapporto. Dopo,
@@ -526,11 +459,6 @@ const SEZIONI: Sezione[] = [
             cancellato.
           </li>
         </ol>
-        <p>
-          Puoi chiederci di cancellare i tuoi messaggi dal riepilogo dei messaggi diretti scrivendoci come descritto qui
-          sopra: escludiamo la tua chat e cancelliamo subito quello che è salvato; in ogni caso i messaggi si cancellano
-          da soli dopo 30 giorni.
-        </p>
         <a
           href={MAILTO_CANCELLAZIONE}
           className="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
@@ -560,12 +488,8 @@ const SEZIONI: Sezione[] = [
     contenuto: (
       <p>
         Percorso Alpha si rivolge a persone maggiorenni. Se ci scrive un minore gli rispondiamo con attenzione. Sotto i 14
-        anni chiudiamo la conversazione con gentilezza e non conserviamo i suoi messaggi: il gestionale li legge e li fa
-        analizzare una sola volta, anche da Anthropic, per riconoscere l’età, poi li cancella, anche dai riepiloghi dei
-        giorni prima. Di quella chat teniamo solo l’indicazione che è di un minore, senza alcun messaggio, perché non
-        venga analizzata di nuovo. Tra i 14 e i 17 anni non
-        proponiamo niente senza il coinvolgimento dei genitori, e i suoi messaggi seguono le regole di tutti: restano al
-        massimo 30 giorni nel riepilogo e passano da Anthropic per l’analisi. Se pensi che un minore ci abbia dato i suoi
+        anni chiudiamo la conversazione con gentilezza; tra i 14 e i 17 anni non proponiamo niente senza il
+        coinvolgimento dei genitori. Se pensi che un minore ci abbia dato i suoi
         dati, scrivici e li cancelliamo.
       </p>
     ),

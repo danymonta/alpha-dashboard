@@ -14,7 +14,40 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path to extensions, public;
 
-select plan(73);
+select plan(74);
+
+-- Optional again from 27/12/2026 (20261227100000): nothing is ever missing
+select ok(
+  not public.commento_da_scrivere('2026-12-27', 50, 5, 10, 20, null, null, null),
+  'dal 27/12/2026 il commento è facoltativo: un giorno con attività e senza risposte è completo'
+);
+
+-- The machinery stays (the answers given with a decision are still written): below it is tested with the
+-- rule switched on, as it was until then, only inside this transaction
+create or replace function public.commento_da_scrivere(
+  p_data date,
+  p_dm_outbound integer,
+  p_dm_inbound integer,
+  p_follow_up integer,
+  p_conversazioni integer,
+  p_lead_in_target public.quota_in_target,
+  p_qualita_conversazioni public.qualita_conversazioni,
+  p_cosa_frenava text
+)
+returns boolean
+language sql
+immutable
+set search_path = ''
+as $$
+  select p_data >= date '2026-10-08'
+    and (p_dm_outbound > 0 or p_dm_inbound > 0 or p_follow_up > 0 or p_conversazioni > 0)
+    and (
+      p_lead_in_target is null
+      or p_qualita_conversazioni is null
+      or not public.testo_scritto(p_cosa_frenava)
+    )
+$$;
+
 
 -- ---------------------------------------------------------------------------
 -- Schema

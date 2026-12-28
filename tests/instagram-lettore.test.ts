@@ -19,7 +19,6 @@ import {
 } from '@/lib/instagram/graph'
 import { calcolaReportInstagram, FRASI_ERRORE } from '@/lib/instagram/report'
 import { API_BASE, baseGraph, creaRichiedente, SEGNO_TOKEN_FINTO } from '@/lib/instagram/richieste'
-import { versoChatTesto } from '@/lib/instagram/testo'
 
 // A fake Graph API on the model of the DM Reader's mock-test.js. Every account,
 // chat and message is invented.
@@ -582,10 +581,8 @@ describe("lettura col testo (Insight)", () => {
     const r = await graph.messaggi('c1')
     expect(r.letti).toBe(3)
     expect(r.messaggi[1]).toEqual({ id: rifiutato.id, created_time: rifiutato.created_time, non_leggibile: true })
-    const chat = versoChatTesto({ id: 'c1', updated_time: stato.conv[0].updated_time }, r, { username: ACCOUNT.username, id: ACCOUNT.user_id })
-    expect(chat.messaggi.map((m) => m.testo)).toEqual(['messaggio di prova', '[non leggibile]', LINK])
-    // never Meta's error in what is kept
-    expect(JSON.stringify(chat)).not.toContain('permission')
+    // never Meta's error in what is read
+    expect(JSON.stringify(r)).not.toContain('permission')
 
     const conta = creaGraph({ token: TOKEN, base, attendi: subito })
     await expect(conta.messaggi('c1')).rejects.toMatchObject({ tipo: 'meta', code: 10 })

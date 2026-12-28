@@ -18,16 +18,12 @@ describe('le colonne della scheda della call', () => {
       expect(s).not.toContain('call_analisi(')
     }
   })
-  it('il setter legge «Dalla call» e i suoi spunti', () => {
-    expect(CAMPI_CALL_SETTER).toContain('call_analisi_setter(')
-    expect(CAMPI_CALL_SETTER).toContain('call_spunti_setter(spunti)')
-  })
-  it('quelle del closer hanno il link, la performance, la registrazione, l’analisi e la valutazione', () => {
+  it('quelle del closer hanno il link, la performance, e la registrazione, mai le vecchie analisi', () => {
     const c = colonne(CAMPI_CALL_CLOSER)
     expect(c).toContain('link_registrazione')
     expect(c).toContain('performance')
     expect(CAMPI_CALL_CLOSER).toContain('registrazione:call_registrazioni(')
-    expect(CAMPI_CALL_CLOSER).toContain('analisi:call_analisi(')
-    expect(CAMPI_CALL_CLOSER).toContain('valutazione:call_valutazioni(')
+    expect(CAMPI_CALL_CLOSER).not.toContain('call_analisi')
+    expect(CAMPI_CALL_CLOSER).not.toContain('call_valutazioni')
   })
 })

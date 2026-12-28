@@ -12,7 +12,7 @@ export const ACCESSO = bilingue(
     parole: { ...PAROLE_ACCESSO } as Record<keyof typeof PAROLE_ACCESSO, string>,
     attesa: testoAttesa,
     descrizione:
-      'Il gestionale di Percorso Alpha: vendite, incassi, setting, provvigioni e progetti del team in un solo posto, con Alfire, l’AI sui tuoi numeri.',
+      'Il gestionale di Percorso Alpha: vendite, incassi, setting, provvigioni e progetti del team in un solo posto.',
     riservato: 'Accesso riservato al team, solo su invito.',
     accessoNegato: 'Questo indirizzo non è stato invitato. Chiedi a Dany di aggiungerti al team.',
     google: 'Non è stato possibile aprire l’accesso con Google. Riprova.',
@@ -46,7 +46,7 @@ export const ACCESSO = bilingue(
     },
     attesa: (secondi: number) => `Send again in ${secondi} ${secondi === 1 ? 'second' : 'seconds'}`,
     descrizione:
-      'The Percorso Alpha back office: the team’s sales, payments, setting, commissions and projects in one place, with Alfire, the AI on your numbers.',
+      'The Percorso Alpha back office: the team’s sales, payments, setting, commissions and projects in one place.',
     riservato: 'Team access only, by invitation.',
     accessoNegato: 'This address has not been invited. Ask Dany to add you to the team.',
     google: 'Sign-in with Google could not be opened. Try again.',

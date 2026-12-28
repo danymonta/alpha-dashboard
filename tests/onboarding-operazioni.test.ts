@@ -519,8 +519,8 @@ describe('i confini del rilascio A', () => {
     expect(action).not.toMatch(/\.from\(|\.rpc\(/)
   })
 
-  it('Alfire e il server MCP non ricevono niente dell’onboarding', () => {
-    for (const cartella of ['lib/alfire', 'lib/mcp', 'app/mcp', 'app/api/alfire']) {
+  it('il server MCP non riceve niente dell’onboarding', () => {
+    for (const cartella of ['lib/mcp', 'app/mcp']) {
       for (const f of file(cartella)) {
         const testo = leggi(f)
         expect(testo, f).not.toMatch(/lib\/onboarding|validation\/onboarding/)

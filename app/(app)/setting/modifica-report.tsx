@@ -35,7 +35,7 @@ export function ModificaReport({
   setter: string
 }) {
   const lingua = useLingua()
-  const t = SETTER[lingua].foglio
+  const t = SETTER[lingua]
   const GRUPPI_REPORT = gruppiReport(lingua)
   const { formatData } = formato(lingua)
   const [aperto, setAperto] = useState(false)

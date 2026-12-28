@@ -133,10 +133,9 @@ export const TESTI_COMMENTO: readonly TestoCommento[] = [
 
 export const COMMENTO = {
   titolo: 'Com’è andata la giornata',
-  descrizione:
-    'Serve al marketing per adattare i contenuti. Se nella giornata ci sono DM o conversazioni, rispondi alle prime due domande (un tocco ciascuna); il resto è facoltativo.',
+  descrizione: 'Un appunto sulla giornata, se vuoi: contano i numeri qui sopra.',
   /** The admin's forms in Setting: nothing is required there */
-  descrizioneAdmin: 'Le risposte del setter sulla giornata, per il marketing. Tutte facoltative.',
+  descrizioneAdmin: 'Le risposte del setter sulla giornata. Tutte facoltative.',
   facoltativo: 'facoltativo',
   /** Shown to the setter only, on his own report: never a list, never to the admin */
   daCompletare: 'Da completare',
@@ -207,17 +206,8 @@ export type CampoObbligatorio = (typeof CAMPI_OBBLIGATORI)[number]
  */
 export const COMMENTO_OBBLIGATORIO_DAL = '2026-10-08'
 
-/**
- * PostgREST filters of a report missing its required comment, the same rule
- * as commento_da_scrivere: from COMMENTO_OBBLIGATORIO_DAL (gte on data), with
- * activity, without one of the three answers. A blank text is never saved:
- * the forms send null, and the trigger setter_daily_reports_testi_vuoti turns
- * the blanks of any other write into null, so null is "not written" here as
- * in testo_scritto (a test of 65_commento_obbligatorio.sql checks that the
- * two count the same days). Two `or` filters on one query are both applied (AND).
- */
-export const FILTRO_ATTIVITA = 'dm_outbound.gt.0,dm_inbound.gt.0,follow_up.gt.0,conversazioni.gt.0'
-export const FILTRO_COMMENTO_MANCANTE = 'lead_in_target.is.null,qualita_conversazioni.is.null,cosa_frenava.is.null'
+/** Off from 27/12/2026: the comment of the day is always optional. */
+const COMMENTO_RICHIESTO: boolean = false
 
 /**
  * The first day the two answers are asked (Dany, 30/09/2026): a report
@@ -300,42 +290,6 @@ export const NOTE_SETTER = {
 export const ESITO_DEL_CLOSER = 'L’esito, il motivo di non chiusura e le note aggiuntive li scrive il closer.'
 
 // ---------------------------------------------------------------------------
-// The admin's section in Setting (and Alfire's read of it)
-// ---------------------------------------------------------------------------
-
-/** Days and calls with something written that the section lists: the most recent ones. */
-export const LIMITE_MARKETING = 200
-
-export const MARKETING = {
-  titolo: 'Per il marketing: cosa dicono i lead',
-  descrizione:
-    'Quello che setter e closer scrivono sui lead del periodo: il report giornaliero del setter, il motivo di non chiusura e le note aggiuntive del closer sulle call.',
-  filtroSetter: 'Setter',
-  filtroSetterSpiegazione: 'Con un setter scelto: i suoi report e le call col suo nome (quelle che ha fissato e le loro call di follow-up).',
-  tutti: 'Tutti',
-  setting: {
-    titolo: 'Dal setting',
-    descrizione: 'Le risposte dei setter nel report: quanti giorni per ogni livello, poi i giorni con qualcosa di scritto, dal più recente.',
-    giorni: 'Giorni con un commento scritto',
-    vuoto: 'Nessun commento dei setter nel periodo',
-    vuotoDescrizione: 'Le risposte arrivano dal report giornaliero del setter, sotto le conversazioni.',
-    nessunTesto: 'Nel periodo ci sono solo le risposte a un tocco: nessun commento scritto.',
-    suGiorno: 'giorno con una risposta',
-    suGiorni: 'giorni con una risposta',
-  },
-  /** When a list reaches LIMITE_MARKETING: the older ones are left out, and it says so */
-  piuRecenti: `i ${LIMITE_MARKETING} più recenti`,
-  troncati: 'Si vedono i più recenti: per leggere gli altri scegli un periodo più corto.',
-  call: {
-    titolo: 'Dalle call',
-    descrizione:
-      'Le call svolte e non chiuse (Follow-up o Persa), con il motivo di non chiusura e le note aggiuntive scritti dal closer, dalla più recente.',
-    vuoto: 'Nessun motivo di non chiusura nel periodo',
-    vuotoDescrizione: 'Il closer lo scrive quando registra l’esito Follow-up o Persa di una call.',
-  },
-} as const
-
-// ---------------------------------------------------------------------------
 // Words for a stored value
 // ---------------------------------------------------------------------------
 
@@ -385,6 +339,7 @@ export function giornataConAttivita(v: GiornataDaCommentare): boolean {
  * created before COMMENTO_CHIESTO_DAL (Europe/Rome day) is never asked.
  */
 export function commentoDaCompletare(v: GiornataDaCommentare, creatoIl: string | null = null): boolean {
+  if (!COMMENTO_RICHIESTO) return false
   if (creatoIl && oggiRoma(new Date(creatoIl)) < COMMENTO_CHIESTO_DAL) return false
   return giornataConAttivita(v) && (!v.lead_in_target || !v.qualita_conversazioni)
 }
@@ -401,9 +356,13 @@ export function risposteMancanti(v: RisposteObbligatorie): CampoObbligatorio[] {
   return CAMPI_OBBLIGATORI.filter((campo) => (campo === 'cosa_frenava' ? !testoScritto(v[campo]) : !v[campo]))
 }
 
-/** The day is one the comment is required on: from COMMENTO_OBBLIGATORIO_DAL. */
+/**
+ * Whether the comment is required on a day. Never, from 27/12/2026 (Dany: «tieni semplice la parte di
+ * tracciamento DM»): it was required from 08/10/2026 and the setter's day is his numbers again. The
+ * database's commento_da_scrivere() says the same; to ask for it again, change both.
+ */
 export function commentoObbligatorio(data: string): boolean {
-  return data >= COMMENTO_OBBLIGATORIO_DAL
+  return COMMENTO_RICHIESTO && data >= COMMENTO_OBBLIGATORIO_DAL
 }
 
 /**

@@ -33,9 +33,8 @@ export const IMPOSTAZIONI = bilingue(
       team: ['Team e inviti', 'Invita una persona, cambia il ruolo, disattiva un account.'],
       products: ['Prodotti e listino', 'Percorsi in vendita: durata, prezzo e piano rate abituale.'],
       commissions: ['Regole provvigioni', 'La percentuale di ogni collaboratore e su quali vendite matura.'],
-      chiavi: ['Chiavi e token', 'Dove incolli e rinnovi le chiavi di Instagram, Messenger, Fathom, Google e Claude, con la guida.'],
-      instagram: ['Instagram e Messenger', 'Chi lavora i DM, chat escluse, recap delle 24 ore e analisi dei reel.'],
-      fathom: ['Fathom e analisi delle call', 'Accendi o spegni le analisi di Claude sulle call e il limite di spesa.'],
+      chiavi: ['Chiavi e token', 'Dove incolli e rinnovi le chiavi di Instagram, Fathom e Google, con la guida.'],
+      instagram: ['Instagram', 'Chi lavora i DM, le chat escluse e il ricalcolo di ieri.'],
       progetti: ['Reparti e modelli', 'Le liste e le attività con cui nasce ogni progetto.'],
       export: ['Esporta e backup', 'Vendite, incassi e costi in CSV per la commercialista, e il backup completo.'],
       audit: ['Registro modifiche', 'Chi ha cambiato un importo, un ruolo o una regola, e quando.'],
@@ -60,7 +59,6 @@ export const IMPOSTAZIONI = bilingue(
       tokenScade: (giorni: number) =>
         giorni <= 0 ? 'Il token di Instagram scade oggi: rinnovalo' : `Il token di Instagram scade tra ${giorni} ${giorni === 1 ? 'giorno' : 'giorni'}: rinnovalo`,
       tokenManca: 'Instagram non è collegato: incolla il token',
-      claudeManca: 'Manca la chiave di Claude su Vercel: Insight e analisi sono spenti',
       app: 'L’app',
     },
     // Team
@@ -227,9 +225,8 @@ export const IMPOSTAZIONI = bilingue(
       team: ['Team and invites', 'Invite someone, change a role, disable an account.'],
       products: ['Products and prices', 'Programmes on sale: length, price and usual instalment plan.'],
       commissions: ['Commission rules', 'Each team member’s percentage and the sales it applies to.'],
-      chiavi: ['Keys and tokens', 'Where you paste and renew the keys of Instagram, Messenger, Fathom, Google and Claude, with the guide.'],
-      instagram: ['Instagram and Messenger', 'Who works the DMs, excluded chats, 24-hour recap and reel analysis.'],
-      fathom: ['Fathom and call analysis', 'Turn Claude’s call analysis on or off and set its spending limit.'],
+      chiavi: ['Keys and tokens', 'Where you paste and renew the keys of Instagram, Fathom and Google, with the guide.'],
+      instagram: ['Instagram', 'Who works the DMs, the excluded chats and yesterday’s recalculation.'],
       progetti: ['Departments and templates', 'The lists and tasks every project is born with.'],
       export: ['Export and backup', 'Sales, payments and expenses as CSV for the accountant, and the full backup.'],
       audit: ['Change log', 'Who changed an amount, a role or a rule, and when.'],
@@ -254,7 +251,6 @@ export const IMPOSTAZIONI = bilingue(
       tokenScade: (giorni: number) =>
         giorni <= 0 ? 'The Instagram token expires today: renew it' : `The Instagram token expires in ${giorni} ${giorni === 1 ? 'day' : 'days'}: renew it`,
       tokenManca: 'Instagram is not connected: paste the token',
-      claudeManca: 'Claude’s key is missing on Vercel: Insight and analyses are off',
       app: 'The app',
     },
     team: {
@@ -434,8 +430,6 @@ const ERRORI_EN: Record<string, string> = {
   'Chat non valida.': 'Invalid chat.',
   'Esclusione non tolta. Riprova.': 'Exclusion not removed. Try again.',
   'Questa chat non era più tra le escluse. Ricarica la pagina.': 'This chat was no longer excluded. Reload the page.',
-  'Chat esclusa, ma i suoi messaggi già salvati nell’Insight non si sono cancellati: togli l’esclusione e rifalla per riprovare.':
-    'Chat excluded, but its messages already saved in the Insight were not deleted: remove the exclusion and add it again to retry.',
   'Scrivi lo username, senza @': 'Write the username, without @',
   'Uno username di Instagram: lettere, numeri, punto e trattino basso, al massimo 30 caratteri':
     'An Instagram username: letters, numbers, dot and underscore, at most 30 characters',
@@ -470,16 +464,10 @@ const ERRORI_EN: Record<string, string> = {
   'I post non si salvano: riprova più tardi.': 'The posts are not being saved: try again later.',
   // Messenger
   'Incolla il token della Pagina copiato da Meta.': 'Paste the Page token copied from Meta.',
-  'Il token della Pagina non è valido o non ha accesso ai messaggi: generane uno nuovo da Meta › Messenger › Impostazioni dell’API e incollalo qui.':
-    'The Page token is not valid or has no access to the messages: generate a new one from Meta › Messenger › API settings and paste it here.',
   'Meta non ha risposto: riprova tra qualche minuto.': 'Meta did not answer: try again in a few minutes.',
   'Token della Pagina non salvato. Riprova.': 'Page token not saved. Try again.',
   'Token della Pagina non tolto. Riprova.': 'Page token not removed. Try again.',
   'Scegli una chat dell’elenco.': 'Choose a chat from the list.',
-  'Messenger non letto: il token della Pagina è scaduto o non è più valido. Incollane uno nuovo in Impostazioni › Chiavi e collegamenti.':
-    'Messenger not read: the Page token has expired or is no longer valid. Paste a new one in Settings › Keys and connections.',
-  'Messenger non letto: Meta non ha risposto. Riprova più tardi con Aggiorna dati.':
-    'Messenger not read: Meta did not answer. Try again later with Refresh data.',
   // Fathom (the settings actions and FRASI_FATHOM, lib/fathom/frasi.ts)
   'Incolla la chiave copiata da Fathom.': 'Paste the key copied from Fathom.',
   'Questa non sembra una chiave di Fathom: copiala di nuovo da Impostazioni › API Access.':
@@ -547,7 +535,6 @@ const ERRORI_EN: Record<string, string> = {
 /** "@mario è già tra le chat escluse." and the other sentences with a name inside. */
 const CON_NOME: [RegExp, (...g: string[]) => string][] = [
   [/^@(.+) è già tra le chat escluse\.$/, (u) => `@${u} is already among the excluded chats.`],
-  [/^(.+) è già tra le chat Messenger escluse\.$/, (n) => `${n} is already among the excluded Messenger chats.`],
 ]
 
 /** A fixed sentence of the Settings pages in the page's language; an unknown one stays as it came. */

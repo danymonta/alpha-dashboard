@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useLingua, useTesti } from '@/components/i18n/lingua-provider'
-import { conMinuto } from '@/lib/call/analisi/vista'
+import { conMinuto } from '@/lib/fathom/vista'
 import { traduciErrore } from '@/lib/i18n/testi/errori-economics'
 import { FATHOM_TESTI, REGISTRAZIONE_TESTI } from '@/lib/i18n/testi/esito'
 

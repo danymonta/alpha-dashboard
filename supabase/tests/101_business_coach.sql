@@ -10,7 +10,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path to extensions, public;
 
-select plan(72);
+select plan(75);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures (as postgres). Seed: admin 1111, setter 2222, closer 3333, coach 4444, editor 5555,
@@ -597,12 +597,12 @@ select is(
   (select array[(r.dati -> 'totali' ->> 'call_svolte')::numeric, (r.dati -> 'totali' ->> 'qualificate')::numeric,
                 (r.dati -> 'totali' ->> 'no_show')::numeric, (r.dati -> 'totali' ->> 'call_follow_up')::numeric,
                 (r.dati -> 'totali' ->> 'cancellate')::numeric, (r.dati -> 'totali' ->> 'chiuse')::numeric,
-                (r.dati -> 'totali' ->> 'cash')::numeric, (r.dati -> 'totali' ->> 'revenue')::numeric]
+                (r.dati -> 'totali' ->> 'revenue')::numeric]
    from mese_recap r where r.persona = 'bc'),
   (select array[coalesce((a.dati ->> 'call')::numeric, 0), coalesce((a.dati ->> 'qualificate')::numeric, 0),
                 coalesce((a.dati ->> 'no_show')::numeric, 0), coalesce((a.dati ->> 'follow_up')::numeric, 0),
                 coalesce((a.dati ->> 'cancellate')::numeric, 0), coalesce((a.dati ->> 'chiuse')::numeric, 0),
-                coalesce((a.dati ->> 'cash')::numeric, 0), coalesce((a.dati ->> 'revenue')::numeric, 0)]
+                coalesce((a.dati ->> 'revenue')::numeric, 0)]
    from (select (select dati from mese_admin where chiave = 'closer') as dati) a),
   'recap_mese: i totali del closing sono quelli di giornate_closer per tutti i closer (la pagina Closer)'
 );
@@ -652,8 +652,29 @@ select is(
   '',
   'recap_mese: show rate e close rate di ogni giorno, null senza call'
 );
+-- the whole cash (27/12/2026): the total and its four parts are metriche_periodo's, the days add up to it
+select is(
+  (select coalesce(string_agg(k, ', ' order by k), '')
+   from mese_recap r, mese_admin a,
+        unnest(array['cash_incassato', 'cash_nuovi_clienti', 'cash_rate_precedenti', 'cash_rinnovo', 'cash_upsell',
+                     'revenue_firmata', 'nuovi_clienti', 'rinnovi']) k
+   where r.persona = 'bc' and a.chiave = 'metriche'
+     and (r.dati -> 'cash' ->> k)::numeric is distinct from (a.dati ->> k)::numeric),
+  '',
+  'recap_mese: il cash del mese e le sue quattro parti sono quelli di metriche_periodo (la Panoramica)'
+);
+select is(
+  (select (dati -> 'totali' ->> 'cash')::numeric from mese_recap where persona = 'bc'),
+  (select (dati -> 'cash' ->> 'cash_incassato')::numeric from mese_recap where persona = 'bc'),
+  'recap_mese: il cash dei giorni somma al cash incassato del mese'
+);
+select is(
+  (select dati -> 'andamento' from mese_recap where persona = 'bc'),
+  (select dati -> 'andamento' from mese_recap where persona = 'admin'),
+  'recap_mese: la media mensile, i clienti attivi e il churn sono gli stessi per l''admin e per il business coach'
+);
 select ok(
-  (select dati::text !~* '(nome|cliente|lead|setter_id|closer_id|margine|costi|provvigion|email)' from mese_recap where persona = 'bc'),
+  (select replace(dati::text, '"valore_cliente"', '') !~* '(nome|cliente|lead|setter_id|closer_id|margine|costi|provvigion|email)' from mese_recap where persona = 'bc'),
   'recap_mese: solo totali del team, mai un nome, un cliente, un lead, costi, margine o provvigioni'
 );
 select pg_temp.web('bc000000-0000-4000-8000-000000000001');

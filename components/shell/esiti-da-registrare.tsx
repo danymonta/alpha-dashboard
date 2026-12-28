@@ -4,9 +4,7 @@ import { usePathname } from 'next/navigation'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 
 import type { AppRole } from '@/lib/auth/roles'
-import { oggiRoma } from '@/lib/date'
 import { NESSUN_PROMEMORIA, type Promemoria } from '@/lib/nav'
-import { contaCommentiMancanti } from '@/lib/setting/commenti-mancanti'
 import { createClient } from '@/lib/supabase/client'
 
 /**
@@ -17,9 +15,7 @@ import { createClient } from '@/lib/supabase/client'
  *   their own calls (closer_id);
  * - the setters' days proposed from the Instagram DMs and still to decide
  *   (08/10/2026), on the setter's "Oggi" (his own) and on the admin's
- *   "Setter" (every setter's: Dany decides them too);
- * - the setter's own days from 08/10/2026 still without the required comment
- *   of the day (08/10/2026), on his "Oggi": the setter only, never the admin.
+ *   "Setter" (every setter's: Dany decides them too).
  *   (The posts of Instagram still to link to the calendar were counted on the
  *   Marketing menu until 25/10/2026: nobody has to link a post, no number.)
  *
@@ -66,21 +62,19 @@ export function ricontaPromemoria() {
 
 /**
  * Who counts what: the outcomes are the admin's and the closer's, the days to
- * decide the admin's and the setter's, the days without the comment the
- * setter's only.
+ * decide the admin's and the setter's.
  */
 function cosaConta(ruolo: AppRole) {
   return {
     esiti: ruolo === 'admin' || ruolo === 'closer',
     daApprovare: ruolo === 'admin' || ruolo === 'setter',
-    commenti: ruolo === 'setter',
   }
 }
 
 export function EsitiDaRegistrareProvider({ iniziale, versione, profiloId, ruolo, children }: Props) {
   const pathname = usePathname()
   const conta = cosaConta(ruolo)
-  const contaQualcosa = conta.esiti || conta.daApprovare || conta.commenti
+  const contaQualcosa = conta.esiti || conta.daApprovare
   const [stato, setStato] = useState({ versione, promemoria: iniziale })
   // a new server render: its counts win over whatever the browser read before
   if (stato.versione !== versione) setStato({ versione, promemoria: iniziale })
@@ -89,7 +83,7 @@ export function EsitiDaRegistrareProvider({ iniziale, versione, profiloId, ruolo
 
   useEffect(() => {
     if (!contaQualcosa) return
-    const { esiti: contaEsiti, daApprovare: contaDaApprovare, commenti: contaCommenti } = cosaConta(ruolo)
+    const { esiti: contaEsiti, daApprovare: contaDaApprovare } = cosaConta(ruolo)
     const supabase = createClient()
     let attivo = true
     let ultima = 0
@@ -118,30 +112,19 @@ export function EsitiDaRegistrareProvider({ iniziale, versione, profiloId, ruolo
       return error ? null : count
     }
 
-    async function contaICommenti(): Promise<number | null> {
-      if (!contaCommenti) return 0
-      return contaCommentiMancanti(supabase, profiloId, oggiRoma())
-    }
-
     async function aggiorna() {
       avviataAlle = Date.now()
       const questa = ++ultima
-      const [esiti, daApprovare, commenti] = await Promise.all([
-        contaGliEsiti(),
-        contaDaDecidere(),
-        contaICommenti(),
-      ])
+      const [esiti, daApprovare] = await Promise.all([contaGliEsiti(), contaDaDecidere()])
       // only the latest answer of this page counts; a failed one keeps the last number
       if (!attivo || questa !== ultima) return
       setStato((attuale) => {
         const promemoria = {
           esiti: esiti ?? attuale.promemoria.esiti,
           daApprovare: daApprovare ?? attuale.promemoria.daApprovare,
-          commenti: commenti ?? attuale.promemoria.commenti,
         }
         return promemoria.esiti === attuale.promemoria.esiti &&
-          promemoria.daApprovare === attuale.promemoria.daApprovare &&
-          promemoria.commenti === attuale.promemoria.commenti
+          promemoria.daApprovare === attuale.promemoria.daApprovare
           ? attuale
           : { ...attuale, promemoria }
       })
@@ -180,7 +163,6 @@ export function EsitiDaRegistrareProvider({ iniziale, versione, profiloId, ruolo
       value={{
         esiti: conta.esiti ? promemoria.esiti : 0,
         daApprovare: conta.daApprovare ? promemoria.daApprovare : 0,
-        commenti: conta.commenti ? promemoria.commenti : 0,
       }}
     >
       {children}

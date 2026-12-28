@@ -182,9 +182,6 @@ export function PassoRegistrazione({ callId, disabilitato = false, valore, onSce
         </p>
       </div>
 
-      <p className="text-xs text-muted-foreground" data-testid="registrazione-analisi">
-        {REGISTRAZIONE.analisi}
-      </p>
     </div>
   )
 }

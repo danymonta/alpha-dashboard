@@ -498,6 +498,11 @@ on conflict (id) do nothing;
 insert into public.onboarding_foglio (client_id) values ('0b0b0000-0000-4000-8000-000000000001')
 on conflict (client_id) do nothing;
 -- The client's home base (1.83.0): a lesson done by the seed's active client, which the seed leaves without
+-- the students' leaderboard (1.93.0)
+insert into public.classifica_mensile (mese, coachplus_client_id, nome_visualizzato, punti)
+values ('2024-01-01', 750101, 'Prova T.', 10) on conflict (mese, coachplus_client_id) do nothing;
+insert into public.classifica_esclusi (coachplus_client_id, nota) values (750102, 'Prova del test 75')
+on conflict (coachplus_client_id) do nothing;
 insert into public.aula_progressi (client_id, lezione_id, completata_il)
 values ('0b0b0000-0000-4000-8000-000000000001', 'cc000000-0000-4000-8000-000000000002', now())
 on conflict do nothing;
@@ -732,6 +737,7 @@ begin
   perform pg_temp.prova('insight_stato', $q$ select public.insight_stato()::text $q$);
   perform pg_temp.prova('instagram_imposta_token', $q$ select public.instagram_imposta_token('IGAAprovaDaClaude0123456789abcdefghij')::text $q$);
   perform pg_temp.prova('instagram_togli_token', $q$ select public.instagram_togli_token()::text $q$);
+  perform pg_temp.prova('andamento_business', $q$ select public.andamento_business(null)::text $q$);
   perform pg_temp.prova('instagram_token_presente', $q$ select public.instagram_token_presente()::text $q$);
   perform pg_temp.prova('is_admin', $q$ select public.is_admin()::text $q$);
   perform pg_temp.prova('legge_come_admin', $q$ select public.legge_come_admin()::text $q$);
@@ -861,6 +867,7 @@ select is(
     'aggiungi_rata 42501',
     'allegato_prepara 42501',
     'allegato_togli 42501',
+    'andamento_business 42501',
     'anteprima_eliminazione 42501',
     'aula_lezione_completa 42501',
     'aula_video_progresso 42501',

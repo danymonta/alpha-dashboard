@@ -6,7 +6,7 @@ export const ACCOUNT = bilingue(
   {
     titolo: 'Il tuo profilo',
     descrizione: 'Foto, nome e preferenze: valgono solo per te.',
-    schede: { profilo: 'Profilo', alfire: 'Alfire', account: 'Account' },
+    schede: { profilo: 'Profilo', account: 'Account' },
     foto: {
       scegli: 'Scegli una foto',
       carica: 'Carica una foto',
@@ -33,20 +33,6 @@ export const ACCOUNT = bilingue(
       descChiaro: 'Sfondo crema, come un foglio.',
       descScuro: 'Quello di sempre.',
       descSistema: 'Segue il tema del telefono o del computer.',
-    },
-    alfire: {
-      attiva: (attiva: boolean) => `Alfire ${attiva ? 'è attiva' : 'non è ancora attiva'}`,
-      cosaFa: 'Risponde sui numeri che il tuo ruolo può vedere e registra solo dopo la tua conferma.',
-      apri: 'Apri la chat',
-      leggi: 'Leggi le risposte ad alta voce',
-      leggiNota: 'Utile quando le parli col vocale. Vale solo su questo dispositivo.',
-      dati: 'Dove vanno i dati',
-      datiPrima: 'Alfire usa il modello open source',
-      datiDopo:
-        'su Groq, con server negli Stati Uniti. Le tue domande, i dati che Alfire legge per risponderti e i vocali passano da lì; nella dashboard non resta nessuna registrazione audio e la chat si cancella quando chiudi l’app.',
-      allegati: 'Anche i file che alleghi (PDF, foto, Word, Excel, CSV) vanno a Groq per essere letti',
-      allegatiVisione: '; foto e scansioni le legge il modello open source',
-      allegatiDopo: '. Non vengono salvati da nessuna parte: vivono solo nella chat aperta e spariscono con lei.',
     },
     dati: {
       email: 'Email',
@@ -105,7 +91,7 @@ export const ACCOUNT = bilingue(
   {
     titolo: 'Your profile',
     descrizione: 'Photo, name and preferences: they apply to you only.',
-    schede: { profilo: 'Profile', alfire: 'Alfire', account: 'Account' },
+    schede: { profilo: 'Profile', account: 'Account' },
     foto: {
       scegli: 'Choose a photo',
       carica: 'Upload a photo',
@@ -132,21 +118,6 @@ export const ACCOUNT = bilingue(
       descChiaro: 'Cream background, like paper.',
       descScuro: 'The usual one.',
       descSistema: 'Follows the phone’s or the computer’s theme.',
-    },
-    alfire: {
-      attiva: (attiva: boolean) => `Alfire ${attiva ? 'is on' : 'is not on yet'}`,
-      cosaFa:
-        'It answers on the numbers your role can see and records only after you confirm. Its chat is in Italian.',
-      apri: 'Open the chat',
-      leggi: 'Read the answers aloud',
-      leggiNota: 'Useful when you talk to it by voice. Only on this device.',
-      dati: 'Where the data goes',
-      datiPrima: 'Alfire uses the open source model',
-      datiDopo:
-        'on Groq, with servers in the United States. Your questions, the data Alfire reads to answer you and the voice notes go through there; the dashboard keeps no audio recording and the chat is erased when you close the app.',
-      allegati: 'The files you attach (PDF, photos, Word, Excel, CSV) go to Groq too, to be read',
-      allegatiVisione: '; photos and scans are read by the open source model',
-      allegatiDopo: '. They are saved nowhere: they live only in the open chat and go with it.',
     },
     dati: {
       email: 'Email',

@@ -2,7 +2,6 @@ import { SOLA_LETTURA } from '@/lib/auth/roles'
 import { FRASI_FATHOM } from '@/lib/fathom/frasi'
 import { LINK_INCOMPLETO } from '@/lib/fathom/link'
 import { bilingue, type Bilingue, type Lingua } from '@/lib/i18n/lingua'
-import { ANALISI_TESTI, FRASI_CALL_TESTI } from '@/lib/i18n/testi/analisi-call'
 import { ERRORI_DRIVE_TESTI } from '@/lib/i18n/testi/clienti-fogli'
 import {
   FOLLOW_UP_TESTI,
@@ -83,7 +82,6 @@ const ERRORI_EN: Record<string, string> = {
   'Performance non salvata. Riprova.': 'Performance not saved. Try again.',
   'Il riassunto lo leggono il closer della call e l’admin.': 'The summary is read by the call’s closer and the admin.',
   'La trascrizione la leggono il closer della call e l’admin.': 'The transcript is read by the call’s closer and the admin.',
-  'L’analisi la chiedono il closer della call e l’admin.': 'The analysis is asked for by the call’s closer and the admin.',
   'Questa call non ha una registrazione di Fathom.': 'This call has no Fathom recording.',
   'I dati del lead li corregge il setter o l’admin.': 'The lead’s details are corrected by the setter or the admin.',
   'Lead non aggiornato. Riprova.': 'Lead not updated. Try again.',
@@ -251,8 +249,6 @@ for (const d of [
   VENDITA_TESTI,
   REGISTRAZIONE_TESTI,
   NOTE_CALL,
-  FRASI_CALL_TESTI,
-  ANALISI_TESTI,
   ERRORI_DRIVE_TESTI,
 ] as Bilingue<unknown>[]) {
   coppie(d, NOTI)

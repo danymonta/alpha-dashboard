@@ -1,31 +1,25 @@
-import { SchedeInsight } from '@/components/insight/schede-insight'
-import { Skeleton } from '@/components/ui/skeleton'
-import { getLingua } from '@/lib/i18n/server'
-import { SETTER } from '@/lib/i18n/testi/setter'
 import {
   Scheletro,
   ScheletroIntestazione,
-  ScheletroNumeri,
   ScheletroPeriodo,
   ScheletroRighe,
 } from '@/components/stati/scheletri'
+import { Skeleton } from '@/components/ui/skeleton'
+import { getLingua } from '@/lib/i18n/server'
+import { CONTATTI } from '@/lib/i18n/testi/contatti'
 
-/** Setter: the tabs, the header with its actions, the period, one card per setter, the daily reports. */
+/** Setter: the header with its action, the period, the five numbers, the days. */
 export default async function Loading() {
   return (
-    <Scheletro etichetta={SETTER[await getLingua()].caricamento}>
-      {/* the tabs are already there: only what is under them loads (1.38.0) */}
-      <SchedeInsight ruolo="admin" attiva="principale" />
+    <Scheletro etichetta={CONTATTI[await getLingua()].caricamento}>
       <ScheletroIntestazione azioni={1} />
       <ScheletroPeriodo className="-ml-3" />
-      <div className="grid gap-3 md:grid-cols-2">
-        <ScheletroNumeri quanti={6} grande />
-        <ScheletroNumeri quanti={6} grande />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <Skeleton key={i} className={i === 0 ? 'col-span-2 h-40 rounded-xl lg:col-span-1' : 'h-40 rounded-xl'} />
+        ))}
       </div>
-      <div className="space-y-2">
-        <Skeleton className="h-3 w-36" />
-        <ScheletroRighe quante={5} />
-      </div>
+      <ScheletroRighe quante={6} />
     </Scheletro>
   )
 }

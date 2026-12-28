@@ -114,23 +114,22 @@ afterEach(async () => {
 })
 
 describe('il client MCP dell’SDK contro /mcp', () => {
-  it('protocollo del 2025 (Claude oggi): il marketing vede i 10 strumenti del calendario e quelli dei progetti, con titoli e suggerimenti', async () => {
+  it('protocollo del 2025 (Claude oggi): il marketing vede i 9 strumenti del calendario e quelli dei progetti, con titoli e suggerimenti', async () => {
     const client = await collega()
     const { tools } = await client.listTools()
-    expect(tools.map((t) => t.name).slice(0, 10)).toEqual([
+    expect(tools.map((t) => t.name).slice(0, 9)).toEqual([
       'etichette_contenuti',
       'elenco_contenuti',
       'leggi_contenuto',
       'icp',
       'guida_contenuti',
-      'spunti_contenuti',
       'crea_contenuti',
       'modifica_contenuto',
       'cambia_status',
       'scrivi_sezione',
     ])
     // projects, tasks, notes and his own time (22/10/2026), as an employee of the projects
-    expect(tools).toHaveLength(23)
+    expect(tools).toHaveLength(22)
     expect(tools.map((t) => t.name)).toContain('registra_tempo')
     expect(tools.map((t) => t.name)).not.toContain('crea_progetto')
     const crea = tools.find((t) => t.name === 'crea_contenuti')
@@ -149,7 +148,7 @@ describe('il client MCP dell’SDK contro /mcp', () => {
     const elimina = tools.find((t) => t.name === 'elimina_contenuto')
     expect(elimina?.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: true })
     // the calendar with elimina_contenuto, projects, their management, the team's time and (23/10/2026) the 11 call tools and (phase 3) the 18 tools of clients, sales and instalments and (phase 4) the 17 of costs, commissions, goals, numbers and team
-    expect(tools).toHaveLength(80)
+    expect(tools).toHaveLength(79)
     expect(tools.map((t) => t.name)).toEqual(expect.arrayContaining(['crea_progetto', 'tempo_team', 'registra_esito', 'fissa_call']))
   })
 
@@ -182,7 +181,7 @@ describe('il client MCP dell’SDK contro /mcp', () => {
   it('protocollo 2026-07-28: le stesse cose, senza sessione', async () => {
     const client = await collega({ versionNegotiation: { mode: { pin: '2026-07-28' } } })
     const { tools } = await client.listTools()
-    expect(tools).toHaveLength(23)
+    expect(tools).toHaveLength(22)
     const elenco = await client.callTool({ name: 'elenco_contenuti', arguments: {} })
     expect(elenco.isError).toBeFalsy()
     expect(JSON.parse(testoDi(elenco))).toMatchObject({ totale: 0, mostrati: 0, contenuti: [] })
@@ -196,7 +195,7 @@ describe('il client MCP dell’SDK contro /mcp', () => {
     expect(Date.now() - inizio).toBeLessThan(5_000)
     // the connection keeps working
     const { tools } = await client.listTools()
-    expect(tools).toHaveLength(23)
+    expect(tools).toHaveLength(22)
   })
 
   it('elenco_contenuti e crea_contenuti passano dall’SDK fino al database, con le etichette', async () => {
@@ -300,7 +299,7 @@ describe('/mcp come lo chiama Claude, a mano (2025-11-25, senza stato)', () => {
     const elenco = await evento(
       await post({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} }, { 'MCP-Protocol-Version': '2025-11-25' }),
     )
-    expect((elenco.result?.tools as unknown[]).length).toBe(23)
+    expect((elenco.result?.tools as unknown[]).length).toBe(22)
 
     const chiamata = await evento(
       await post(

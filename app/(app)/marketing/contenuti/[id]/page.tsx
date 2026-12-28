@@ -58,7 +58,7 @@ export default async function ContenutoPage({ params }: { params: Promise<{ id: 
     )
   }
 
-  const { contenuto, testi, impronte, instagram, idea } = dettaglio
+  const { contenuto, testi, impronte, instagram } = dettaglio
   return (
     <OpzioniProvider opzioni={opzioni} conteggi={conteggi} puoEliminare={eliminaContenuti(profilo.ruolo)}>
       <div className="max-w-3xl space-y-5">
@@ -68,7 +68,6 @@ export default async function ContenutoPage({ params }: { params: Promise<{ id: 
           contenuto={contenuto}
           sezioni={{ stato: 'pronto', testi, impronte }}
           instagram={instagram}
-          idea={idea}
           puoEliminare={eliminaContenuti(profilo.ruolo)}
         />
       </div>

@@ -27,7 +27,7 @@ import { LIMITI_MCP } from '@/lib/mcp/limiti'
 import { schemaMcp } from '@/lib/mcp/schema'
 import { STRUMENTI, strumentiPer } from '@/lib/mcp/strumenti'
 
-const LETTURE_CALENDARIO = ['etichette_contenuti', 'elenco_contenuti', 'leggi_contenuto', 'icp', 'guida_contenuti', 'spunti_contenuti']
+const LETTURE_CALENDARIO = ['etichette_contenuti', 'elenco_contenuti', 'leggi_contenuto', 'icp', 'guida_contenuti']
 const SCRITTURE_CALENDARIO = ['crea_contenuti', 'modifica_contenuto', 'cambia_status', 'scrivi_sezione']
 // projects, lists, tasks, notes and time (22/10/2026): every role
 const LETTURE_PROGETTI = ['elenco_progetti', 'leggi_progetto', 'persone_del_team', 'miei_task', 'mio_tempo']

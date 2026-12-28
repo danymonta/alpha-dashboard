@@ -1,11 +1,12 @@
 import { CalendarClock, ChevronRight, TriangleAlert } from 'lucide-react'
 import { cookies } from 'next/headers'
 import Link from 'next/link'
-import { Fragment, Suspense, type ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
 
 import { LinkBottone } from '@/components/link-bottone'
 import { LegendaSezione } from '@/components/metriche/legenda-sezione'
 import { EtichettaConNota } from '@/components/metriche/nota'
+import { AndamentoBusiness } from '@/components/panoramica/andamento-business'
 import { AggiornamentoLive } from '@/components/panoramica/aggiornamento-live'
 import { BarraParti } from '@/components/panoramica/barra-parti'
 import { ContoMargine } from '@/components/panoramica/conto-margine'
@@ -14,7 +15,6 @@ import { Funnel } from '@/components/panoramica/funnel'
 import { GraficoCash } from '@/components/panoramica/grafico-cash'
 import { ObiettiviMese } from '@/components/panoramica/obiettivi'
 import { OcchioSoldi } from '@/components/panoramica/occhio-soldi'
-import { ScheletroStoriesOggi, StoriesOggi } from '@/components/panoramica/stories-oggi'
 import { TileKpi } from '@/components/panoramica/tile-kpi'
 import { SelettorePeriodo } from '@/components/pagina/selettore-periodo'
 import { VetroLiquido } from '@/components/vetro/vetro-liquido'
@@ -23,11 +23,12 @@ import { aggiungiGiorni, oggiRoma } from '@/lib/date'
 import { formato } from '@/lib/format'
 import type { Lingua } from '@/lib/i18n/lingua'
 import { getLingua } from '@/lib/i18n/server'
-import { OCCHIO_SOLDI } from '@/lib/i18n/testi/dalle-call'
+import { OCCHIO_SOLDI } from '@/lib/i18n/testi/soldi'
 import { ETICHETTE } from '@/lib/i18n/testi/etichette'
 import { PANORAMICA } from '@/lib/i18n/testi/panoramica'
 import type { VoceLegenda } from '@/lib/metriche/legenda'
 import { legende } from '@/lib/metriche/legenda-en'
+import { leggiAndamento } from '@/lib/panoramica/andamento'
 import { COOKIE_SOLDI, soldiNascosti } from '@/lib/panoramica/soldi'
 import { contieneData, leggiPeriodo } from '@/lib/periodo'
 import { createClient } from '@/lib/supabase/server'
@@ -108,13 +109,10 @@ function costanti(lingua: Lingua) {
     LEGENDA_CLOSER.chiuse,
     LEGENDA_ECONOMICS.incassato_oggi,
     LEGENDA_SETTING.cash_per_dm,
-    LEGENDA_SETTING.revenue_per_dm,
     LEGENDA_SETTING.dm_per_call,
-    LEGENDA_ECONOMICS.cash_per_call_svolta,
     LEGENDA_ECONOMICS.valore_medio_nuovo,
     LEGENDA_CLOSER.show_rate,
     LEGENDA_CLOSER.close_rate,
-    LEGENDA_CLOSER.close_rate_qualificate,
     LEGENDA_ECONOMICS.tasso_rinnovo,
   ]
 
@@ -229,7 +227,7 @@ export default async function PanoramicaPage({
   const lettaIl = await istante()
 
   // Every number below is computed by SQL functions (CLAUDE.md section 9).
-  const [kpi, metriche, cash, funnel, incassare, ritardi, scadenze, team, obiettivi, fonti] = await Promise.all([
+  const [kpi, metriche, cash, funnel, incassare, ritardi, scadenze, team, obiettivi, fonti, andamento] = await Promise.all([
     supabase.rpc('kpi_periodo', intervallo),
     supabase.rpc('metriche_periodo', intervallo).single(),
     // the trend stays monthly: the 12 months up to the end of the period (never the future)
@@ -259,12 +257,15 @@ export default async function PanoramicaPage({
       ? supabase.rpc('avanzamento_obiettivi', { p_mese: periodo.da }).single()
       : Promise.resolve({ data: null, error: null }),
     supabase.rpc('metriche_per_fonte', intervallo),
+    // the average per month, the active clients and the churn, up to the end of the period
+    supabase.rpc('andamento_business', { p_fino: periodo.a }),
   ])
 
-  const errore = [kpi, metriche, cash, funnel, incassare, ritardi, scadenze, team, obiettivi, fonti].find((r) => r.error)
+  const errore = [kpi, metriche, cash, funnel, incassare, ritardi, scadenze, team, obiettivi, fonti, andamento].find((r) => r.error)
   if (errore) throw new Error(t.errore)
 
   const m = metriche.data!
+  const business = leggiAndamento(andamento.data)
   const fasce = Object.fromEntries((incassare.data ?? []).map((f) => [f.fascia, f]))
   const cashTotale = (cash.data ?? []).some((p) => Number(p.totale) !== 0)
   const [hero, ...resto] = kpi.data ?? []
@@ -379,6 +380,9 @@ export default async function PanoramicaPage({
         ) : null}
       </VetroLiquido>
       )}
+
+      {/* the months together: what comes in on average, who stays and who leaves */}
+      {business ? <AndamentoBusiness a={business} lingua={lingua} senzaSoldi={nascosti} /> : null}
 
       {/* 1b. What needs a tap now: the late instalments, the programmes ending, today's calls */}
       <DaFareOra
@@ -506,11 +510,6 @@ export default async function PanoramicaPage({
         </Scheda>
       ) : null}
 
-      {/* what to talk about in the stories today: never money */}
-      <Suspense fallback={<ScheletroStoriesOggi />}>
-        <StoriesOggi lingua={lingua} />
-      </Suspense>
-
       {/* 3. The trend and how the period is going */}
       <TitoloSezione>{t.sezioneAndamento}</TitoloSezione>
       {nascosti ? null : (
@@ -609,19 +608,16 @@ export default async function PanoramicaPage({
             {nascosti ? null : (
               <>
                 <Voce etichetta={LEGENDA_SETTING.cash_per_dm} valore={formatEuro(m.cash_per_dm)} />
-                <Voce etichetta={LEGENDA_SETTING.revenue_per_dm} valore={formatEuro(m.revenue_per_dm)} />
               </>
             )}
             <Voce etichetta={LEGENDA_SETTING.dm_per_call} valore={formatRapporto(m.dm_per_call)} />
             {nascosti ? null : (
               <>
-                <Voce etichetta={LEGENDA_ECONOMICS.cash_per_call_svolta} valore={formatEuro(m.cash_per_call_svolta)} />
                 <Voce etichetta={LEGENDA_ECONOMICS.valore_medio_nuovo} valore={formatEuro(m.valore_medio_nuovo)} />
               </>
             )}
             <Voce etichetta={LEGENDA_CLOSER.show_rate} valore={formatPercentuale(m.show_rate)} />
             <Voce etichetta={LEGENDA_CLOSER.close_rate} valore={formatPercentuale(m.close_rate)} />
-            <Voce etichetta={LEGENDA_CLOSER.close_rate_qualificate} valore={formatPercentuale(m.close_rate_qualificate)} />
             <Voce
               etichetta={LEGENDA_ECONOMICS.tasso_rinnovo}
               valore={formatPercentuale(m.tasso_rinnovo)}

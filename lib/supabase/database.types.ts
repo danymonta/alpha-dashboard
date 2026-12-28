@@ -3591,6 +3591,9 @@ isOneToOne: false
                 }
           }
           Functions: {
+            "andamento_business":
+{ Args: { "p_fino"?: string }; Returns: Json
+                           },
             "accesso_ip_conta":
 { Args: { "p_ip": string,"p_tipo": string }; Returns: boolean
                            },

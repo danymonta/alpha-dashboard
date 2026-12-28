@@ -25,11 +25,6 @@ const pubbliche = {
 const CACHE_NAVIGAZIONE_SECONDI = 30
 
 const nextConfig: NextConfig = {
-  // The binary of ffmpeg-static is run by the reel steps, never imported: the file tracing
-  // would not see it, so it is listed for the routes that run it (1.36.0, CLAUDE.md section 30).
-  outputFileTracingIncludes: {
-    '/api/cron/marketing': ['./node_modules/ffmpeg-static/ffmpeg'],
-  },
   experimental: {
     staleTimes: {
       dynamic: CACHE_NAVIGAZIONE_SECONDI,
@@ -44,6 +39,19 @@ const nextConfig: NextConfig = {
   // Dev only: lets a phone on the same Wi-Fi load the JS bundles
   // (http://<Mac IP>:3000), which the setter test in PROCEDURA step 5 needs.
   allowedDevOrigins: ['192.168.*.*', '10.*.*.*'],
+  // Pages that are gone or became part of another one: an old link, a bookmark or a notification still
+  // lands somewhere useful (the query goes along: an open reel, a period).
+  async redirects() {
+    return [
+      ['/marketing/instagram', '/marketing/pubblicati'],
+      ['/marketing/analisi', '/marketing/pubblicati'],
+      ['/marketing/spunti', '/marketing/contenuti'],
+      ['/marketing/dalle-call', '/marketing/contenuti'],
+      ['/insight', '/setting'],
+      ['/setting/contatti', '/setting'],
+      ['/settings/fathom', '/settings/chiavi'],
+    ].map(([source, destination]) => ({ source, destination, permanent: false }))
+  },
   // The consent page of Claude's connection (/oauth/consent, 09/10/2026) may carry an
   // authorization code in a hidden field: never framed (clickjacking), never cached,
   // never indexed, and never sent as a referrer to another site. same-origin, not

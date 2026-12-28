@@ -1,4 +1,4 @@
-import { CONSEGUENZE } from '@/lib/alfire/conseguenze'
+import { CONSEGUENZE } from '@/lib/conseguenze'
 import { bilingue } from '@/lib/i18n/lingua'
 import { SHELL } from '@/lib/i18n/testi/shell'
 import { ETICHETTA_STATO_PROGETTO, PAROLE_COMPITI_DI_RUOLO } from '@/lib/progetti'
@@ -53,7 +53,7 @@ export const FOGLI_PROGETTO = bilingue(
     archivia: 'Un progetto chiuso si archivia. Eliminarlo cancella tutto il suo lavoro.',
     eliminaProgetto: 'Elimina il progetto',
     eliminare: (nome: string) => `Eliminare ${nome}?`,
-    // the same words Alfire's card says (lib/alfire/conseguenze.ts)
+    // the shared words (lib/conseguenze.ts)
     eliminareDescrizione: CONSEGUENZE.progetto[0],
     progettoEliminato: (nome: string) => `Progetto ${nome} eliminato`,
     // the client's coach

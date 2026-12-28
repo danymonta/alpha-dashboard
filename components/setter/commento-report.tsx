@@ -1,7 +1,7 @@
 'use client'
 
-import { CircleAlert } from 'lucide-react'
-import { useId } from 'react'
+import { ChevronDown, CircleAlert } from 'lucide-react'
+import { useId, useState } from 'react'
 
 import { useTesti } from '@/components/i18n/lingua-provider'
 import { ScalaCommento } from '@/components/setter/scala-commento'
@@ -128,7 +128,8 @@ type Props = {
  * The four guided answers on a day, with the volumes (lib/setting/commento.ts
  * holds every word): lead in target and quality of the conversations, one tap
  * each, then what held the leads back from booking and what they asked, and
- * "Altre note", the report's note.
+ * "Altre note", the report's note. Optional from 27/12/2026: one closed line
+ * under the numbers, open when the day already has something written.
  */
 export function CommentoReport({
   valori,
@@ -142,6 +143,9 @@ export function CommentoReport({
   const id = useId()
   const t = useTesti(COMMENTO_GIORNATA)
   const report = variante === 'report'
+  const [aperto, setAperto] = useState(
+    () => stato !== null || Boolean(valori.lead_in_target || valori.qualita_conversazioni || valori.cosa_frenava || valori.domande_contenuti || valori.note),
+  )
   const richiesta = report && obbligatorio
   // on a day to complete, each required answer still missing says so
   const mancanti = new Set<CampoObbligatorio>(stato === 'manca' ? risposteMancanti(valori) : [])
@@ -155,16 +159,21 @@ export function CommentoReport({
       className={cn('space-y-2', report && 'scroll-mt-32 md:scroll-mt-16')}
       data-testid="commento-giornata"
     >
-      {/* fixed height: the badge comes and goes without moving what is below */}
-      <div className={cn('flex min-h-6 items-center justify-between gap-2', report && 'px-1')}>
-        <h3
-          id={`${id}-titolo`}
-          className={report ? 'text-xs font-medium tracking-wide text-muted-foreground uppercase' : 'text-sm font-medium'}
-        >
+      <details open={aperto} onToggle={(e) => setAperto(e.currentTarget.open)} className="group/commento space-y-2">
+      <summary
+        className={cn(
+          'flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl text-sm [&::-webkit-details-marker]:hidden',
+          'outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50',
+          report ? 'bg-card px-3' : 'border border-border px-3',
+        )}
+      >
+        <h3 id={`${id}-titolo`} className="font-medium">
           {t.commento.titolo}
         </h3>
+        <span className="text-muted-foreground">({t.commento.facoltativo})</span>
         {stato ? <DaCompletare testId="da-completare-sezione" stato={stato} /> : null}
-      </div>
+        <ChevronDown className="ml-auto size-4 text-muted-foreground transition-transform group-open/commento:rotate-180" aria-hidden="true" />
+      </summary>
       <p className={cn('text-xs leading-snug text-muted-foreground', report && 'px-1')}>
         {!report ? t.commento.descrizioneAdmin : richiesta ? t.obbligatorio.descrizione : t.commento.descrizione}
       </p>
@@ -221,6 +230,7 @@ export function CommentoReport({
           )
         })}
       </div>
+      </details>
     </section>
   )
 }

@@ -84,7 +84,7 @@ export const ONBOARDING = bilingue(
     senzaOnboarding: {
       titolo: (n: number) => `Vendite nuove senza onboarding (${n})`,
       descrizione:
-        'Vendite a nuovi clienti registrate senza avviare l’onboarding, per esempio da Nuova vendita, da Alfire o da Claude.',
+        'Vendite a nuovi clienti registrate senza avviare l’onboarding, per esempio da Nuova vendita o da Claude.',
       venditaDel: (giorno: string) => `Vendita del ${giorno}`,
       inizio: (giorno: string) => `Inizio il ${giorno}`,
       senzaProdotto: 'Prodotto non indicato',
@@ -719,7 +719,7 @@ export const ONBOARDING = bilingue(
     senzaOnboarding: {
       titolo: (n: number) => `New sales without onboarding (${n})`,
       descrizione:
-        'Sales to new clients recorded without starting the onboarding, for example from New sale, Alfire or Claude.',
+        'Sales to new clients recorded without starting the onboarding, for example from New sale or Claude.',
       venditaDel: (giorno: string) => `Sale of ${giorno}`,
       inizio: (giorno: string) => `Starts on ${giorno}`,
       senzaProdotto: 'Product not given',

@@ -1,6 +1,6 @@
 'use client'
 
-import { Circle, CircleCheck, LoaderCircle, SlidersHorizontal, X } from 'lucide-react'
+import { LoaderCircle, SlidersHorizontal, X } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useId, useState, useTransition, type ReactNode } from 'react'
 
@@ -37,7 +37,7 @@ function Campo({ id, etichetta, children, className }: { id: string; etichetta: 
 }
 
 /**
- * The selects (period, kind, in the plan or not) and the toggle of the reels that say «Cambiare», with their labels.
+ * The selects (period, kind, in the plan or not), with their labels.
  * The filters live in the address (a reload, a shared link, Back keep them): a change goes there with router.push.
  * Native selects: one tap on a phone.
  */
@@ -94,20 +94,6 @@ function CampiFiltri({ filtri, prefisso, impilati }: { filtri: FiltriPubblicati;
           ))}
         </select>
       </Campo>
-      <button
-        type="button"
-        aria-pressed={filtri.cambiare}
-        disabled={inCorso}
-        onClick={() => vai({ ...filtri, cambiare: !filtri.cambiare })}
-        className={cn(
-          'inline-flex min-h-11 items-center gap-1.5 self-end rounded-pillola border px-3 text-sm transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-60',
-          impilati && 'w-full justify-start',
-          filtri.cambiare ? 'border-selezione bg-selezione text-selezione-foreground' : 'border-input bg-input/30 text-foreground hover:bg-accent',
-        )}
-      >
-        {filtri.cambiare ? <CircleCheck className="size-4" aria-hidden="true" /> : <Circle className="size-4" aria-hidden="true" />}
-        {t.cambiare}
-      </button>
       {inCorso ? (
         <span role="status" className="inline-flex min-h-11 items-center gap-1.5 self-end text-sm text-muted-foreground">
           <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
@@ -122,10 +108,9 @@ function CampiFiltri({ filtri, prefisso, impilati }: { filtri: FiltriPubblicati;
  * The filters of Pubblicati: the search in the caption (a GET form: it works before the page's script has loaded),
  * period, kind and «Nel piano / Non nel piano». On the computer one quiet row; at 390 px the search stays in view and
  * a «Filtri (n)» button opens a sheet with the same controls, so the list is never pushed down by rows of chips. The
- * width is the section's own (a container query), never the screen next to the sidebar. `children` is «Valuta i reel
- * non valutati»: it sits on the same row, at its end.
+ * width is the section's own (a container query), never the screen next to the sidebar.
  */
-export function FiltriPubblicatiVista({ filtri, children }: { filtri: FiltriPubblicati; children?: ReactNode }) {
+export function FiltriPubblicatiVista({ filtri }: { filtri: FiltriPubblicati }) {
   const id = useId()
   const [aperto, setAperto] = useState(false)
   const n = filtriAttivi(filtri)
@@ -164,7 +149,6 @@ export function FiltriPubblicatiVista({ filtri, children }: { filtri: FiltriPubb
           <SlidersHorizontal className="size-4" aria-hidden="true" />
           {t.filtri(n)}
         </Button>
-        {children}
       </div>
       <Sheet open={aperto} onOpenChange={setAperto}>
         <SheetContent side="bottom" className="max-h-[85dvh] gap-0 overflow-y-auto p-0" data-testid="filtri-foglio">
