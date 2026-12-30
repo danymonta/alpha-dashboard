@@ -54,7 +54,7 @@ export function SceltaVista({
             aria-current={attiva ? 'page' : undefined}
             onClick={() => ricorda(valore)}
             className={cn(
-              'inline-flex h-11 items-center gap-1.5 border px-3 text-sm transition-colors focus-visible:z-10 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
+              'inline-flex h-11 min-w-11 items-center justify-center gap-1.5 border px-3 text-sm transition-colors focus-visible:z-10 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
               i === 0 ? 'rounded-l-lg' : '-ml-px rounded-r-lg',
               attiva
                 ? 'z-[1] border-foreground/30 bg-accent font-medium text-foreground'
@@ -63,7 +63,7 @@ export function SceltaVista({
           >
             {/* the other view is on its way: the icon becomes a spinner after 120 ms */}
             <IndicatoreLink riposo={<Icona className="size-4" aria-hidden="true" />} />
-            {valore === 'tabella' ? t.tabella : t.calendario}
+            <span className="max-sm:sr-only">{valore === 'tabella' ? t.tabella : t.calendario}</span>
           </Link>
         )
       })}

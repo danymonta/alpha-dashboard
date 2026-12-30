@@ -21,7 +21,14 @@ export const dynamic = 'force-dynamic'
  * top for everyone, then only the items of the person's work, filtered here on
  * the server. The admin reads everything, with who reads each item.
  */
-export default async function NovitaPage() {
+/** The versions on the page before «Mostra le versioni precedenti»: about the last two months. */
+const IN_VISTA = 15
+
+export default async function NovitaPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
   const { ruolo } = await requireRuolo(TUTTI_I_RUOLI)
   const lingua = await getLingua()
   const t = NOVITA[lingua]
@@ -29,6 +36,7 @@ export default async function NovitaPage() {
   const admin = ruolo === 'admin'
   const corrente = VERSIONE_CORRENTE
   const versioni = versioniPer(ruolo)
+  const mostrate = (await searchParams).tutte === '1' ? versioni : versioni.slice(0, IN_VISTA)
   // the heading of the version in use, when this role reads it
   const inUso = versioni[0]?.versione === corrente?.versione ? versioni[0]?.intestazione : null
 
@@ -72,7 +80,7 @@ export default async function NovitaPage() {
         />
       ) : (
         <ol className="space-y-3" aria-label={t.versioni} lang={lingua === 'en' ? 'it' : undefined}>
-          {versioni.map((v) => (
+          {mostrate.map((v) => (
             <li key={v.versione}>
               {/* the latest day reads in full; older versions open with a tap, so the page stays short on a phone */}
               <SchedaVersione versione={v} aperta={v.data === corrente?.data} lingua={lingua} />
@@ -80,6 +88,11 @@ export default async function NovitaPage() {
           ))}
         </ol>
       )}
+      {mostrate.length < versioni.length ? (
+        <LinkBottone href="/changelog?tutte=1" variant="outline" scroll={false} className="w-full sm:w-auto" data-testid="versioni-precedenti">
+          {t.precedenti(versioni.length - mostrate.length)}
+        </LinkBottone>
+      ) : null}
     </div>
   )
 }

@@ -20,7 +20,7 @@ import { TIPI_VENDITA, type TipoVendita } from '@/lib/validation/vendita'
 export const dynamic = 'force-dynamic'
 
 const selectClassi =
-  'h-11 min-w-0 rounded-lg border border-input bg-input/30 px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50'
+  'h-11 w-full min-w-0 rounded-lg border border-input bg-input/30 px-2.5 text-base outline-none md:text-sm focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50'
 
 export default async function VenditePage({
   searchParams,
@@ -76,35 +76,41 @@ export default async function VenditePage({
         }
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <SelettorePeriodo periodo={periodo} oggi={oggi} percorso="/sales" parametri={filtriAttivi} />
 
-        <FormFiltri percorso="/sales" className="flex flex-wrap items-center gap-2 aria-busy:opacity-60" aria-label={t.filtri}>
+        <FormFiltri percorso="/sales" className="grid w-full grid-cols-3 gap-2 aria-busy:opacity-60 sm:w-auto sm:min-w-[27rem]" aria-label={t.filtri}>
           {/* the filters keep the period: ?mese= or ?da=&a= */}
           {Object.entries(periodo.parametri).map(([chiave, valore]) => (
             <input key={chiave} type="hidden" name={chiave} value={valore} />
           ))}
-          <label className="sr-only" htmlFor="filtro-tipo">{t.tipo}</label>
+          <div className="min-w-0 space-y-1">
+            <label className="block text-xs text-muted-foreground" htmlFor="filtro-tipo">{t.tipo}</label>
           <select id="filtro-tipo" name="tipo" defaultValue={tipo ?? ''} className={selectClassi}>
-            <option value="">{t.tuttiTipi}</option>
+            <option value="">{t.tutti}</option>
             {TIPI_VENDITA.map((v) => (
               <option key={v} value={v}>{ETICHETTE[lingua].tipoVendita[v]}</option>
             ))}
           </select>
-          <label className="sr-only" htmlFor="filtro-setter">{t.setter}</label>
+          </div>
+          <div className="min-w-0 space-y-1">
+            <label className="block text-xs text-muted-foreground" htmlFor="filtro-setter">{t.setter}</label>
           <select id="filtro-setter" name="setter" defaultValue={setter ?? ''} className={selectClassi}>
-            <option value="">{t.tuttiSetter}</option>
+            <option value="">{t.tutti}</option>
             {setters.map((p) => (
               <option key={p.id} value={p.id}>{p.nome}</option>
             ))}
           </select>
-          <label className="sr-only" htmlFor="filtro-closer">{t.closer}</label>
+          </div>
+          <div className="min-w-0 space-y-1">
+            <label className="block text-xs text-muted-foreground" htmlFor="filtro-closer">{t.closer}</label>
           <select id="filtro-closer" name="closer" defaultValue={closer ?? ''} className={selectClassi}>
-            <option value="">{t.tuttiCloser}</option>
+            <option value="">{t.tutti}</option>
             {closers.map((p) => (
               <option key={p.id} value={p.id}>{p.nome}</option>
             ))}
           </select>
+          </div>
           {/* the choice applies by itself; the button is for a page whose script has not loaded */}
           <noscript>
             <button type="submit" className="h-11 rounded-lg border border-input px-3 text-sm hover:bg-accent">

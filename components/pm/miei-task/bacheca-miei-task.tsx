@@ -84,6 +84,9 @@ type Props = {
  * the priority. Each column adds a task with its due date already written.
  * The columns scroll sideways inside their own frame, never the page.
  */
+/** Cards of a column before «Mostra altri». */
+const IN_VISTA = 12
+
 export function BachecaMieiTask({ colonne, oggi, progetti, onCompleta, onRiapri, onRitocca, onAggiunto }: Props) {
   const lingua = useLingua()
   const t = BACHECA_TASK[lingua]
@@ -109,6 +112,8 @@ export function BachecaMieiTask({ colonne, oggi, progetti, onCompleta, onRiapri,
     onRitocca(task, { scadenza }, chiave)
   }
 
+  // a long column opens with a tap: the ones that matter are on top (1.102.0)
+  const [intere, setIntere] = useState<ReadonlySet<ChiaveGruppo>>(new Set())
   const colonnaNuovo = nuovoIn ?? 'oggi'
   const scadenzaNuovo = scadenzaDellaColonna(colonnaNuovo, oggi) ?? ''
 
@@ -164,7 +169,7 @@ export function BachecaMieiTask({ colonne, oggi, progetti, onCompleta, onRiapri,
                       {evidenziata ? t.rilascia : t.vuota}
                     </li>
                   ) : (
-                    c.righe.map((r) => (
+                    c.righe.slice(0, intere.has(c.chiave) ? undefined : IN_VISTA).map((r) => (
                       <CartaTask
                         key={r.task.id}
                         task={r.task}
@@ -182,6 +187,18 @@ export function BachecaMieiTask({ colonne, oggi, progetti, onCompleta, onRiapri,
                       />
                     ))
                   )}
+                  {c.righe.length > IN_VISTA && !intere.has(c.chiave) ? (
+                    <li>
+                      <button
+                        type="button"
+                        onClick={() => setIntere((v) => new Set(v).add(c.chiave))}
+                        className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-3 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                        data-testid="mostra-altri-task"
+                      >
+                        {t.mostraAltri(c.righe.length - IN_VISTA)}
+                      </button>
+                    </li>
+                  ) : null}
                 </ul>
 
                 {destinazione ? (
@@ -284,7 +301,7 @@ function CartaTask({
             href={linkTask(task.progetto_id, task.id)}
             draggable={false}
             className={cn(
-              'block rounded-sm text-sm leading-snug font-medium wrap-anywhere underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
+              'area-dito block rounded-sm text-sm leading-snug font-medium wrap-anywhere underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
               completatoAdesso && 'text-muted-foreground line-through',
             )}
           >
@@ -295,7 +312,8 @@ function CartaTask({
         {completatoAdesso ? null : <MenuCarta task={task} oggi={oggi} onRitocca={onRitocca} />}
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 pb-2 text-xs">
+      <div className="flex items-end gap-2 px-3 pb-2 text-xs">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 pb-1">
         {completatoAdesso ? (
           <span className="inline-flex items-center gap-1 font-medium text-status-ok">
             <CircleCheck className="size-3.5" aria-hidden="true" />
@@ -325,8 +343,9 @@ function CartaTask({
             {task.con.length > 0 ? <span className="text-muted-foreground">{tm.con(task.con)}</span> : null}
           </>
         )}
+        </div>
         {completatoAdesso ? null : (
-          <span className="ml-auto">
+          <span className="shrink-0">
             <AvviaTimer progettoId={task.progetto_id} taskId={task.id} titolo={task.titolo} lingua={lingua} />
           </span>
         )}

@@ -159,13 +159,17 @@ export default async function PianoEditorialePage({
               azione={<NuovaRiga tipo={youtube ? 'youtube' : 'reel'} />}
             />
 
-            <SchedePagina
-              etichetta={t.canali}
-              schede={[
-                { href: indirizzo(restoSchede), etichetta: t.reels, attiva: !youtube },
-                { href: indirizzo({ canale: 'youtube', ...restoSchede }), etichetta: t.youtube, attiva: youtube },
-              ]}
-            />
+            {/* one row: what one looks at, and how (two rows before, half a phone's screen of switches) */}
+            <div className="flex items-center justify-between gap-2 *:mb-0">
+              <SchedePagina
+                etichetta={t.canali}
+                schede={[
+                  { href: indirizzo(restoSchede), etichetta: t.reels, attiva: !youtube },
+                  { href: indirizzo({ canale: 'youtube', ...restoSchede }), etichetta: t.youtube, attiva: youtube },
+                ]}
+              />
+              {nessunContenuto ? null : <SceltaVista vista={vista} parametri={{ ...parametriFiltri, ...resto }} className="shrink-0" />}
+            </div>
 
             {nessunContenuto ? (
               <div data-tour="elenco-contenuti">
@@ -178,7 +182,6 @@ export default async function PianoEditorialePage({
               </div>
             ) : (
               <>
-                <SceltaVista vista={vista} parametri={{ ...parametriFiltri, ...resto }} />
                 <FiltriContenuti filtri={filtri} resto={resto} />
 
                 <SezioneContenuti>

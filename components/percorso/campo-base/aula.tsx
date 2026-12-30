@@ -2,31 +2,19 @@
 
 import {
   BookOpen,
-  Brain,
-  Camera,
   ChevronDown,
   ChevronLeft,
   CircleCheck,
-  Dumbbell,
   ExternalLink,
   FileText,
-  Flame,
   Info,
-  KeyRound,
   Link2,
   LoaderCircle,
   Lock,
-  Map,
   PlayCircle,
   Search,
-  ShoppingCart,
-  Smartphone,
   Sparkles,
-  Star,
-  Utensils,
-  Video,
   X,
-  type LucideIcon,
 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
@@ -34,6 +22,8 @@ import { toast } from 'sonner'
 
 import { useBackendPercorso } from '@/components/percorso/backend-percorso'
 import { VaiA, usePosizione } from '@/components/percorso/campo-base/navigazione'
+import { FotoOggetto, Oggetto3D } from '@/components/tre-d/oggetto-3d'
+import { Inclina } from '@/components/tre-d/inclina'
 import { MarkdownCliente } from '@/components/percorso/markdown-cliente'
 import { PlayerYoutube } from '@/components/percorso/player-youtube'
 import { Button } from '@/components/ui/button'
@@ -46,27 +36,11 @@ import {
   normalizza,
   percentualeModulo,
   prossimaLezione,
-  type IconaModulo,
   type LezioneAula,
   type ModuloAula,
 } from '@/lib/percorso/campo-base'
 import { TESTI_CAMPO as T } from '@/lib/percorso/testi-campo'
 import { cn } from '@/lib/utils'
-
-export const ICONA: Record<IconaModulo, LucideIcon> = {
-  libro: BookOpen,
-  mappa: Map,
-  carrello: ShoppingCart,
-  forchetta: Utensils,
-  telefono: Smartphone,
-  video: Video,
-  fotocamera: Camera,
-  cervello: Brain,
-  manubrio: Dumbbell,
-  fiamma: Flame,
-  stella: Star,
-  chiave: KeyRound,
-}
 
 const ICONA_LEZIONE = { video: PlayCircle, testo: BookOpen, pdf: FileText, link: Link2 } as const
 
@@ -93,29 +67,15 @@ export function BarraModulo({ modulo, className }: { modulo: ModuloAula; classNa
   )
 }
 
-/** The cover of a module: its image, or its icon on the brand's gradient. */
-export function CopertinaModulo({ modulo, grande = false }: { modulo: ModuloAula; grande?: boolean }) {
-  const Icona = ICONA[modulo.icona]
+/** The cover of a module: its image, or its object in 3D (1.102.0) on the brand's stage. */
+export function CopertinaModulo({ modulo, className }: { modulo: ModuloAula; className?: string }) {
   return (
-    <div
-      className={cn(
-        'relative flex aspect-[16/9] items-center justify-center overflow-hidden',
-        grande ? 'rounded-[1.375rem]' : 'rounded-t-[1.375rem]',
-        'bg-[radial-gradient(120%_100%_at_50%_0%,var(--brand-fire-deep)_0%,var(--brand-palco)_70%)]',
-      )}
-    >
+    <div className={cn('palco-oggetto relative flex items-center justify-center overflow-hidden', className)}>
       {modulo.copertinaUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- a public cover of the bucket, never through the optimiser
         <img src={modulo.copertinaUrl} alt="" className="absolute inset-0 size-full object-cover" loading="lazy" />
       ) : (
-        <div className="flex flex-col items-center gap-3 px-4 text-center">
-          <span className="glow-oro flex size-16 items-center justify-center rounded-2xl bg-gold text-[var(--brand-palco)] shadow-lg sm:size-20">
-            <Icona className="size-8 sm:size-10" aria-hidden="true" />
-          </span>
-          <span className="font-heading text-lg leading-tight font-bold tracking-tight text-[var(--brand-fire-core)] uppercase sm:text-xl">
-            {modulo.titolo}
-          </span>
-        </div>
+        <FotoOggetto nome={modulo.icona} className="oggetto-avanti h-[86%] w-auto" />
       )}
     </div>
   )
@@ -199,24 +159,26 @@ export function GrigliaAula({ aula }: { aula: readonly ModuloAula[] }) {
   return (
     <div className="space-y-5">
       <RicercaAula aula={aula} />
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="aula-moduli">
+      <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3" data-testid="aula-moduli">
       {aula.map((m, i) => {
         const perche = chiusoPerche(m)
         const contenuto = (
           <>
-            <div className="relative">
-              <CopertinaModulo modulo={m} />
+            {/* on a phone a row, the object beside the words: all the modules in two screens; from
+                640 px the card with its cover on top */}
+            <div className="relative w-28 shrink-0 sm:w-full">
+              <CopertinaModulo modulo={m} className="h-full sm:aspect-[16/9] sm:h-auto" />
               {perche ? (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-t-2xl bg-background/70 backdrop-blur-[2px]">
-                  <Lock className="size-7 text-foreground" aria-hidden="true" />
-                  <span className="text-sm font-semibold">{etichettaChiuso(perche)}</span>
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-background/70 px-2 text-center">
+                  <Lock className="size-6 text-foreground" aria-hidden="true" />
+                  <span className="text-xs font-semibold sm:text-sm">{etichettaChiuso(perche)}</span>
                 </div>
               ) : null}
             </div>
-            <div className="flex flex-1 flex-col gap-3 p-4">
+            <div className="flex min-w-0 flex-1 flex-col gap-2.5 p-3.5 sm:gap-3 sm:p-4">
               <div className="space-y-1">
-                <h3 className="font-heading text-lg leading-snug font-semibold tracking-tight">{m.titolo}</h3>
-                <p className="line-clamp-2 min-h-10 text-sm text-muted-foreground">{m.descrizione}</p>
+                <h3 className="font-heading text-base leading-snug font-semibold tracking-tight sm:text-lg">{m.titolo}</h3>
+                <p className="line-clamp-2 text-sm text-muted-foreground sm:min-h-10">{m.descrizione}</p>
               </div>
               <BarraModulo modulo={m} className="mt-auto" />
             </div>
@@ -232,20 +194,22 @@ export function GrigliaAula({ aula }: { aula: readonly ModuloAula[] }) {
           >
             {perche ? (
               <div
-                className="pannello-app flex h-full w-full flex-col overflow-hidden rounded-[1.375rem] opacity-80"
+                className="pannello-app flex h-full min-h-28 w-full overflow-hidden rounded-[1.375rem] opacity-80 sm:flex-col"
                 aria-label={T.moduloChiuso(m.titolo, etichettaChiuso(perche))}
                 role="group"
               >
                 {contenuto}
               </div>
             ) : (
+              <Inclina className="h-full">
               <VaiA
                 a={{ scheda: 'aula', modulo: m.id }}
                 etichetta={T.apriModulo(m.titolo)}
-                className="pannello-app group flex h-full w-full flex-col overflow-hidden rounded-[1.375rem] text-left transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-lg focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                className="pannello-app premi-app group flex h-full min-h-28 w-full overflow-hidden rounded-[1.375rem] text-left focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:flex-col"
               >
                 {contenuto}
               </VaiA>
+              </Inclina>
             )}
           </li>
         )
@@ -300,7 +264,15 @@ export function ModuloAperto({
       ) : null}
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start">
-        <section className="pannello-app space-y-4 rounded-[1.375rem] p-4" aria-labelledby="titolo-modulo">
+        <section className="pannello-app space-y-4 overflow-hidden rounded-[1.375rem] p-4" aria-labelledby="titolo-modulo">
+          {/* the module's object, alive: a finger turns it, a tap spins it */}
+          {modulo.copertinaUrl ? (
+            <CopertinaModulo modulo={modulo} className="-mx-4 -mt-4 aspect-[16/9]" />
+          ) : (
+            <div className="palco-oggetto -mx-4 -mt-4 flex justify-center">
+              <Oggetto3D nome={modulo.icona} className="h-40 sm:h-52" />
+            </div>
+          )}
           <div className="space-y-2">
             <h2 id="titolo-modulo" className="font-heading text-xl font-semibold tracking-tight">
               {modulo.titolo}

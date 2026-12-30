@@ -9,6 +9,7 @@ import { salvaObiettivi } from '@/app/actions/obiettivi'
 import { ErroreCampo } from '@/components/form/errore-campo'
 import { useLingua } from '@/components/i18n/lingua-provider'
 import { BottoneSalva, ErroreModulo, FoglioModifica, useSalvataggio } from '@/components/form/foglio-modifica'
+import { FotoMontagna, MontagnaPercorso } from '@/components/percorso/montagna/montagna-percorso'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -54,15 +55,35 @@ function Barra({ etichetta, valore, obiettivo, quota }: { etichetta: string; val
   )
 }
 
+/** The summit of the mountain, in its stages (components/percorso/montagna). */
+const VETTA = 6
+
 /** "Obiettivi del mese" in the admin overview: progress, and the sheet to set them. */
 export function ObiettiviMese({ a }: { a: Avanzamento }) {
   const lingua = useLingua()
   const t = PANORAMICA[lingua]
   const { formatEuro, formatNumero } = formato(lingua)
   const nessuno = a.obiettivo_cash === null && a.obiettivo_nuovi === null
+  const salita = a.quota_cash ?? a.quota_nuovi
   return (
-    <section className="rounded-xl bg-card p-4" aria-labelledby="titolo-obiettivi" data-testid="obiettivi">
-      <div className="mb-3 flex items-center justify-between gap-3">
+    // the month as a climb (1.102.0): the flame stands where the cash is, the summit is the target. Without
+    // a target the mountain is a still picture: nothing to load, only the invitation to choose one.
+    <section
+      className="palco-salita palco-scuro relative isolate flex min-h-[17.5rem] flex-col justify-between sm:min-h-52 overflow-clip rounded-xl p-4 md:p-5"
+      aria-labelledby="titolo-obiettivi"
+      data-testid="obiettivi"
+    >
+      <div className="absolute inset-0 -z-10">
+        {salita === null ? (
+          <div aria-hidden="true" className="absolute inset-0 opacity-70">
+            <FotoMontagna />
+          </div>
+        ) : (
+          <MontagnaPercorso posizione={Math.min(1, salita) * VETTA} lanciato={salita >= 1} />
+        )}
+        <div aria-hidden="true" className="velo-salita pointer-events-none absolute inset-0" />
+      </div>
+      <div className="pointer-events-none mb-3 flex items-center justify-between gap-3 *:pointer-events-auto">
         <h2 id="titolo-obiettivi" className="flex items-center gap-2 text-sm font-medium">
           <Target className="size-4 text-muted-foreground" aria-hidden="true" />
           {t.obiettiviDi(a.etichettaMese)}
@@ -70,11 +91,11 @@ export function ObiettiviMese({ a }: { a: Avanzamento }) {
         <ImpostaObiettivi a={a} />
       </div>
       {nessuno ? (
-        <p className="text-sm text-muted-foreground">
+        <p className="max-w-[22rem] pr-24 text-sm text-foreground/85 sm:pr-0">
           {t.nessunObiettivoImposta}
         </p>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="w-full max-w-sm space-y-3 rounded-xl bg-[rgb(20_14_17/0.66)] p-3 md:max-w-md">
           {a.obiettivo_cash !== null && a.quota_cash !== null ? (
             <Barra
               etichetta={t.cashIncassato}

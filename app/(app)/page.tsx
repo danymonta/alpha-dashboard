@@ -745,7 +745,7 @@ export default async function PanoramicaPage({
             <ul className="divide-y divide-border" data-testid="in-scadenza">
               {scadenze.data!.map((c) => (
                 <li key={c.client_id} className="flex min-h-14 items-center justify-between gap-3 py-2">
-                  <Link href={`/clients/${c.client_id}`} className="min-w-0 hover:underline">
+                  <Link href={`/clients/${c.client_id}`} className="area-dito min-w-0 hover:underline">
                     <span className="block truncate text-sm">{[c.nome, c.cognome].filter(Boolean).join(' ')}</span>
                     <span className="flex items-center gap-1 text-xs text-status-warning">
                       <CalendarClock className="size-3.5" aria-hidden="true" />

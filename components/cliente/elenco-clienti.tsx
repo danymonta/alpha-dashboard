@@ -46,7 +46,8 @@ function Cella({
   className,
   children,
 }: {
-  etichetta: string
+  /** Shown on the cards only; none where the value says it by itself (the client's name). */
+  etichetta?: string
   /** Full width on the cards; a table cell like the others from xl. */
   larga?: boolean
   className?: string
@@ -54,7 +55,7 @@ function Cella({
 }) {
   return (
     <div role="cell" className={cn('min-w-0', larga && 'col-span-2 xl:col-span-1', className)}>
-      <span className="mb-0.5 block text-xs text-muted-foreground xl:hidden">{etichetta}</span>
+      {etichetta ? <span className="mb-0.5 block text-xs text-muted-foreground xl:hidden">{etichetta}</span> : null}
       {children}
     </div>
   )
@@ -112,6 +113,43 @@ function PianoRate({ riga, oggi, id }: { riga: RigaElenco; oggi: string; id: str
   )
 }
 
+/** Opens the instalments under the row; on a card (below xl) also contract, folder and methods. */
+function BottonePiano({
+  aperto,
+  id,
+  nome,
+  onCambia,
+  scheda = false,
+  className,
+}: {
+  aperto: boolean
+  id: string
+  nome: string
+  onCambia: (aperto: boolean) => void
+  scheda?: boolean
+  className?: string
+}) {
+  const t = CLIENTI[useLingua()]
+  return (
+    <button
+      type="button"
+      aria-expanded={aperto}
+      aria-controls={id}
+      onClick={() => onCambia(!aperto)}
+      className={cn(
+        'inline-flex min-h-11 items-center gap-1.5 rounded-md px-1 text-xs text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
+        scheda ? '-mx-1 w-[calc(100%+0.5rem)]' : '-ml-1 mt-1',
+        className,
+      )}
+    >
+      <ListChecks className="size-4 shrink-0" aria-hidden="true" />
+      {aperto ? (scheda ? t.nascondiDettagli : t.nascondiPiano) : scheda ? t.dettagliCliente : t.pianoRate}
+      <span className="sr-only">{t.di(nome)}</span>
+      <ChevronDown className={cn('size-4 shrink-0 transition-transform', scheda && 'ml-auto', aperto && 'rotate-180')} aria-hidden="true" />
+    </button>
+  )
+}
+
 function RigaCliente({
   riga,
   handle,
@@ -127,7 +165,7 @@ function RigaCliente({
   const id = useId()
   const lingua = useLingua()
   const t = CLIENTI[lingua]
-  const [C_CLIENTE, C_PERCORSO, C_CONTRATTO, C_CARTELLA, C_PAGATO, C_COME, C_RATE] = t.colonne
+  const [, , C_CONTRATTO, C_CARTELLA, C_PAGATO, C_COME, C_RATE] = t.colonne
   const { formatData, formatEuro } = formato(lingua)
   const nome = nomeCompleto(riga)
   const percorso = testoPercorso(riga, oggi, lingua)
@@ -136,6 +174,8 @@ function RigaCliente({
   const prossima = prossimaRata(riga)
   const daSaldare = riga.rate.filter((r) => r.stato === 'prevista' || r.stato === 'fallita').length
   const inRitardo = Number(riga.in_ritardo) > 0
+  // the cards (below xl) say path, paid and next instalment: contract, folder and methods with a tap (1.102.0)
+  const soloAperta = aperto ? undefined : 'max-xl:hidden'
 
   return (
     <div role="rowgroup" data-testid="riga-cliente" aria-label={nome} className="border-border xl:border-b xl:last:border-b-0">
@@ -147,12 +187,12 @@ function RigaCliente({
           GRIGLIA,
         )}
       >
-        <Cella etichetta={C_CLIENTE} larga>
+        <Cella larga>
           <div className="flex items-start justify-between gap-2 xl:block">
             <div className="min-w-0">
               <LinkRiga
                 href={`/clients/${riga.client_id}`}
-                className="inline-flex items-center gap-1.5 rounded-sm text-sm font-medium break-words hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                className="area-dito inline-flex items-center gap-1.5 rounded-sm text-sm font-medium break-words hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
               >
                 {nome}
                 <IndicatoreLink />
@@ -163,7 +203,7 @@ function RigaCliente({
           </div>
         </Cella>
 
-        <Cella etichetta={C_PERCORSO} larga>
+        <Cella larga>
           <p className="num text-sm" data-testid="percorso-mese">
             {percorso.principale}
           </p>
@@ -179,8 +219,9 @@ function RigaCliente({
               <div className="h-full rounded-full bg-primary" style={{ width: `${Math.round(percorso.avanzamento * 100)}%` }} />
             </div>
           ) : null}
-          <p className="num text-xs text-muted-foreground">{percorso.dettaglio}</p>
-          <p className="text-xs text-muted-foreground">
+          <p className="num text-xs text-muted-foreground max-xl:inline">{percorso.dettaglio}</p>
+          <span aria-hidden="true" className="text-xs text-muted-foreground xl:hidden"> · </span>
+          <p className="text-xs text-muted-foreground max-xl:inline">
             {etichettaVendita}
             {riga.prodotto ? ` · ${riga.prodotto}` : ''}
           </p>
@@ -189,7 +230,7 @@ function RigaCliente({
           ) : null}
         </Cella>
 
-        <Cella etichetta={C_CONTRATTO}>
+        <Cella etichetta={C_CONTRATTO} className={soloAperta}>
           <ContrattoVendita
             saleId={riga.sale_id}
             cliente={nome}
@@ -200,7 +241,7 @@ function RigaCliente({
           />
         </Cella>
 
-        <Cella etichetta={C_CARTELLA}>
+        <Cella etichetta={C_CARTELLA} className={soloAperta}>
           <CartellaDrive
             clientId={riga.client_id}
             cliente={nome}
@@ -222,12 +263,12 @@ function RigaCliente({
           </p>
         </Cella>
 
-        <Cella etichetta={C_COME}>
+        <Cella etichetta={C_COME} className={soloAperta}>
           <p className="text-sm">{metodi ?? <span className="text-muted-foreground">{t.nessunIncasso}</span>}</p>
           <p className="num text-xs text-muted-foreground">{testoRatePagate(riga, lingua)}</p>
         </Cella>
 
-        <Cella etichetta={C_RATE} larga>
+        <Cella etichetta={C_RATE} larga={aperto}>
           {prossima ? (
             <div className="space-y-1">
               <p className="num text-sm" data-testid="prossima-rata">
@@ -250,23 +291,14 @@ function RigaCliente({
               {t.tuttoSaldato}
             </p>
           )}
-          {riga.rate.length > 0 ? (
-            <button
-              type="button"
-              aria-expanded={aperto}
-              aria-controls={id}
-              onClick={() => setAperto((v) => !v)}
-              className="-ml-1 mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-md px-1 text-xs text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-            >
-              <ListChecks className="size-4 shrink-0" aria-hidden="true" />
-              {aperto ? t.nascondiPiano : t.pianoRate}
-              <span className="sr-only">{t.di(nome)}</span>
-              <ChevronDown className={cn('size-4 shrink-0 transition-transform', aperto && 'rotate-180')} aria-hidden="true" />
-            </button>
-          ) : null}
+          {riga.rate.length > 0 ? <BottonePiano aperto={aperto} id={id} nome={nome} onCambia={setAperto} className="max-xl:hidden" /> : null}
         </Cella>
+
+        <div role="cell" className="col-span-2 -mt-1 border-t border-border/70 pt-1 xl:hidden">
+          <BottonePiano aperto={aperto} id={id} nome={nome} onCambia={setAperto} scheda />
+        </div>
       </div>
-      {aperto ? <PianoRate riga={riga} oggi={oggi} id={id} /> : null}
+      {aperto && riga.rate.length > 0 ? <PianoRate riga={riga} oggi={oggi} id={id} /> : null}
     </div>
   )
 }
