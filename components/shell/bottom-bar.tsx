@@ -83,7 +83,7 @@ export function BottomBar({ ruolo, onboarding = false }: { ruolo: AppRole; onboa
                   }`}
                 >
                   <voce.Icona className={`size-[1.3125rem] ${attiva ? 'text-rosso-testo' : ''}`} aria-hidden="true" />
-                  <span className="max-w-full truncate">{etichettaVoce(voce, lingua)}</span>
+                  <span className="max-w-full truncate">{t.brevi[voce.etichetta] ?? etichettaVoce(voce, lingua)}</span>
                   <Conteggio promemoria={suoi} className={SUL_ICONA} />
                 </LinkNav>
               </li>

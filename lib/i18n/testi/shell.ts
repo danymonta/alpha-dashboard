@@ -73,9 +73,14 @@ const VOCI_EN: VociMenu = {
   'Le mie vendite': 'My sales',
 }
 
+/** Where the full label does not fit, on the phone's bar: a part of it, so voice control finds it. */
+const BREVI_IT: Record<string, string> = { 'Piano editoriale': 'Piano' }
+const BREVI_EN: Record<string, string> = { 'Piano editoriale': 'Content' }
+
 export const SHELL = bilingue(
   {
     voci: VOCI_IT,
+    brevi: BREVI_IT,
     gruppi: {
       Vendite: 'Vendite',
       Team: 'Team',
@@ -151,6 +156,7 @@ export const SHELL = bilingue(
   },
   {
     voci: VOCI_EN,
+    brevi: BREVI_EN,
     gruppi: {
       Vendite: 'Sales',
       Team: 'Team',

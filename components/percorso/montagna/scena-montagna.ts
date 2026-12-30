@@ -388,6 +388,8 @@ export function avviaMontagna(
   let frame = 0
   let attivo = false
   let inVista = true
+  let compilata = false
+  let finita = false
   let prima = true
   let ultimo = 0
   let tempo = 0
@@ -414,7 +416,7 @@ export function avviaMontagna(
     }
   }
   function regola() {
-    const deve = inVista && !document.hidden && !opzioni.fermo
+    const deve = inVista && compilata && !document.hidden && !opzioni.fermo
     if (deve === attivo) return
     attivo = deve
     cancelAnimationFrame(frame)
@@ -471,8 +473,14 @@ export function avviaMontagna(
   misura()
   cambiaMisura.observe(canvas)
   vista.observe(canvas)
+  const via = () => {
+    if (finita) return
+    compilata = true
+    regola()
+  }
+  // the shaders compile aside (KHR_parallel_shader_compile): the page never stops for them
   if (opzioni.fermo) unFotogramma()
-  else regola()
+  else renderer.compileAsync(scena, camera).then(via, via)
 
   return {
     aggiorna(s) {
@@ -483,6 +491,7 @@ export function avviaMontagna(
       }
     },
     ferma() {
+      finita = true
       cancelAnimationFrame(frame)
       cambiaMisura.disconnect()
       vista.disconnect()

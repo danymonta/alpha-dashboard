@@ -105,6 +105,7 @@ export function AreaClienti({
           </ul>
         </div>
       ) : null}
+      <div className="flex flex-wrap gap-2">
       <Button
         type="button"
         variant={aperto || !pronta ? 'outline' : 'default'}
@@ -125,10 +126,11 @@ export function AreaClienti({
         {aperto ? t.chiudi : t.apri}
       </Button>
       {/* before opening (and after): the whole path as a client sees it, nothing written */}
-      <LinkBottone href="/prova-onboarding" variant="outline" className="gap-2 sm:ml-2" data-testid="area-prova">
+      <LinkBottone href="/prova-onboarding" variant="outline" className="gap-2" data-testid="area-prova">
         <FlaskConical className="size-4" aria-hidden="true" />
         {PROVA[lingua].bottone}
       </LinkBottone>
+      </div>
 
       <Dialog open={dialogo} onOpenChange={(v) => !inCorso && (v ? setDialogo(true) : chiudiDialogo())}>
         <DialogContent showCloseButton={false} data-testid="area-clienti-foglio">

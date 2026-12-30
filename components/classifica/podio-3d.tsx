@@ -1,10 +1,9 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useRef } from 'react'
 
 import { MedagliaSvg } from '@/components/classifica/medaglia'
-import type { ScenaPodio } from '@/components/classifica/scena-podio'
-import { webglDisponibile } from '@/lib/brand/webgl'
+import { useScena3D } from '@/components/tre-d/usa-scena'
 import type { Medaglia } from '@/lib/percorso/campo-base'
 import { cn } from '@/lib/utils'
 
@@ -22,36 +21,7 @@ const FERMO: readonly { posto: number; medaglia: Medaglia; altezza: string }[] =
 
 export function Podio3D() {
   const canvas = useRef<HTMLCanvasElement>(null)
-  const [pronta, setPronta] = useState(false)
-
-  useEffect(() => {
-    const el = canvas.current
-    if (!el) return
-    const rete = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
-    if (rete?.saveData || !webglDisponibile()) return
-    let annullato = false
-    let scena: ScenaPodio | null = null
-    const avvia = () => {
-      import('@/components/classifica/scena-podio')
-        .then(({ avviaPodio }) => {
-          if (annullato) return
-          scena = avviaPodio(el, {
-            fermo: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-            onPronta: () => setPronta(true),
-          })
-        })
-        .catch(() => {
-          // no 3D: the flat podium stays, the leaderboard reads the same
-        })
-    }
-    const w = window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }
-    const attesa = w.requestIdleCallback ? w.requestIdleCallback(avvia, { timeout: 700 }) : window.setTimeout(avvia, 150)
-    return () => {
-      annullato = true
-      if (!w.requestIdleCallback) window.clearTimeout(attesa)
-      scena?.ferma()
-    }
-  }, [])
+  const pronta = useScena3D(canvas, () => import('@/components/classifica/scena-podio').then((m) => m.avviaPodio), 700)
 
   return (
     <div aria-hidden="true" className="relative h-60 sm:h-72" data-testid="podio-3d" data-pronta={pronta || undefined}>

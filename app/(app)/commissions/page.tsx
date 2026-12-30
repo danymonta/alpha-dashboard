@@ -213,8 +213,8 @@ function PerCliente({ nome, righe, lingua }: { nome: string; righe: RigaPerVendi
           {righe.map((v) => (
             <li key={v.sale_id} aria-label={v.cliente} className="flex min-h-11 items-center justify-between gap-3 py-2 text-sm">
               <span className="min-w-0">
-                <Link href={`/sales/${v.sale_id}`} className="block truncate hover:underline">
-                  {v.cliente}
+                <Link href={`/sales/${v.sale_id}`} className="area-dito block hover:underline">
+                  <span className="block truncate">{v.cliente}</span>
                 </Link>
                 <span className="num block text-xs text-muted-foreground">
                   {t.diIncasso(

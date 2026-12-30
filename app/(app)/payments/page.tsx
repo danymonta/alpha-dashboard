@@ -225,7 +225,7 @@ export default async function IncassiPage({
             >
               <div className="flex min-h-11 items-center gap-3 md:flex-1">
                 <div className="min-w-0 flex-1">
-                  <LinkRiga href={`/sales/${r.sale_id}`} className="flex items-center gap-1.5 text-sm font-medium hover:underline">
+                  <LinkRiga href={`/sales/${r.sale_id}`} className="area-dito flex items-center gap-1.5 text-sm font-medium hover:underline">
                     <span className="truncate">{r.cliente}</span>
                     <IndicatoreLink />
                   </LinkRiga>
@@ -250,7 +250,7 @@ export default async function IncassiPage({
                 </div>
               </div>
               {/* fixed width from md up: amounts line up whatever the actions */}
-              <div className="flex items-center justify-end gap-2 md:w-64 md:shrink-0">
+              <div className="flex items-center justify-end gap-2 max-md:mt-1.5 max-md:mb-1 md:w-64 md:shrink-0">
                 {r.stato === 'prevista' ? (
                   <BottoneWhatsApp
                     compatto

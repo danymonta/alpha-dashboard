@@ -56,7 +56,7 @@ function TitoloScheda({ children }: { children: React.ReactNode }) {
   return <h3 className="font-heading text-lg leading-snug font-semibold tracking-tight text-rosso-testo">{children}</h3>
 }
 
-/** The Home: welcome, assistance, the recurring tasks, the coach, the next call, the Aula to pick up. */
+/** The Home: the Aula to pick up, then welcome, assistance, the recurring tasks and the coach. */
 export function SchedaHome({ campo }: { campo: CampoBase }) {
   const nome = campo.nome
   const voci = campo.home.filter((b) => b.tipo === 'voce')
@@ -68,6 +68,27 @@ export function SchedaHome({ campo }: { campo: CampoBase }) {
 
   return (
     <div className="space-y-4" data-testid="scheda-home">
+      {/* first what he can do now (1.102.0): the lesson to pick up, with one tap */}
+      {daRiprendere ? (
+        <VaiA
+          a={{ scheda: 'aula', modulo: daRiprendere.id, lezione: lezione?.id ?? null }}
+          testId="home-aula"
+          className="pannello-app premi-app campo-entra flex w-full items-stretch overflow-hidden rounded-[1.375rem] text-left focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        >
+          <CopertinaModulo modulo={daRiprendere} className="w-28 shrink-0 sm:w-40" />
+          <span className="flex min-w-0 flex-1 flex-col gap-2 p-4">
+            <span className="flex items-center gap-1.5 text-sm font-medium text-rosso-testo">
+              <PlayCircle className="size-4 shrink-0" aria-hidden="true" />
+              {T.continuaAula}
+            </span>
+            <span className="block">
+              <span className="block font-heading text-lg leading-snug font-semibold tracking-tight break-words">{daRiprendere.titolo}</span>
+              {lezione ? <span className="block text-sm text-muted-foreground">{T.continuaLezione(lezione.titolo)}</span> : null}
+            </span>
+            <BarraModulo modulo={daRiprendere} className="mt-auto" />
+          </span>
+        </VaiA>
+      ) : null}
       <div className="grid gap-4 lg:grid-cols-3">
         {benvenuto ? (
           <Scheda testId="home-benvenuto">
@@ -104,42 +125,21 @@ export function SchedaHome({ campo }: { campo: CampoBase }) {
         ) : null}
       </div>
 
-      <div className={cn('grid gap-4', campo.coach && daRiprendere && 'md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]')}>
-        {campo.coach ? (
-          <Scheda testId="home-coach">
-            <h3 className="font-heading text-lg font-semibold tracking-tight">{T.coachRiferimento}</h3>
-            <div className="flex items-center gap-4">
-              <Avatar className="size-14 ring-2 ring-primary/40 sm:size-16">
-                {campo.coach.fotoUrl ? <AvatarImage src={campo.coach.fotoUrl} alt="" referrerPolicy="no-referrer" /> : null}
-                <AvatarFallback className="text-lg font-semibold">{iniziali(campo.coach.nome)}</AvatarFallback>
-              </Avatar>
-              <div className="min-w-0">
-                <p className="font-heading text-lg font-semibold break-words">{campo.coach.nome}</p>
-                <p className="text-sm text-muted-foreground">{campo.coach.ruolo}</p>
-              </div>
+      {campo.coach ? (
+        <Scheda testId="home-coach">
+          <h3 className="font-heading text-lg font-semibold tracking-tight">{T.coachRiferimento}</h3>
+          <div className="flex items-center gap-4">
+            <Avatar className="size-14 ring-2 ring-primary/40 sm:size-16">
+              {campo.coach.fotoUrl ? <AvatarImage src={campo.coach.fotoUrl} alt="" referrerPolicy="no-referrer" /> : null}
+              <AvatarFallback className="text-lg font-semibold">{iniziali(campo.coach.nome)}</AvatarFallback>
+            </Avatar>
+            <div className="min-w-0">
+              <p className="font-heading text-lg font-semibold break-words">{campo.coach.nome}</p>
+              <p className="text-sm text-muted-foreground">{campo.coach.ruolo}</p>
             </div>
-          </Scheda>
-        ) : null}
-        {/* «La prossima call» non c'è più (1.96.0, Dany: le call si vedono su Coach Plus) */}
-        {daRiprendere ? (
-          <Scheda testId="home-aula">
-            <div className="space-y-2">
-              <p className="text-sm font-medium">{T.continuaAula}</p>
-              <VaiA
-                a={{ scheda: 'aula', modulo: daRiprendere.id, lezione: lezione?.id ?? null }}
-                className="flex min-h-11 items-center gap-3 rounded-xl bg-muted/40 p-3 text-left hover:bg-accent"
-              >
-                <PlayCircle className="size-5 shrink-0 text-rosso-testo" aria-hidden="true" />
-                <span className="min-w-0 flex-1">
-                  <span className="block font-medium break-words">{daRiprendere.titolo}</span>
-                  {lezione ? <span className="block text-sm text-muted-foreground">{T.continuaLezione(lezione.titolo)}</span> : null}
-                </span>
-              </VaiA>
-              <BarraModulo modulo={daRiprendere} />
-            </div>
-          </Scheda>
-        ) : null}
-      </div>
+          </div>
+        </Scheda>
+      ) : null}
 
       {altri.length > 0 ? (
         <Scheda>
@@ -321,4 +321,3 @@ export function SchedaCommunity({ campo }: { campo: CampoBase }) {
   )
 }
 
-export { CopertinaModulo }

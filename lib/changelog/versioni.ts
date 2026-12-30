@@ -86,6 +86,48 @@ export const ETICHETTA_PUBBLICO: Record<Pubblico, string> = {
 /** Newest first. A new deploy goes on top. */
 export const VERSIONI: readonly Versione[] = [
   {
+    versione: '1.102.0',
+    data: '2026-12-30',
+    titolo: 'Più 3D e meno scorrere',
+    riassunto: 'Oggetti in 3D in tutta l’app, l’obiettivo del mese diventa una salita e sul telefono le liste sono più corte.',
+    intestazionePer: ['tutti'],
+    intestazioneTeam: {
+      titolo: 'Più 3D e meno scorrere',
+      riassunto: 'Oggetti in 3D in tutta l’app e, sul telefono, liste più corte e nomi più facili da toccare.',
+    },
+    novita: [
+      {
+        per: ['admin'],
+        testo:
+          'Panoramica: l’obiettivo del mese è una montagna in 3D. La fiamma sale con il cash incassato e in cima c’è l’obiettivo. Senza obiettivo ti invita a sceglierne uno.',
+      },
+      {
+        per: ['admin'],
+        testo:
+          'Area dei clienti: in Home gli anelli in 3D si muovono con un dito, ogni modulo dell’Aula ha il suo oggetto, che nel modulo aperto si gira, e la lezione da riprendere è la prima cosa che si vede.',
+      },
+      { per: ['admin'], testo: 'Aula dei clienti: sul telefono i moduli sono in righe, con metà dello scorrimento di prima.' },
+      { per: ['tutti'], testo: 'Le pagine ancora vuote hanno un oggetto in 3D al posto dell’icona.' },
+      {
+        per: ['admin'],
+        testo:
+          'Clienti sul telefono: ogni scheda dice percorso, pagato e prossima rata. Contratto, cartella e piano rate si aprono con un tocco.',
+      },
+      { per: ['progetti'], testo: 'I miei task: ogni colonna mostra i primi 12 task e gli altri si aprono con un tocco.' },
+      {
+        per: ['marketing'],
+        testo: 'Piano editoriale: Reels, YouTube, tabella e calendario stanno su una riga sola, così i contenuti cominciano più in alto.',
+      },
+      { per: ['tutti'], testo: 'Novità mostra le ultime 15 versioni: le precedenti si aprono in fondo.' },
+    ],
+    correzioni: [
+      { per: ['tutti'], testo: 'Sul telefono i nomi nelle liste si toccano al primo colpo: prima l’area era alta la metà.' },
+      { per: ['tutti'], testo: 'Il 3D si carica solo quando arriva sullo schermo e non ferma più la pagina mentre si prepara.' },
+      { per: ['admin'], testo: 'Vendite: i filtri hanno il loro nome e sul telefono stanno su una riga.' },
+      { per: ['admin'], testo: 'Panoramica sul telefono: «Nascondi» i soldi sta accanto al mese, non più su una riga sua.' },
+    ],
+  },
+  {
     versione: '1.101.0',
     data: '2026-12-28',
     titolo: 'Classifica sulla costanza',

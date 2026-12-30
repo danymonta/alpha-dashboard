@@ -31,6 +31,10 @@
   --medaglia-testo: #2a1d05;
   /* the stone of the 3D podium and the flame of a streak (1.101.0) */
   --podio-pietra: #43212a;
+  /* the lacquer and the graphite of the 3D objects (1.102.0, components/tre-d) */
+  --oggetto-lacca: #a3263a;
+  --oggetto-grafite: #2c2a31;
+  --oggetto-legno: #c98a4e;
   --fiamma-serie: #ff9a2c;
   --alpha-bg: #121214;
   --alpha-surface: #1c1c1e;
@@ -414,6 +418,19 @@ body::before {
   }
 }
 
+/* A name in a list that opens its page: the words stay as they are, a finger finds 44 px around
+   them (1.102.0). Never on an element that hides its overflow: the area would be cut. */
+@utility area-dito {
+  position: relative;
+  @media (pointer: coarse) {
+    &::before {
+      content: '';
+      position: absolute;
+      inset: -0.75rem -0.5rem;
+    }
+  }
+}
+
 /* Menus, popovers, selects and dialogs (1.73.0): small, short-lived glass over
    the page. Sheets stay solid: large panels, where a backdrop would cost. */
 @utility vetro-menu {
@@ -563,6 +580,37 @@ body::before {
   }
 }
 
+/* the cover of the client's Home, with the rings in 3D (1.102.0) */
+.palco-anelli {
+  background:
+    radial-gradient(64% 80% at 74% 96%, color-mix(in srgb, var(--brand-fire-ember) 44%, transparent), transparent 74%),
+    linear-gradient(176deg, #1a1116 0%, #35161c 52%, #150e11 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    inset 0 0 0 1px rgb(255 255 255 / 0.07),
+    0 24px 48px -26px rgb(0 0 0 / 0.8);
+}
+/* the stage behind a 3D object: the cover of a module, the head of a section */
+.palco-oggetto {
+  background:
+    radial-gradient(70% 62% at 50% 62%, color-mix(in srgb, var(--brand-fire-ember) 40%, transparent), transparent 76%),
+    linear-gradient(172deg, #2a141a 0%, #3a171e 46%, #170f12 100%);
+}
+/* a card that leans towards the mouse (components/tre-d/inclina.tsx) */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .inclina {
+    transform: perspective(900px) rotateX(calc(var(--incl-y, 0) * -4deg)) rotateY(calc(var(--incl-x, 0) * 5deg));
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .inclina:hover {
+    transition-duration: 90ms;
+  }
+  .inclina .oggetto-avanti {
+    transform: translate3d(calc(var(--incl-x, 0) * 7px), calc(var(--incl-y, 0) * 5px), 0);
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
 .palco-salita {
   --foreground: #f6f1ec;
   --alpha-gold: #f0c24f;
@@ -582,6 +630,15 @@ body::before {
     inset 0 1px 0 rgb(255 255 255 / 0.14),
     inset 0 0 0 1px rgb(255 255 255 / 0.07),
     0 24px 48px -26px rgb(0 0 0 / 0.8);
+}
+/* a dark stage in the team's app too, whose buttons and bars follow it in the light theme (1.102.0) */
+.palco-scuro {
+  --background: #1d1318;
+  --muted: rgb(255 255 255 / 0.14);
+  --border: rgb(255 255 255 / 0.2);
+  --input: rgb(255 255 255 / 0.2);
+  --accent: rgb(255 255 255 / 0.12);
+  --accent-foreground: #f6f1ec;
 }
 /* the words over the scene keep their contrast wherever the mountain turns */
 .velo-salita {

@@ -1,6 +1,6 @@
 {
   "name": "alpha-economics",
-  "version": "1.101.0",
+  "version": "1.102.0",
   "private": true,
   "engines": {
     "node": ">=22 <25"
@@ -14,6 +14,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",
+    "oggetti-3d": "node scripts/oggetti-3d.mjs",
     "shots": "playwright test --config=playwright.shots.config.ts",
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types typescript --local --schema public > lib/supabase/database.types.ts",

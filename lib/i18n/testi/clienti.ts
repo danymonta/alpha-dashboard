@@ -54,6 +54,9 @@ export const CLIENTI = bilingue(
     tuttoSaldato: 'Tutto saldato',
     nascondiPiano: 'Nascondi il piano',
     pianoRate: 'Piano rate',
+    /** The same button on a card, where it also opens contract, folder and methods. */
+    dettagliCliente: 'Contratto, cartella e rate',
+    nascondiDettagli: 'Nascondi i dettagli',
     di: (nome: string) => ` di ${nome}`,
     pianoRateDi: (nome: string) => `Piano rate di ${nome}`,
     perSegnare: 'Per segnare un incasso apri la',
@@ -187,6 +190,8 @@ export const CLIENTI = bilingue(
     tuttoSaldato: 'All paid',
     nascondiPiano: 'Hide the plan',
     pianoRate: 'Instalment plan',
+    dettagliCliente: 'Contract, folder and instalments',
+    nascondiDettagli: 'Hide the details',
     di: (nome: string) => ` of ${nome}`,
     pianoRateDi: (nome: string) => `Instalment plan of ${nome}`,
     perSegnare: 'To record a payment open the',

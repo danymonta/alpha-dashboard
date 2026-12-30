@@ -29,7 +29,9 @@ export function OcchioSoldi({ nascosti, className }: { nascosti: boolean; classN
       )}
     >
       <Icona className="size-4 shrink-0" aria-hidden="true" />
-      {nascosti ? t.mostra : t.nascondi}
+      <span>
+        {nascosti ? t.mostra : t.nascondi} <span className="max-sm:sr-only">{t.cosa}</span>
+      </span>
     </button>
   )
 }

@@ -426,6 +426,6 @@ export function CellaContenuto({ riga, colonna }: { riga: Riga; colonna: (typeof
       return <EditorCella id={riga.id} nome={riga.nome} campo="url" valore={riga.url} />
     case 'view_count':
       // read only here: the number is written in the panel, and comes from Instagram by itself when the content is linked to a post
-      return riga.view_count === null ? null : <ViewCount riga={riga} className="block text-right" />
+      return riga.view_count === null ? null : <ViewCount riga={riga} className="flex whitespace-nowrap [&_svg]:hidden" />
   }
 }

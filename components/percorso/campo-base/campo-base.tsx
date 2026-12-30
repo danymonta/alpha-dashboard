@@ -5,13 +5,19 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useRef, type CSSProperties } from 'react'
 
 import { GrigliaAula, ModuloAperto } from '@/components/percorso/campo-base/aula'
+import { Copertina } from '@/components/percorso/campo-base/copertina'
 import { PosizioneDaIndirizzo, PosizioneLocale, VaiA, usePosizione } from '@/components/percorso/campo-base/navigazione'
 import { SchedaCall, SchedaCommunity, SchedaHome, SchedaRegole } from '@/components/percorso/campo-base/schede'
 import { VistaPercorso } from '@/components/percorso/vista-percorso'
+import type { NomeOggetto } from '@/components/tre-d/nomi'
+import { FotoOggetto } from '@/components/tre-d/oggetto-3d'
 import { SCHEDE_CAMPO, nomeDiBattesimo, schedaIniziale, type CampoBase, type SchedaCampo } from '@/lib/percorso/campo-base'
 import type { Percorso } from '@/lib/percorso/letture'
 import { TESTI_CAMPO as T } from '@/lib/percorso/testi-campo'
 import { cn } from '@/lib/utils'
+
+/** The 3D object beside the title of a section (1.102.0); Home has its cover, the podium has its medals. */
+const OGGETTO: Partial<Record<SchedaCampo, NomeOggetto>> = { aula: 'libro', call: 'calendario', regole: 'regole', community: 'persone' }
 
 const ICONE: Record<SchedaCampo, LucideIcon> = {
   percorso: Route,
@@ -128,11 +134,16 @@ function Corpo({
       ) : (
         <div className={cn('space-y-5', (scheda === 'call' || scheda === 'regole' || scheda === 'community') && 'mx-auto w-full max-w-3xl')} key={scheda}>
           {scheda !== 'percorso' && !modulo ? (
-            <header className="space-y-1.5">
-              <h1 ref={titolo} tabIndex={-1} className="font-heading text-2xl font-semibold tracking-tight outline-none sm:text-3xl">
-                {T.titoli[scheda]}
-              </h1>
-              <p className="text-muted-foreground">{T.sottotitoli[scheda]}</p>
+            <header className="flex items-center gap-3">
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <h1 ref={titolo} tabIndex={-1} className="font-heading text-2xl font-semibold tracking-tight outline-none sm:text-3xl">
+                  {T.titoli[scheda]}
+                </h1>
+                <p className="text-muted-foreground">{T.sottotitoli[scheda]}</p>
+              </div>
+              {OGGETTO[scheda] ? (
+                <FotoOggetto nome={OGGETTO[scheda]} subito className="campo-entra -my-2 -mr-1 size-24 shrink-0 sm:size-28" />
+              ) : null}
             </header>
           ) : (
             <h1 ref={titolo} tabIndex={-1} className="sr-only">
@@ -211,22 +222,5 @@ function Barra({ schede, scheda, fissa }: { schede: readonly SchedaCampo[]; sche
         })}
       </ul>
     </nav>
-  )
-}
-
-/** The cover «La tua dashboard», as the Notion page: a brand moment, still (no animation near numbers). */
-function Copertina({ nome }: { nome: string }) {
-  return (
-    <div
-      className="campo-entra relative overflow-hidden rounded-[1.75rem] bg-[radial-gradient(90%_140%_at_50%_120%,var(--brand-fire-deep)_0%,var(--brand-palco)_65%)] px-6 py-8 text-center sm:py-12"
-      data-testid="copertina-campo"
-    >
-      <div aria-hidden="true" className="campo-brace pointer-events-none absolute inset-x-0 -bottom-16 mx-auto h-40 w-3/4 rounded-full bg-[var(--brand-fire-ember)] opacity-25 blur-3xl" />
-      <p className="relative font-heading leading-none font-black tracking-tight uppercase">
-        <span className="block text-3xl text-[var(--montagna-oro)] sm:text-5xl">{T.copertinaSopra}</span>
-        <span className="block text-4xl text-[var(--brand-fire-core)] sm:text-6xl">{T.copertinaSotto}</span>
-      </p>
-      {nome ? <p className="relative mt-3 text-sm font-medium tracking-wide text-[var(--brand-fire-core)]/80 uppercase">{nome}</p> : null}
-    </div>
   )
 }

@@ -133,7 +133,7 @@ export default async function OnboardingPage() {
       <li key={v.sale_id} className="flex items-center justify-between gap-3 rounded-xl bg-card py-1 pr-1 pl-3">
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{nome}</p>
-          <p className="num truncate text-xs text-muted-foreground">{sotto}</p>
+          <p className="num text-xs text-muted-foreground">{sotto}</p>
         </div>
         <LinkBottone
           href={`/onboarding/nuovo?vendita=${v.sale_id}`}

@@ -319,6 +319,8 @@ export function avviaPodio(canvas: HTMLCanvasElement, opzioni: { fermo: boolean;
   let frame = 0
   let attivo = false
   let inVista = false
+  let compilata = false
+  let finita = false
   let prima = true
   let ultimo = 0
   let tempo = 0
@@ -340,7 +342,7 @@ export function avviaPodio(canvas: HTMLCanvasElement, opzioni: { fermo: boolean;
     }
   }
   function regola() {
-    const deve = inVista && !document.hidden && !opzioni.fermo
+    const deve = inVista && compilata && !document.hidden && !opzioni.fermo
     if (deve === attivo) return
     attivo = deve
     cancelAnimationFrame(frame)
@@ -408,10 +410,18 @@ export function avviaPodio(canvas: HTMLCanvasElement, opzioni: { fermo: boolean;
   misura()
   cambiaMisura.observe(canvas)
   vista.observe(canvas)
+  const via = () => {
+    if (finita) return
+    compilata = true
+    regola()
+  }
+  // the shaders compile aside (KHR_parallel_shader_compile): the page never stops for them
   if (opzioni.fermo) unFotogramma()
+  else renderer.compileAsync(scena, camera).then(via, via)
 
   return {
     ferma() {
+      finita = true
       cancelAnimationFrame(frame)
       cambiaMisura.disconnect()
       vista.disconnect()

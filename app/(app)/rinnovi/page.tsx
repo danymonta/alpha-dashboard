@@ -104,7 +104,7 @@ export default async function RinnoviPage({ searchParams }: { searchParams: Prom
     return (
       <li key={c.client_id} aria-label={nome} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5">
         <div className="min-w-0 flex-1 basis-48">
-          <LinkRiga href={`/clients/${c.client_id}`} className="flex items-center gap-1.5 text-sm font-medium hover:underline">
+          <LinkRiga href={`/clients/${c.client_id}`} className="area-dito flex items-center gap-1.5 text-sm font-medium hover:underline">
             <span className="truncate">{nome}</span>
             <IndicatoreLink />
           </LinkRiga>
@@ -146,7 +146,7 @@ export default async function RinnoviPage({ searchParams }: { searchParams: Prom
     return (
       <li key={c.client_id} aria-label={nome} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5">
         <div className="min-w-0 flex-1 basis-48">
-          <LinkRiga href={`/clients/${c.client_id}`} className="flex items-center gap-1.5 text-sm font-medium hover:underline">
+          <LinkRiga href={`/clients/${c.client_id}`} className="area-dito flex items-center gap-1.5 text-sm font-medium hover:underline">
             <span className="truncate">{nome}</span>
             <IndicatoreLink />
           </LinkRiga>
